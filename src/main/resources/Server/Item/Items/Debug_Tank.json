@@ -11,8 +11,7 @@
   "PlayerAnimationsId": "Item",
   "Interactions": {
     "Primary": "Block_Primary",
-    "Secondary": "Block_Secondary",
-    "Use": "ConfigurePipe"
+    "Secondary": "Block_Secondary"
   },
   "Set": "Wood_Softwood_Planks",
   "Recipe": {
@@ -34,17 +33,6 @@
     "OutputQuantity": 2
   },
   "BlockType": {
-    "BlockEntity": {
-      "Components": {
-        "GasNetworkComponent": {
-          "Amount": 0.1,
-          "Energy": 1,
-          "Type": "Tank",
-          "Volume": 8,
-          "TargetPressure": 1
-        }
-      }
-    },
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
