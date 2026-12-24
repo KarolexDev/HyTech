@@ -51,7 +51,7 @@ final class WaterParts {
         IntList idx = new IntList();
         for (int i = 0; i < p.ports.size(); i++) if (p.ports.get(i).conductor() == c) idx.add(i);
         if (idx.size == 0) return new int[0];
-        int center = p.junction(c == Conductor.WATER ? p.yLow : 0, p.inside);
+        int center = c == Conductor.WATER ? p.junction(p.yLow, p.inside) : p.wireJunction(p.inside);
         int[] out = new int[idx.size];
         for (int k = 0; k < idx.size; k++) out[k] = p.between(new Resistor(leg), p.portNode[idx.get(k)], center);
         return out;
@@ -636,7 +636,7 @@ final class WaterParts {
             int in = port("in", Conductor.WATER, 0), out = port("out", Conductor.WATER, 1);
             a = port("a", Conductor.CABLE_A, 0);
             b = port("b", Conductor.CABLE_B, 0);
-            int jin = at(in), jout = at(out), ja = at(a), jb = at(b);
+            int jin = at(in, true), jout = at(out, true), ja = at(a, false), jb = at(b, false);
             var net = isl.net;
             flow = node(new Flow(0));
             net.connect(jin, flow);

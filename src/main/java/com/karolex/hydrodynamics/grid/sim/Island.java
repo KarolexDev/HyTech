@@ -84,10 +84,10 @@ final class Island {
         for (Part p : parts) if (p.isl == this) p.isl = null;
     }
 
-    /** A junction node with a leak to `target` (water: elevation; electric: earth). */
-    int junction(double target, IntList owner) {
+    /** A junction node with a leak of resistance R to `target` (water: elevation; electric: earth). */
+    int junction(double target, double R, IntList owner) {
         int j = net.addNode(new Junction(), 0, 0);
-        int leak = net.addNode(new Earth(target, Part.LEAK), 0, 0);
+        int leak = net.addNode(new Earth(target, R), 0, 0);
         int e = net.connect(j, leak);
         if (j >= potEdge.length) potEdge = Arrays.copyOf(potEdge, Math.max(2 * potEdge.length, j + 1));
         potEdge[j] = e;

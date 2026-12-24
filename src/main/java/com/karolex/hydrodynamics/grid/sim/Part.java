@@ -37,8 +37,11 @@ abstract class Part implements Unit {
     static final double G = 9.81;
     /** Hysteresis of the guards: heads (m), volts, currents (A or L/s), stored quantities (L, A s). */
     static final double EPS_H = 1e-6, EPS_V = 1e-6, EPS_I = 1e-7, EPS_X = 1e-6;
-    /** Leakage of every node: m per L/s or Ohm. */
-    static final double LEAK = 1e6;
+    /**
+     * Leakage of every node: water 1e-6 L/s per m to its elevation, electric 1e-8 S to earth (small
+     * enough that a 230 V grid of a thousand nodes leaks a few mA past an RCD).
+     */
+    static final double LEAK_WATER = 1e6, LEAK_ELECTRIC = 1e8;
     /** Resistance of a closed contact (switch, breaker, RCD, freewheel), Ohm or m per L/s. */
     static final double CONTACT = 1e-4;
     /** Seconds between two looks of one element. */
@@ -145,11 +148,10 @@ abstract class Part implements Unit {
 
     /** One junction per port, leaking to the port's elevation (water) or to earth. */
     void buildPorts() {
-        for (int i = 0; i < ports.size(); i++) portNode[i] = junction(leakTarget(ports.get(i)), outside);
-    }
-
-    static double leakTarget(PortSpec p) {
-        return p.conductor() == Conductor.WATER ? p.elevation() : 0;
+        for (int i = 0; i < ports.size(); i++) {
+            PortSpec p = ports.get(i);
+            portNode[i] = p.conductor() == Conductor.WATER ? junction(p.elevation(), outside) : wireJunction(outside);
+        }
     }
 
     /** The laws between the port junctions. */
@@ -184,8 +186,14 @@ abstract class Part implements Unit {
     }
 
     // ------------------------------------------------------------------ helpers for the inside
+    /** A water junction leaking to `target`. */
     final int junction(double target, IntList owner) {
-        return isl.junction(target, owner);
+        return isl.junction(target, LEAK_WATER, owner);
+    }
+
+    /** An electric junction leaking to earth. */
+    final int wireJunction(IntList owner) {
+        return isl.junction(0, LEAK_ELECTRIC, owner);
     }
 
     final int node(Law l) {
@@ -248,7 +256,11 @@ abstract class Part implements Unit {
 
     /** The junction of port i, or a new inside junction when the element lacks the port. */
     final int at(int port) {
-        return port >= 0 ? portNode[port] : junction(yLow, inside);
+        return at(port, kind.domain == Domain.WATER);
+    }
+
+    final int at(int port, boolean water) {
+        return port >= 0 ? portNode[port] : water ? junction(yLow, inside) : wireJunction(inside);
     }
 
     final BlockPos center() {
