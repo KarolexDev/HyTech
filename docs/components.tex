@@ -1,0 +1,534 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[european,straightvoltages]{circuitikz}
+\usepackage{booktabs,tabularx,array}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{calc,patterns,decorations.pathmorphing}
+
+\sisetup{per-mode=symbol}
+\definecolor{water}{RGB}{40,110,190}
+\definecolor{elec}{RGB}{190,110,20}
+\definecolor{dam}{RGB}{150,150,150}
+
+% ---------------------------------------------------------------- symbols
+% The crest of an opening at elevation h: water passes only from a side whose head is above h.
+% Drawn as a weir in the line: \crest{start}{end}{label}
+\newcommand{\crest}[3]{%
+  \draw ($(#1)!0.5!(#2)+(-0.25,0)$) -- ++(0,0.3) -- ++(0.5,0) -- ++(0,-0.3);
+  \fill[dam] ($(#1)!0.5!(#2)+(-0.25,0)$) rectangle ++(0.5,0.3);
+  \draw[thick] ($(#1)!0.5!(#2)+(-0.25,0)$) -- ++(0,0.3) -- ++(0.5,0) -- ++(0,-0.3);
+  \draw (#1) -- ($(#1)!0.5!(#2)+(-0.25,0)$);
+  \draw ($(#1)!0.5!(#2)+(0.25,0)$) -- (#2);
+  \node[above, font=\footnotesize] at ($(#1)!0.5!(#2)+(0,0.3)$) {#3};
+}
+% A fixed potential (reference) drawn like an earth symbol with a value.
+\newcommand{\refpot}[2]{\draw (#1) node[tlground]{} node[below=3pt, font=\footnotesize]{#2};}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newenvironment{params}{\par\smallskip\noindent\footnotesize\tabularx{\linewidth}{@{}l l L@{}}\toprule
+  Parameter & Default & Meaning\\\midrule}{\bottomrule\endtabularx\par\medskip}
+
+\title{Hydrodynamics: the blocks and their circuits}
+\author{Karolex Hydrodynamics, version 2}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent Every water and electric block of the mod is, for the engine, a piece of a circuit. This
+document lists every block with its circuit abstraction, its law and its parameters. Parameters
+are the defaults; a block's JSON may override them (\texttt{Hydro\_Block.Params}).
+
+\tableofcontents
+
+% ======================================================================
+\section{How the game becomes a circuit}
+
+\paragraph{Elements and links.} The blocks group into \emph{elements}:
+\begin{itemize}
+\item a chain of pipe, wire or cable blocks is one element;
+\item touching tank blocks form one tank region;
+\item every device (valve, pump, bulb, \dots) is an element of its own.
+\end{itemize}
+Every element is a node of the engine's network and holds the element's law. Where two blocks
+touch through faces that both carry a port of the same kind, the two elements are \emph{linked}.
+An electric link is an ideal connection; a water link is a short pipe with a crest at the opening
+(Section~\ref{sec:crest}). A port with nothing on the other side is closed: no water passes, no
+current flows.
+
+\paragraph{Potential and flow.} Both kinds of network use one language:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+& water & electricity\\\midrule
+potential & head $H$ [\si{m}]: elevation of the water surface it could push up to & voltage $U$ [\si{V}] (RMS on AC grids)\\
+flow & $Q$ [\si{L/s}] & current $I$ [\si{A}]\\
+resistor & pipe: $\Delta H = R\,Q$ & wire: $\Delta U = R\,I$\\
+storage & tank: $H = $ level$(V)$, $\dot V = Q$ & battery: $U = U(q)$, $\dot q = I$\\
+inertia & rotor: $\Delta H = L\,\dot Q$ & inductor: $\Delta U = L\,\dot I$\\
+source & spring: fixed head; pump: head gain & battery, voltage and current sources\\
+reference & the elevation of the block & earth, $U = 0$\\
+power & $P = \rho g\,\Delta H\,Q$, $\;\SI{1}{m}\cdot\SI{1}{L/s} = \SI{9.81}{W}$ & $P = U I$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Head is absolute: it counts from the world's $y = 0$, one block being one metre. The
+\emph{pressure} a gauge shows is the head above the gauge: $p = \rho g\,(H - y)$, so
+\SI{1}{m} of head above the gauge reads \SI{9.81}{kPa}.
+
+\paragraph{Static, then in time.} At any moment the network is solved as a static circuit
+(Kirchhoff's laws plus every element's law). Only a few quantities are \emph{stored}: water in tanks
+and rising pipes, charge in batteries, the speed of generator rotors. They change in time, and the
+engine follows them exactly between events (Section~\ref{sec:time}).
+
+% ======================================================================
+\section{Openings: crests and rising pipes}\label{sec:crest}
+
+\paragraph{The crest law.} Water leaves a tank or a pipe through an opening only from a side whose
+head is above the opening. Every water link carries this law, with $h$ the elevation of the
+opening (the bottom of the pipe: the block's floor $+\SI{0.25}{m}$ on a side face, the floor on a
+bottom face, the top on a top face) and $R = \SI{0.005}{m/(L/s)}$ the link's resistance:
+\[
+  Q = \frac{\max(H_1, h) - \max(H_2, h)}{R}.
+\]
+It has four pieces, each linear (the fourth is the third, mirrored):
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+both heads above $h$ & $Q = (H_1 - H_2)/R$ & a resistor\\
+only $H_1$ above $h$ & $Q = (H_1 - h)/R$ & water pours out over the edge; $H_2$ does not matter\\
+only $H_2$ above $h$ & $Q = (h - H_2)/R$ & the same, from the other side\\
+both below $h$ & $Q = 0$ & the opening is dry\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the circuits below a crest is drawn as a weir in the line:
+\begin{center}
+\begin{circuitikz}
+  \crest{0,0}{2.4,0}{$h$}
+  \draw (0,0) node[ocirc]{} node[left]{$H_1$};
+  \draw (2.4,0) to[R, l=$R$] (4.6,0) node[ocirc]{} node[right]{$H_2$};
+\end{circuitikz}
+\qquad
+\begin{tikzpicture}[x=0.55cm,y=0.55cm,font=\footnotesize]
+  \draw[->] (0,1.5) -- (6.4,1.5) node[right]{$H_1$};
+  \draw[->] (0,-0.6) -- (0,4.2) node[above]{$Q$};
+  \draw[dashed] (2,1.5) -- (2,0) node[below]{$h$};
+  \draw[thick, water] (0,0) -- (2,0) -- (6,4);
+  \node[above left] at (3.5,1.5) {$H_2$};
+  \fill (3.5,1.5) circle (1.5pt);
+  \node[left] at (0,0) {$\frac{h - H_2}{R}$};
+  \node[right] at (0.2,3.6) {$H_2 > h$ fixed};
+\end{tikzpicture}
+\end{center}
+With $H_2$ above $h$ the law is a resistor for $H_1 > h$, and it runs backwards for $H_1 < H_2$;
+below $h$ the left side is dry, and the backflow pours out over the edge at a constant rate. With $H_2$
+below $h$ (the right side is dry) the flow is $(H_1-h)/R$, and $H_2$ has no influence.
+
+\paragraph{Pipes attached to tanks.} Each pipe on a tank has its own crest at its own height. A
+tank drains through a side pipe only down to that pipe's opening; a pipe on the bottom drains it
+completely; a pipe on the top lets water in from above, and out only when the tank is full and
+pressurized.
+
+\paragraph{Rising pipes.} A vertical run of pipe is a small tank of its own: it fills from below
+and delivers over its top only when it is full. Water therefore never flows over a high point that
+lies above the head of its source: there are \emph{no siphons}. A rising pipe that is full and
+closed above pressurizes like a full tank.
+
+\begin{center}
+\begin{tikzpicture}[x=0.6cm,y=0.6cm,font=\footnotesize]
+  % tank A, water up to 4
+  \fill[water!30] (0,0) rectangle (3,4);
+  \draw[thick] (0,0) rectangle (3,5.5);
+  \node at (1.5,4.75) {tank A};
+  % horizontal pipe at 1..1.5, rising pipe at x 6..6.5 up to 6.5, top pipe at 6..6.5 to tank B
+  \fill[water!30] (3,1) rectangle (6.5,1.5);
+  \fill[water!30] (6,1.5) rectangle (6.5,4);
+  \draw[thick] (3,1) -- (6.5,1) -- (6.5,6);
+  \draw[thick] (3,1.5) -- (6,1.5) -- (6,6.5);
+  \draw[thick] (6.5,6) -- (9.5,6);
+  \draw[thick] (6,6.5) -- (9.5,6.5);
+  % tank B, nearly empty
+  \fill[water!30] (9.5,0) rectangle (12.5,1);
+  \draw[thick] (9.5,0) rectangle (12.5,7);
+  \node at (11,3) {tank B};
+  % levels
+  \draw[dashed] (0,4) -- (8.5,4);
+  \node[above] at (4.6,4) {head of A};
+  \draw[dashed] (4.5,6) -- (6.5,6);
+  \node[left] at (4.5,6) {crest of the rise};
+\end{tikzpicture}
+
+\smallskip\noindent\footnotesize The rising pipe fills up to the head of tank A and stops there:
+its crest lies higher, so no water reaches tank B.\normalsize
+\end{center}
+
+% ======================================================================
+\section{Water blocks}\label{sec:water}
+
+\subsection{Pipe (horizontal chain)}
+All pipe blocks of a straight or bent horizontal run at one height form one element: a resistor
+$n\,r$ for $n$ blocks. Its two ends are ports; the crests sit on the links.
+\begin{center}
+\begin{circuitikz}
+  \crest{0,0}{1.6,0}{$h$}
+  \draw (1.6,0) to[R, l=$n\,r$] (4.4,0);
+  \crest{4.4,0}{6,0}{$h$}
+  \draw (0,0) node[ocirc]{}; \draw (6,0) node[ocirc]{};
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.01}{m/(L/s)} & resistance per block\\
+burstHead & \SI{60}{m} & pressure head $H - y$ at which the pipe bursts\\
+\end{params}
+
+\subsection{Rising pipe (vertical run)}
+A vertical run from $y_\text{low}$ to $y_\text{high}$, with its end bends, is a storage of
+cross-section $A$: level $L = y_\text{low} + V/A$ while it fills. Once $L$ reaches its top
+$y_\text{high}+1$ it is a stiff storage, $L = y_\text{high} + 1 + (V - V_\text{full})/S$ with
+$S = \SI{1}{L/m}$: a little more water raises the head a lot (it pressurizes). Its resistance is
+$n\,r$, half on each side of the store.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{bottom} to[R, l=$\tfrac{n r}{2}$] (2.5,0) coordinate(m)
+        to[R, l=$\tfrac{n r}{2}$] (5,0) node[ocirc]{} node[right]{top};
+  \draw (m) to[C, l=$A$] ++(0,-1.8) coordinate(g);
+  \refpot{g}{$y_\text{low}$}
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.01}{m/(L/s)} & resistance per block\\
+area & \SI{0.25}{m^2} & cross-section (\SI{250}{L} per metre)\\
+burstHead & \SI{60}{m} & pressure at the bottom at which it bursts\\
+\end{params}
+
+\subsection{Pipe junction}
+A pipe block with three or more connections: Kirchhoff's law, with $r/2$ in each leg.
+
+\subsection{Tank}
+Touching tank blocks form one region. Its level follows the stored volume layer by layer: in a layer
+with $m$ blocks the cross-section is $m\cdot\text{area}$. Above its top the region is closed and
+pressurizes, as the rising pipe does ($S = \SI{1}{L/m}$); it bursts when the pressure at its lowest
+layer exceeds burstHead. All pipes on it meet at the tank's one node; the crest of each pipe's
+link, at that pipe's height, decides whether water passes.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) coordinate(t) to[C, l_=${A(L)}$] (0,-1.8) coordinate(g);
+  \refpot{g}{$y_\text{low}$}
+  \draw (t) -- (0,1.2) -- (1.5,1.2);
+  \crest{1.5,1.2}{3.1,1.2}{$h_1$} \draw (3.1,1.2) node[ocirc]{};
+  \draw (t) -- (1.5,0);
+  \crest{1.5,0}{3.1,0}{$h_2$} \draw (3.1,0) node[ocirc]{};
+  \draw (t) -- (-1.5,0);
+  \crest{-1.5,0}{-3.1,0}{$h_3$} \draw (-3.1,0) node[ocirc]{};
+  \draw (t) node[circ]{};
+\end{circuitikz}
+\end{center}
+\begin{params}
+area & \SI{1}{m^2} & cross-section per block (\SI{1000}{L} per block)\\
+burstHead & \SI{15}{m} & pressure at the lowest layer at which it bursts\\
+\end{params}
+
+\subsection{Valve}
+Inline; its looks Open, Half and Closed set $\text{open} = 1, 0.1, 0$.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[tgeneric, l=$r/\text{open}$] (3,0) node[ocirc]{};
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.01}{m/(L/s)} & resistance when open\\
+open & 1 & 1 open, 0.1 half, 0 closed (no flow)\\
+\end{params}
+
+\subsection{Pump}
+Raises the head from its inlet to its outlet by $H_p$ when on. It cannot suck air: its inlet is a
+crest, so a dry inlet gives no flow. Off (or overpowered by the head behind it) it is a plain
+resistance $r$ behind the inlet crest, and water can flow through it either way.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{in};
+  \crest{0,0}{1.6,0}{inlet}
+  \draw (1.6,0) to[V, v^<=$H_p$] (4,0) to[R, l=$r$] (6,0) node[ocirc]{} node[right]{out};
+\end{circuitikz}
+\end{center}
+\begin{params}
+head & \SI{6}{m} & head gain $H_p$ when on\\
+$r$ & \SI{0.02}{m/(L/s)} & internal resistance\\
+on & 0 & looks Off/On\\
+\end{params}
+
+\subsection{Spring}
+A source of water at a fixed head $y + 1 + \text{head}$ ($y$ = the block's floor) behind $r$, on all
+six faces. Its looks H3, H6, H1 set the head.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$r$] (2.5,0) to[V, v^<={$y+1+\text{head}$}] (2.5,-2) coordinate(g);
+  \refpot{g}{\SI{0}{m}}
+\end{circuitikz}
+\end{center}
+\begin{params}
+head & \SI{3}{m} & head above the block's top\\
+$r$ & \SI{0.005}{m/(L/s)} & resistance\\
+\end{params}
+
+\subsection{Drain}
+Free outflow at its floor: a crest at $y$ to the open air.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$r$] (2.2,0);
+  \crest{2.2,0}{3.8,0}{$y$}
+  \draw (3.8,0) -- (3.8,-1) coordinate(g);
+  \refpot{g}{$y$ (air)}
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.02}{m/(L/s)} & resistance\\
+\end{params}
+
+\subsection{Pressure gauge}
+A one-block pipe whose reading is the pressure $p = \rho g\,(H - y - 0.5)$ in \si{kPa} and the flow
+through it.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$r$] (2.4,0) coordinate(m) to[short] (3.4,0) node[ocirc]{};
+  \draw (m) to[voltmeter, l_=$p$] (2.4,-2) coordinate(g);
+  \refpot{g}{$y + 0.5$}
+\end{circuitikz}
+\end{center}
+
+% ======================================================================
+\section{The generator}\label{sec:generator}
+
+A water turbine on the shaft of an electric generator. Water enters at \emph{in} and leaves at
+\emph{out}; the electric side is a cable face (conductors $a$ and $b$).
+\begin{itemize}
+\item The rotor's inertia keeps the flow going after the supply stops: seen from the water, an
+  inductor $L$ (\emph{inertia}). Friction and the turbine's own losses are a resistance.
+\item The generator turns flow into voltage: $E = k\,Q$ with $k$ = emfPerFlow. The electric current
+  $I$ it delivers brakes the rotor: a head $k' I$ on the water path. This coupling is a
+  \emph{gyrator}; with $k' = k/(\rho g)$ it conserves power: $\rho g\,k' I\,Q = E\,I$.
+\item A freewheel, a one-way contact from \emph{out} back to \emph{in}, lets the rotor run on when
+  the supply stops: its flow circulates through the freewheel and decays with the time constant
+  $\tau = L / (r + r_f + \text{load})$.
+\item The output is alternating current, computed as RMS values. Its frequency $f = c\,|Q|$
+  (freqPerFlow) shows on the multimeter and sets the hum; in steady state $Q$, and so $f$, is
+  proportional to the head difference across the generator.
+\end{itemize}
+\begin{center}
+\begin{circuitikz}
+  \draw (-1.6,0) node[ocirc]{} node[left]{in} -- (0,0) to[L, l=$L$] (2.2,0) to[R, l=$r+r_f$] (4.4,0) -- (5,0);
+  \draw (6,0) node[gyrator](G){};
+  \draw (5,0) -- (G.A1);
+  \draw (G.A2) -- (5,-1.4) -- (-1.6,-1.4) node[ocirc]{} node[left]{out};
+  \draw (-0.6,-1.4) node[circ]{} to[D, l_={\footnotesize freewheel}] (-0.6,0) node[circ]{};
+  \draw (G.B1) to[R, l=$r_i$] ++(2,0) node[ocirc]{} node[right]{$a$};
+  \draw (G.B2) -- ++(2,0) node[ocirc]{} node[right]{$b$};
+  \node[below=6pt, font=\footnotesize] at (G.south) {$E = kQ$};
+\end{circuitikz}
+\end{center}
+\begin{params}
+inertia & \SI{3}{m/(L/s^2)} & rotor inertia as water inertia $L$\\
+$r$, friction & \num{0.05}, \SI{0.02}{m/(L/s)} & turbine and friction losses\\
+emfPerFlow & \SI{6}{V/(L/s)} & $k$\\
+freqPerFlow & \SI{2.5}{Hz/(L/s)} & $c$\\
+rInternal & \SI{0.5}{\ohm} & winding resistance $r_i$\\
+maxPower & \SI{5000}{W} & explodes above\\
+\end{params}
+Its looks follow the frequency: Off below \SI{1}{Hz}, Slow below \SI{30}{Hz}, Normal below
+\SI{70}{Hz}, Fast above.
+
+% ======================================================================
+\section{Electric blocks}\label{sec:electric}
+
+\subsection{Bare wire and insulated cable}
+A wire chain is a resistor $n\,r$. A cable carries two insulated conductors, $a$ and $b$, each
+$n\,r$; cables join cable faces only, $a$ to $a$ and $b$ to $b$. The cable splitter brings a cable's
+$a$ and $b$ out as two wires.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$n r$] (3,0) node[ocirc]{};
+  \node[font=\footnotesize] at (1.5,-0.9) {wire};
+\end{circuitikz}
+\qquad
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$a$} to[R, l=$n r$] (3,0) node[ocirc]{} node[right]{$a$};
+  \draw (0,-1.2) node[ocirc]{} node[left]{$b$} to[R, l_=$n r$] (3,-1.2) node[ocirc]{} node[right]{$b$};
+  \draw[dashed, rounded corners] (-0.2,0.7) rectangle (3.2,-1.9);
+  \node[font=\footnotesize] at (1.5,-2.2) {cable};
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.01}{\ohm} & per block and conductor\\
+maxCurrent & \SI{40}{A} & burns out above\\
+\end{params}
+
+\subsection{Resistor and bulb}
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$R$] (3,0) node[ocirc]{};
+\end{circuitikz}
+\qquad
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[lamp, l=$R_b$] (3,0) node[ocirc]{};
+\end{circuitikz}
+\end{center}
+The resistor's looks set $R \in \{10, 100, 1000, 1\}\,\si{\ohm}$; it explodes above maxPower
+(\SI{100}{W}). The bulb is a resistor $R_b = \SI{240}{\ohm}$ (\SI{60}{W} at \SI{120}{V}); its look
+follows the power: Off below \SI{5}{\%} of \SI{60}{W}, Dim below \SI{40}{\%}, On below
+\SI{100}{\%}, Bright above; it burns out above \SI{150}{W}.
+
+\subsection{Battery}
+A storage of charge $q$: $U = U_\text{empty} + (U_\text{full} - U_\text{empty})\,q/q_\text{max}$
+behind $r_i$. Empty, it only charges; full, it only discharges.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$-$} to[C, l=$C$] (2.4,0) to[V, v^<=$U_\text{empty}$] (4.6,0)
+        to[R, l=$r_i$] (6.6,0) node[ocirc]{} node[right]{$+$};
+  \node[font=\footnotesize] at (1.2,-0.9) {$C = q_\text{max}/(U_\text{full}-U_\text{empty})$};
+\end{circuitikz}
+\end{center}
+\begin{params}
+emptyVolts, fullVolts & \SI{11}{V}, \SI{13}{V} & voltage at empty and full\\
+capacity & \SI{36000}{A.s} & $q_\text{max}$ (\SI{10}{Ah})\\
+rInternal & \SI{0.05}{\ohm} & $r_i$\\
+maxCurrent & \SI{60}{A} & explodes above\\
+soc & 0.8 & charge when placed\\
+\end{params}
+
+\subsection{Voltage and current sources}
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$-$} to[V, v^<=$U_0$] (2.4,0) to[R, l=$r_i$] (4.4,0) node[ocirc]{} node[right]{$+$};
+\end{circuitikz}
+\qquad
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$-$} -- (0.8,0) coordinate(l) to[I, l=$I_0$] (3.2,0) coordinate(r) -- (4,0) node[ocirc]{} node[right]{$+$};
+  \draw (l) -- (0.8,-1.4) to[zD, l_=$U_\text{max}$] (3.2,-1.4) -- (r);
+\end{circuitikz}
+\end{center}
+The voltage source's looks set $U_0 \in \{24, 120, 230, 12\}\,\si{V}$ ($r_i = \SI{0.05}{\ohm}$,
+burns out above \SI{60}{A}). The current source drives $I_0 \in \{1, 5, 10, 0.1\}\,\si{A}$ as long as
+it needs less than $U_\text{max} = \SI{250}{V}$ (its compliance); beyond, it holds
+$U_\text{max}$, drawn as the clamp in parallel. Both are DC: on an AC grid they burn out.
+
+\subsection{Rectifier}
+Joins an AC grid (the generator's) to a DC grid. The DC side sees the AC cable's RMS voltage
+$|U_\text{ac}|$ behind $r$, through a one-way valve: $U_\text{dc} = |U_\text{ac}| - r\,I$ with
+$I \ge 0$, and the AC side delivers the power $U_\text{dc} I + r I^2$. The two sides stay separate
+grids, so a battery on the DC side is not on an AC grid.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{AC $a$} to[full diode] (2.4,0) to[R, l=$r$] (4.4,0) node[ocirc]{} node[right]{DC $+$};
+  \draw (0,-1.2) node[ocirc]{} node[left]{AC $b$} -- (4.4,-1.2) node[ocirc]{} node[right]{DC $-$};
+\end{circuitikz}
+\end{center}
+\begin{params}
+$r$ & \SI{0.1}{\ohm} & internal resistance\\
+maxCurrent & \SI{30}{A} & burns out above\\
+\end{params}
+
+\subsection{Switch, breaker and residual current device}
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[cute open switch] (3,0) node[ocirc]{};
+  \node[font=\footnotesize] at (1.5,-0.8) {switch};
+\end{circuitikz}
+\qquad
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[cute closed switch] (3,0) node[ocirc]{};
+  \node[font=\footnotesize, align=center] at (1.5,-0.9) {breaker: opens at\\$|I| > I_\text{trip}$};
+\end{circuitikz}
+\qquad
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$a$} to[cute closed switch] (3,0) node[ocirc]{};
+  \draw (0,-1.2) node[ocirc]{} node[left]{$b$} to[cute closed switch] (3,-1.2) node[ocirc]{};
+  \draw[dashed] (1.5,0.25) -- (1.5,-1.0);
+  \node[font=\footnotesize, align=center] at (1.5,-2.1) {RCD: opens both at\\$|I_a + I_b| > \SI{30}{mA}$};
+\end{circuitikz}
+\end{center}
+The breaker trips at \SI{16}{A}. The RCD compares the current going out through $a$ with the
+current coming back through $b$: any difference leaks somewhere else, through a person, for
+instance. A closed contact is a resistance of \SI{0.1}{m\ohm}. Use switches the switch, and closes
+a tripped breaker or RCD again.
+
+\subsection{Grounding rod}
+Connects every wire on it to earth through \SI{1}{\ohm}.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=\SI{1}{\ohm}] (0,-2) node[ground]{};
+\end{circuitikz}
+\end{center}
+
+% ======================================================================
+\section{Earth, leakage and electric shocks}\label{sec:shock}
+
+Every electric node leaks to earth through a tiny conductance (\SI{10}{\nano\siemens}), and every
+water node to its own elevation (\SI{1e-6}{L/s} per metre of head); this keeps every network
+solvable, even a floating one or a dry pipe. The electric leak is small enough that a large
+\SI{230}{V} grid leaks only a few \si{mA}, well below an RCD's \SI{30}{mA}.
+
+Touching a bare wire puts the player's body, \SI{1}{\kilo\ohm}, between the wire and earth for one
+second:
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{wire} to[R, l={$R_\text{body}=\SI{1}{\kilo\ohm}$}, i>^={$I_\text{body}$}] (0,-2.4) node[ground]{};
+\end{circuitikz}
+\end{center}
+The damage is proportional to the voltage across the body: $0.2$ health per volt, at most 200.
+It is computed once the network has settled with the body in place, so an RCD that trips at the
+touch prevents the shock.
+\begin{itemize}
+\item On a grid that is not grounded, the body only meets the tiny leakage, so the voltage across it
+  stays near zero: no shock.
+\item On a grounded grid, the full voltage of the touched wire to earth drives current through the
+  body. That current leaves the circuit through earth instead of returning through the cable's
+  other conductor, so an RCD on the way trips.
+\end{itemize}
+
+% ======================================================================
+\section{Overloads}\label{sec:overload}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L L l@{}}
+\toprule
+element & limit & result\\\midrule
+pipe, rising pipe, junction, gauge & pressure head above burstHead & bursts\\
+tank & pressure at the lowest layer above burstHead & bursts\\
+wire, cable, splitter & $|I| >$ maxCurrent & burns out\\
+resistor & $P >$ maxPower & explodes (power 2)\\
+bulb & $P >$ maxPower & burns out (stays, look Burnt)\\
+battery & $|I| >$ maxCurrent & explodes (power 3)\\
+voltage source, rectifier & $|I| >$ maxCurrent & burns out\\
+generator & $|E\,I| >$ maxPower & explodes (power 4)\\
+voltage or current source & on an AC grid for \SI{2}{s} & burns out\\
+battery & on an AC grid for \SI{2}{s} & explodes (power 3)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+An overloaded element stops conducting at once; if its chunk is not loaded, the engine loads it
+and destroys the block right away.
+
+% ======================================================================
+\section{Time: states, pieces and events}\label{sec:time}
+
+The engine does not step through time. Between two events the network is linear: every crest,
+battery and breaker sits on one of its pieces. Then the stored quantities $x$ (water volumes,
+charges, rotor flows) obey $\dot x = A x + b$, which the engine solves in closed form,
+\[
+  x(t) = e^{A (t - t_0)} x(t_0) + \int_0^{t - t_0} e^{A s}\, b \,\mathrm{d}s ,
+\]
+taken from the exponential of the augmented matrix $\begin{psmallmatrix} A & b\\ 0 & 0\end{psmallmatrix}$.
+An \emph{event} is the first moment some law must change its piece: a head crosses a crest or a tank
+layer, a tank fills, a battery runs empty, a breaker trips, a limit is exceeded, a bulb's
+brightness band changes. The engine finds it by sampling the closed form at growing steps and
+bisecting down to about a millisecond; then it switches that piece, solves the static network once
+and continues. A multimeter reading evaluates the closed
+form at the current moment. Nothing is computed per game tick, and networks in unloaded chunks go
+on working.
+
+\end{document}
