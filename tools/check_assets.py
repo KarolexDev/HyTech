@@ -632,7 +632,7 @@ def main():
             notes.append(f'root interaction {rid} is not in this tree (agent B provides it)')
 
     # ---------------------------------------------------------------- templates nobody uses
-    used_t = {it.get('BlockType', {}).get('ConnectedBlockRuleSet', {}).get('TemplateShapeAssetId')
+    used_t = {((it.get('BlockType') or {}).get('ConnectedBlockRuleSet') or {}).get('TemplateShapeAssetId')
               for _, it in items.values()}
     for tid in templates:
         if tid not in used_t:
@@ -722,10 +722,9 @@ def main():
 
     # ---------------------------------------------------------------- python caches
     for base, dirs, files in os.walk(ROOT):
-        if '.git' in dirs:
-            dirs.remove('.git')
-        for skip in ('build', '.gradle', 'node_modules'):
-            if skip in dirs:
+        # only the repo's own folders: Playground, run and agent worktrees are not part of it
+        for skip in ('.git', 'build', '.gradle', 'node_modules', 'Playground', 'run', '.claude', '.idea'):
+            if skip in dirs and (skip not in ('Playground', 'run', '.claude', '.idea') or base == ROOT):
                 dirs.remove(skip)
         for dname in dirs:
             if dname == '__pycache__':
