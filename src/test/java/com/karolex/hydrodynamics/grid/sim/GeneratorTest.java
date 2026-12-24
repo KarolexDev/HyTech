@@ -105,4 +105,41 @@ class GeneratorTest {
         assertEquals(1, g.value(e[5], "ac", t), 0);
         assertEquals(f, g.value(e[5], "frequency", t), 1e-9, "the bulb's island runs at the generator's frequency");
     }
+
+    @Test
+    void aRectifierFeedsDcAndKeepsTheBatteryOffTheAcGrid() {
+        Rig g = new Rig();
+        long[] e = plant(g, 3, null, 0);
+        long rect = g.add(ElementKind.RECTIFIER, params(), new BlockPos(2, 0, -1), cableA(2, 0, -1, Face.WEST, "acA"),
+                cableB(2, 0, -1, Face.WEST, "acB"), cableA(2, 0, -1, Face.EAST, "plus"), cableB(2, 0, -1, Face.EAST, "minus"));
+        long sp = g.add(ElementKind.SPLITTER, params(), new BlockPos(3, 0, -1), cableA(3, 0, -1, Face.WEST, "a"),
+                cableB(3, 0, -1, Face.WEST, "b"), wire(3, 0, -1, Face.NORTH, "a"), wire(3, 0, -1, Face.SOUTH, "b"));
+        long r = g.add(ElementKind.RESISTOR, params("ohms", 100, "maxPower", 1e4), new BlockPos(4, 0, -1), wire(4, 0, -1, Face.WEST, ""),
+                wire(4, 0, -1, Face.EAST, ""));
+        long bat = g.add(ElementKind.BATTERY, params(), new BlockPos(5, 0, -1), wire(5, 0, -1, Face.WEST, "minus"),
+                wire(5, 0, -1, Face.EAST, "plus"));
+        g.link(e[2], 2, rect, 0);
+        g.link(e[2], 3, rect, 1);
+        g.link(rect, 2, sp, 0);
+        g.link(rect, 3, sp, 1);
+        g.link(sp, 2, r, 0);
+        g.link(r, 1, bat, 1);
+        g.link(bat, 0, sp, 3);
+        g.commit(1);
+        double t = 2000;
+        double q0 = 0.8 * 36000, q = g.value(bat, "charge", t);
+        assertTrue(q > q0 + 100, "the battery charges: " + q);
+        assertEquals(1, g.value(e[2], "ac", t), 0);
+        assertEquals(0, g.value(bat, "ac", t), 0, "the rectifier keeps the DC side apart");
+        assertEquals(0, g.value(r, "ac", t), 0);
+        assertTrue(g.actions(com.karolex.hydrodynamics.grid.api.WorldAction.BurnOut.class).isEmpty());
+        assertTrue(g.actions(com.karolex.hydrodynamics.grid.api.WorldAction.Explode.class).isEmpty());
+        double ir = g.value(rect, "current", t), ib = g.value(bat, "current", t);
+        assertTrue(ir > 0.1, "DC flows: " + ir);
+        assertEquals(-ir, ib, 1e-5, "into the battery (discharge current is positive), up to the leakage");
+        // and the generator's power ends up in rInternal, the rectifier, the resistor, the splitter and the battery
+        double pg = g.value(e[2], "power", t), emf = g.value(bat, "emf", t);
+        double pr = g.value(r, "power", t), i = ir;
+        assertEquals(pg, pr + i * i * (0.5 + 0.1 + 0.05 + 2 * 0.001) + emf * i, 1e-4 * pg);
+    }
 }

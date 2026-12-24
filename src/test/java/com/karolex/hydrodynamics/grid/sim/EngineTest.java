@@ -201,4 +201,31 @@ class EngineTest {
         assertEquals(2, g.sim.islands.size(), "a removed link (given either way round) splits the island");
         assertEquals(3000, g.value(t, "volume", 300), 0.1, "the tank keeps its water");
     }
+
+    @Test
+    void aThrowingSinkDoesNotStopTheEngine() throws Exception {
+        Manual clock = new Manual();
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        SimEngine e = new SimEngine("sink", null, a -> {
+            calls.incrementAndGet();
+            throw new IllegalStateException("world gone");
+        }, clock);
+        try {
+            // a 1 Ohm resistor on 24 V explodes at once: the sink is called and throws
+            List<ElementSpec> add = List.of(
+                    spec(101, ElementKind.VOLTAGE_SOURCE, params(), List.of(new BlockPos(0, 0, 0)), wire(0, 0, 0, Face.WEST, "minus"),
+                            wire(0, 0, 0, Face.EAST, "plus")),
+                    spec(102, ElementKind.RESISTOR, params("ohms", 1), List.of(new BlockPos(1, 0, 0)), wire(1, 0, 0, Face.WEST, ""),
+                            wire(1, 0, 0, Face.EAST, "")));
+            e.submit(new GridEdit.Change(List.of(), add, List.of(), List.of(new Link(101, 1, 102, 0), new Link(102, 1, 101, 0))));
+            assertTrue(read(e, 102).burnt());
+            assertTrue(calls.get() >= 1);
+            e.submit(plant());
+            read(e, 1);
+            clock.t.set(5.0);
+            assertTrue(read(e, 3).values().get("volume") > 0, "still running");
+        } finally {
+            e.close();
+        }
+    }
 }

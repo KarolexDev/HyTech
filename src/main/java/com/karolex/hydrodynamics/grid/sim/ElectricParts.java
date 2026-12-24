@@ -463,6 +463,7 @@ final class ElectricParts {
      * (left when I >= amps).
      */
     static final class CurrentSource extends Source {
+        /** Pieces: the current, or the compliance held at +maxVolts or -maxVolts. */
         enum Mode { CURRENT, HOLD_POS, HOLD_NEG }
 
         private Mode mode = Mode.CURRENT;
@@ -510,6 +511,7 @@ final class ElectricParts {
      * Explodes above maxCurrent.
      */
     static final class Battery extends Source {
+        /** The pieces listed above: _ON conducts away from the bound, _OFF is open. */
         enum Mode { NORMAL, EMPTY_ON, EMPTY_OFF, FULL_ON, FULL_OFF }
 
         private Mode mode = Mode.NORMAL;
