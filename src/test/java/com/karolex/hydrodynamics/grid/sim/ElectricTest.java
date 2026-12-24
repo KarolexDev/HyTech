@@ -245,4 +245,55 @@ class ElectricTest {
         assertEquals(1, g.actions(WorldAction.BurnOut.class).size());
         assertTrue(g.read(vs, 2.1).burnt());
     }
+
+    @Test
+    void sealedEndsCarryNoCurrent() {
+        Rig g = new Rig();
+        // a source into a wire and a cable whose far ends are sealed; the source's minus is sealed too
+        long vs = source(g, ElementKind.VOLTAGE_SOURCE, params("volts", 230), 0);
+        long w = g.add(ElementKind.WIRE, params(), List.of(new BlockPos(1, 0, 0), new BlockPos(2, 0, 0)), wire(1, 0, 0, Face.WEST, ""),
+                wire(2, 0, 0, Face.EAST, ""));
+        long sp = g.add(ElementKind.SPLITTER, params(), new BlockPos(0, 0, 1), cableA(0, 0, 1, Face.EAST, "a"),
+                cableB(0, 0, 1, Face.EAST, "b"), wire(0, 0, 1, Face.NORTH, "a"), wire(0, 0, 1, Face.SOUTH, "b"));
+        long c = g.add(ElementKind.CABLE, params(), List.of(new BlockPos(1, 0, 1), new BlockPos(2, 0, 1)),
+                cableA(1, 0, 1, Face.WEST, ""), cableB(1, 0, 1, Face.WEST, ""), cableA(2, 0, 1, Face.EAST, ""),
+                cableB(2, 0, 1, Face.EAST, ""));
+        g.link(vs, 1, w, 0);
+        g.link(w, 0, sp, 2);
+        g.link(sp, 0, c, 0);
+        g.link(sp, 1, c, 1);
+        g.commit(0);
+        assertEquals(0, g.value(vs, "current", 1), 1e-5, "only leakage");
+        assertEquals(0, g.value(w, "current", 1), 1e-5);
+        assertEquals(0, g.value(c, "current", 1), 1e-5);
+        assertTrue(g.actions(WorldAction.BurnOut.class).isEmpty());
+        // touching the sealed end of the wire on an ungrounded grid: no shock either
+        g.touch(w, 1, 1000, 1, UUID.randomUUID(), 2);
+        assertTrue(g.actions(WorldAction.Shock.class).isEmpty());
+    }
+
+    @Test
+    void aLookSetParamAfterTheChangeApplies() {
+        Rig g = new Rig();
+        long s = source(g, ElementKind.VOLTAGE_SOURCE, params(), 0);
+        long sw = twoPort(g, ElementKind.SWITCH, params(), 1);
+        long r = twoPort(g, ElementKind.RESISTOR, params("ohms", 10, "maxPower", 1e5), 2);
+        g.link(s, 1, sw, 0);
+        g.link(sw, 1, r, 0);
+        g.link(r, 1, s, 0);
+        // the world sends the Change and then the player's look as SetParam: both in one batch
+        g.sim.apply(List.of(g.take(), new com.karolex.hydrodynamics.grid.api.GridEdit.SetParam(sw, "on", 1)), 0);
+        assertEquals(24 / (10 + 0.05 + 1e-4), g.value(s, "current", 0), 1e-5);
+        // an element whose Change already carries the look's parameter
+        long s2 = source(g, ElementKind.VOLTAGE_SOURCE, params(), 10);
+        long sw2 = twoPort(g, ElementKind.SWITCH, params("on", 1), 11);
+        long r2 = twoPort(g, ElementKind.RESISTOR, params("ohms", 10, "maxPower", 1e5), 12);
+        g.link(s2, 1, sw2, 0);
+        g.link(sw2, 1, r2, 0);
+        g.link(r2, 1, s2, 0);
+        g.commit(1);
+        assertEquals(24 / (10 + 0.05 + 1e-4), g.value(s2, "current", 1), 1e-5);
+        g.set(sw2, "on", 0, 2);
+        assertEquals(0, g.value(s2, "current", 2), 1e-5);
+    }
 }

@@ -33,8 +33,18 @@ class EngineTest {
     /** A clock the test sets. */
     static final class Manual implements SimEngine.Clock {
         final AtomicReference<Double> t = new AtomicReference<>(0.0);
+        /** While set, the engine thread stops inside its next step until the latch opens. */
+        volatile java.util.concurrent.CountDownLatch hold;
 
         public double now() {
+            var h = hold;
+            if (h != null && Thread.currentThread().getName().startsWith("hydro-grid-")) {
+                try {
+                    h.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             return t.get();
         }
     }
@@ -141,10 +151,14 @@ class EngineTest {
         Manual clock = new Manual();
         SimEngine e = new SimEngine("closing", null, x -> { }, clock);
         e.submit(plant());
+        e.submit(new GridEdit.SetParam(5, "ohms", 20));
         e.close();
+        e.submit(new GridEdit.SetParam(5, "ohms", 30));
         byte[] snap = e.snapshot();
         Snapshot.Saved s = Snapshot.read(snap);
         assertEquals(5, s.parts().size(), "the queued Change made it into the last snapshot");
+        assertTrue(s.pending().isEmpty(), "close applied everything");
+        assertEquals(20, s.parts().get(4).p("ohms"), 0, "edits after close are ignored");
         assertTrue(e.query(new GridQuery.Stats()).isCompletedExceptionally());
         Thread.sleep(50);
         assertTrue(Thread.getAllStackTraces().keySet().stream().noneMatch(t -> t.getName().equals("hydro-grid-closing")));
@@ -227,5 +241,69 @@ class EngineTest {
         } finally {
             e.close();
         }
+    }
+
+    @Test
+    void snapshotHoldsEditsTheEngineHasNotAppliedYet() throws Exception {
+        Manual clock = new Manual();
+        SimEngine a = new SimEngine("busy", null, x -> { }, clock);
+        var gate = new java.util.concurrent.CountDownLatch(1);
+        byte[] snap;
+        try {
+            a.submit(plant());
+            read(a, 1);
+            clock.t.set(5.0);
+            read(a, 1);
+            clock.hold = gate;
+            // the engine thread wakes for this edit and stops in its step: nothing below is applied
+            a.submit(new GridEdit.SetParam(5, "ohms", 20));
+            ElementSpec bulb = spec(6, ElementKind.BULB, params(), List.of(new BlockPos(7, 0, 0)), wire(7, 0, 0, Face.WEST, ""),
+                    wire(7, 0, 0, Face.EAST, ""));
+            a.submit(new GridEdit.Change(List.of(), List.of(bulb), List.of(), List.of()));
+            a.submit(new GridEdit.Touch(5, 0, java.util.UUID.randomUUID(), 1000, 1));
+            long t0 = System.nanoTime();
+            snap = a.snapshot();
+            assertTrue(System.nanoTime() - t0 < 100_000_000L, "snapshot() returns at once");
+            Snapshot.Saved s = Snapshot.read(snap);
+            assertEquals(5, s.parts().size());
+            assertEquals(2, s.pending().size(), "the SetParam and the Change, not the Touch");
+        } finally {
+            gate.countDown();
+            clock.hold = null;
+            a.close();
+        }
+        // a restore applies the pending edits
+        Manual clock2 = new Manual();
+        clock2.t.set(5.0);
+        SimEngine b = new SimEngine("restored", snap, x -> { }, clock2);
+        try {
+            assertEquals((11 + 0.8 * 2) / 20.05, read(b, 4).values().get("current"), 1e-4, "ohms = 20 from the pending SetParam");
+            assertEquals(ElementKind.BULB, read(b, 6).kind());
+            assertTrue(read(b, 3).values().get("volume") > 0, "the tank keeps its water");
+            Snapshot.Saved s = Snapshot.read(b.snapshot());
+            assertEquals(6, s.parts().size());
+            assertTrue(s.pending().isEmpty(), "after the restore the edits are in the state");
+            // a snapshot taken from the restored engine and restored again gives the same
+            byte[] again = b.snapshot();
+            SimEngine c = new SimEngine("again", again, x -> { }, clock2);
+            try {
+                assertEquals(read(b, 3).values().get("volume"), read(c, 3).values().get("volume"), 1e-9);
+            } finally {
+                c.close();
+            }
+        } finally {
+            b.close();
+        }
+    }
+
+    @Test
+    void snapshotOfAFreshEngineAndAfterCloseWithoutEdits() {
+        SimEngine e = new SimEngine("empty", null, x -> { }, new Manual());
+        Snapshot.Saved s = Snapshot.read(e.snapshot());
+        assertTrue(s.parts().isEmpty() && s.pending().isEmpty());
+        e.close();
+        e.close();
+        assertTrue(Snapshot.read(e.snapshot()).parts().isEmpty());
+        e.resendLooks();
     }
 }

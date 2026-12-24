@@ -6,6 +6,8 @@ import static com.karolex.hydrodynamics.grid.sim.Rig.water;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
@@ -213,5 +215,26 @@ class WaterTest {
         assertEquals(t, bursts.get(0).element());
         assertTrue(g.read(t, 100).burnt());
         assertEquals(0, g.read(s, 100).flow()[0], 1e-5, "no flow into a burst tank");
+    }
+
+    @Test
+    void sealedEndsPassNothing() {
+        Rig g = new Rig();
+        // a spring into a pipe whose far end is sealed (a port without a link)
+        long s = g.add(ElementKind.SPRING, params("head", 3), new BlockPos(0, 0, 0), water(0, 0, 0, Face.EAST));
+        long p = g.add(ElementKind.PIPE, params(), List.of(new BlockPos(1, 0, 0), new BlockPos(2, 0, 0)), water(1, 0, 0, Face.WEST),
+                water(2, 0, 0, Face.EAST));
+        g.link(s, 0, p, 0);
+        // a column fed at its foot, sealed at its top: it fills to the spring head and holds
+        long s2 = g.add(ElementKind.SPRING, params("head", 2), new BlockPos(0, 0, 5), water(0, 0, 5, Face.EAST));
+        long c = g.add(ElementKind.PIPE_COLUMN, params(), column(1, 0, 3, 5), water(1, 0, 5, Face.DOWN), water(1, 3, 5, Face.UP));
+        g.link(s2, 0, c, 0);
+        g.commit(0);
+        assertEquals(0, g.value(s, "flow", 10), 1e-4, "only the leakage of the sealed end");
+        assertEquals(4.0, g.read(p, 10).potential()[1], 1e-3, "the sealed end stands at the spring's head");
+        double t = 5000;
+        assertEquals(3.0, g.value(c, "level", t), 1e-3);
+        assertEquals(0, g.value(s2, "flow", t), 1e-4);
+        assertTrue(g.actions(WorldAction.Burst.class).isEmpty());
     }
 }

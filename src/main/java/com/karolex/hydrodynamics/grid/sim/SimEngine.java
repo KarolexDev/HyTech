@@ -17,6 +17,10 @@ import com.karolex.hydrodynamics.grid.api.WorldSink;
  * drains the queue, applies all edits at the current time and settles once, then answers the
  * queries; after edits or events it builds a new snapshot as soon as the queue is empty (at least
  * once a second under steady load). Nothing runs per tick.
+ *
+ * <p>{@link #snapshot()} returns at once and reflects every edit submitted before the call: every
+ * Change and SetParam also goes to a journal, and the snapshot is the last written state plus, as
+ * pending edits, the journaled edits that state does not contain yet. A restore applies them first.
  */
 final class SimEngine implements GridEngine {
     private static final System.Logger LOG = System.getLogger("hydro-grid");
@@ -35,7 +39,14 @@ final class SimEngine implements GridEngine {
     private final Clock clock;
     private final Thread thread;
     private final Snapshot.Saved saved;
-    private volatile byte[] snap;
+    /**
+     * Lock for submit, close and the snapshot: the edits submitted and not yet in {@link #snap},
+     * in queue order (Touch edits are not kept).
+     */
+    private final List<GridEdit> journal = new ArrayList<>();
+    private byte[] snap;
+    /** Journaled edits applied so far (engine thread) and contained in {@link #snap}. */
+    private long applied, snapApplied;
     /** Edits or events since the last snapshot; when that was written (System.nanoTime). */
     private boolean stale;
     private long snapAt;
@@ -66,7 +77,16 @@ final class SimEngine implements GridEngine {
 
     @Override
     public void submit(GridEdit edit) {
-        if (!closed) queue.add(edit);
+        if (edit == null) return;
+        synchronized (journal) {
+            if (closed) return;
+            if (journaled(edit)) journal.add(edit);
+            queue.add(edit);
+        }
+    }
+
+    private static boolean journaled(GridEdit e) {
+        return !(e instanceof GridEdit.Touch);
     }
 
     @Override
@@ -79,7 +99,31 @@ final class SimEngine implements GridEngine {
 
     @Override
     public byte[] snapshot() {
-        return snap;
+        byte[] s;
+        List<GridEdit> pending;
+        synchronized (journal) {
+            s = snap;
+            pending = journal.isEmpty() ? List.of() : List.copyOf(journal);
+        }
+        return pending.isEmpty() ? s : Snapshot.append(s, pending);
+    }
+
+    /** Writes the state as the new snapshot (engine thread). */
+    private void publish() {
+        byte[] s;
+        try {
+            s = Snapshot.write(sim);
+        } catch (RuntimeException e) {
+            LOG.log(System.Logger.Level.ERROR, "hydro grid " + sim.world + ": snapshot failed", e);
+            return;
+        }
+        synchronized (journal) {
+            snap = s;
+            journal.subList(0, (int) (applied - snapApplied)).clear();
+            snapApplied = applied;
+        }
+        stale = false;
+        snapAt = System.nanoTime();
     }
 
     @Override
@@ -89,9 +133,11 @@ final class SimEngine implements GridEngine {
 
     @Override
     public void close() {
-        if (closed) return;
-        closed = true;
-        queue.add(CLOSE);
+        synchronized (journal) {
+            if (closed) return;
+            closed = true;
+            queue.add(CLOSE);
+        }
         if (Thread.currentThread() != thread) {
             try {
                 thread.join(10_000);
@@ -105,7 +151,8 @@ final class SimEngine implements GridEngine {
         try {
             if (saved != null) {
                 sim.restore(saved.parts(), saved.links(), saved.base());
-                snap = Snapshot.write(sim);
+                if (!saved.pending().isEmpty()) sim.apply(saved.pending(), sim.now);
+                publish();
             }
         } catch (Throwable e) {
             LOG.log(System.Logger.Level.ERROR, "hydro grid " + sim.world + ": restore failed", e);
@@ -132,6 +179,7 @@ final class SimEngine implements GridEngine {
                 LOG.log(System.Logger.Level.ERROR, "hydro grid " + sim.world + ": engine step failed", e);
             }
         }
+        if (stale) publish();
         List<Object> rest = new ArrayList<>();
         queue.drainTo(rest);
         for (Object o : rest) if (o instanceof Ask<?> a) a.future().completeExceptionally(new IllegalStateException("engine closed"));
@@ -154,20 +202,18 @@ final class SimEngine implements GridEngine {
             else if (o == RESEND) resend = true;
             else if (o == CLOSE) close = true;
         }
-        if (!edits.isEmpty()) sim.apply(edits, now);
-        else sim.advance(now);
+        if (!edits.isEmpty()) {
+            // counted before they run: an edit that fails is still out of the journal's tail
+            for (GridEdit e : edits) if (journaled(e)) applied++;
+            stale = true;
+            sim.apply(edits, now);
+        } else {
+            sim.advance(now);
+        }
         for (Ask<?> a : asks) answer(a, now);
         if (resend) sim.resendLooks();
-        if (!edits.isEmpty() || sim.events != events) stale = true;
-        if (stale && (close || queue.isEmpty() || System.nanoTime() - snapAt > 1_000_000_000L)) {
-            try {
-                snap = Snapshot.write(sim);
-            } catch (RuntimeException e) {
-                LOG.log(System.Logger.Level.ERROR, "hydro grid " + sim.world + ": snapshot failed", e);
-            }
-            stale = false;
-            snapAt = System.nanoTime();
-        }
+        if (sim.events != events) stale = true;
+        if (stale && (close || queue.isEmpty() || System.nanoTime() - snapAt > 1_000_000_000L)) publish();
         return !close;
     }
 
