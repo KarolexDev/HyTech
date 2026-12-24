@@ -26,10 +26,9 @@ class GridCoreTest {
     private final BlockGraph graph = new BlockGraph(view);
     private final FakeEngine.Factory factory = new FakeEngine.Factory();
     private final List<String> log = new ArrayList<>();
-    private long now = 0;
 
     private GridCore core(byte[] snapshot, boolean synced) {
-        return new GridCore("w", graph, snapshot, synced, log::add, () -> now);
+        return new GridCore("w", graph, snapshot, synced, log::add);
     }
 
     private void twoPipes() {
@@ -137,15 +136,13 @@ class GridCoreTest {
     }
 
     @Test
-    void snapshotsRightAfterAChangeAreNotTrusted() {
+    void snapshotsRightAfterAChangeAreTrusted() {
+        // the engine's snapshot holds every edit submitted before it (GridEngine#snapshot)
         GridCore core = core(null, false);
         core.start(factory, a -> { });
         assertTrue(core.saved().synced());
         view.open(ElementKind.PIPE, p(0, 0, 0));
-        now = 1_000;
         core.place(p(0, 0, 0));
-        assertFalse(core.saved().synced());
-        now += GridCore.SETTLE_NANOS + 1;
         GridCore.Saved s = core.saved();
         assertTrue(s.synced());
         assertArrayEquals("elements=1".getBytes(StandardCharsets.UTF_8), s.snapshot());
@@ -156,7 +153,6 @@ class GridCoreTest {
         twoPipes();
         GridCore core = core(null, false);
         core.start(factory, a -> { });
-        now += GridCore.SETTLE_NANOS + 1;
         core.close();
         assertTrue(factory.started.get(0).closed);
         assertFalse(core.running());

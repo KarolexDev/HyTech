@@ -3,7 +3,6 @@ package com.karolex.hydrodynamics.grid.world;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import java.util.function.LongSupplier;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
 import com.karolex.hydrodynamics.grid.api.GridEdit;
@@ -19,9 +18,6 @@ import com.karolex.hydrodynamics.grid.api.WorldSink;
  * a fresh engine from the graph instead of resuming a snapshot that no longer matches it.
  */
 public final class GridCore implements AutoCloseable {
-    /** A snapshot saved this soon after a change may miss it (the engine applies edits on its own thread). */
-    static final long SETTLE_NANOS = 2_000_000_000L;
-
     /** What to save: the engine snapshot (or null) and whether it matches the graph. */
     public record Saved(byte[] snapshot, boolean synced) {
     }
@@ -29,28 +25,20 @@ public final class GridCore implements AutoCloseable {
     private final String world;
     private final BlockGraph graph;
     private final Consumer<String> log;
-    private final LongSupplier clock;
     private GridEngine engine;
     private byte[] snapshot;
     private boolean synced;
-    private long lastChange;
-    private boolean changed;
 
     /**
      * @param snapshot the saved engine snapshot, or null
      * @param synced   whether that snapshot matches the graph
      */
-    public GridCore(String world, BlockGraph graph, byte[] snapshot, boolean synced, Consumer<String> log, LongSupplier clock) {
+    public GridCore(String world, BlockGraph graph, byte[] snapshot, boolean synced, Consumer<String> log) {
         this.world = world;
         this.graph = graph;
         this.snapshot = snapshot;
         this.synced = synced && snapshot != null;
         this.log = log;
-        this.clock = clock;
-    }
-
-    public GridCore(String world, BlockGraph graph, byte[] snapshot, boolean synced, Consumer<String> log) {
-        this(world, graph, snapshot, synced, log, System::nanoTime);
     }
 
     public BlockGraph graph() {
@@ -106,10 +94,6 @@ public final class GridCore implements AutoCloseable {
     }
 
     public void submit(GridEdit edit) {
-        if (edit instanceof Change) {
-            lastChange = clock.getAsLong();
-            changed = true;
-        }
         if (engine == null) {
             if (edit instanceof Change) synced = false;
             return;
@@ -155,7 +139,7 @@ public final class GridCore implements AutoCloseable {
             } catch (Throwable t) {
                 log.accept("engine snapshot failed: " + t);
             }
-            return new Saved(snapshot, synced && settled() && snapshot != null);
+            return new Saved(snapshot, synced && snapshot != null);
         }
         return new Saved(snapshot, synced && snapshot != null);
     }
@@ -181,12 +165,8 @@ public final class GridCore implements AutoCloseable {
             snapshot = e.snapshot();
         } catch (Throwable t) {
             if (before != null) snapshot = before;
-            if (!settled()) synced = false;
         }
         if (snapshot == null) synced = false;
     }
 
-    private boolean settled() {
-        return !changed || clock.getAsLong() - lastChange > SETTLE_NANOS;
-    }
 }

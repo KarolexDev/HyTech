@@ -15,7 +15,8 @@ public interface GridEngine extends AutoCloseable {
 
     /**
      * Everything the engine needs to resume (elements, links, parameters, stored quantities,
-     * burnt elements, clock), as of the last change or event; cheap, safe from any thread.
+     * burnt elements, clock), including every edit submitted before the call, even those still
+     * queued; cheap, safe from any thread, and still valid after {@link #close()}.
      */
     byte[] snapshot();
 
