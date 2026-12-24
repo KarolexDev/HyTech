@@ -24,13 +24,14 @@ public final class Readouts {
     private Readouts() {
     }
 
-    /** A number with about three significant digits: 1230, 120, 23.4, 1.25, 0.12, 0.012. */
+    /** A number with about three significant digits (more above 1000): 1234, 120, 23.4, 1.25, 0.12, 0.012. */
     public static String num(double v) {
         if (Double.isNaN(v)) return "-";
         if (Double.isInfinite(v)) return v > 0 ? "inf" : "-inf";
         double a = Math.abs(v);
         String s;
-        if (a >= 100 || a == 0) s = String.format(Locale.ROOT, "%.0f", v);
+        if (a < 0.0005) return "0";
+        if (a >= 100) s = String.format(Locale.ROOT, "%.0f", v);
         else if (a >= 10) s = String.format(Locale.ROOT, "%.1f", v);
         else if (a >= 0.1) s = String.format(Locale.ROOT, "%.2f", v);
         else s = String.format(Locale.ROOT, "%.3f", v);
@@ -164,14 +165,19 @@ public final class Readouts {
             sb.append(to.isEmpty() ? ", closed" : ", linked to " + String.join(", ", to));
             out.add(sb.toString());
         }
-        if (r != null) {
-            out.add("Reading at t = " + num(r.time()) + " s" + (r.burnt() ? " (burnt)" : ""));
-            int n = Math.max(r.potential() == null ? 0 : r.potential().length, r.flow() == null ? 0 : r.flow().length);
-            for (int i = 0; i < n; i++)
-                out.add("  port " + i + ": potential " + num(at(r.potential(), i)) + ", inflow " + num(at(r.flow(), i)));
-            for (Map.Entry<String, Double> e : new TreeMap<>(r.values()).entrySet())
-                out.add("  " + e.getKey() + " = " + num(e.getValue()));
-        }
+        if (r != null) out.addAll(readingLines(r));
+        return out;
+    }
+
+    /** Everything a reading holds, one line per port and value. */
+    public static List<String> readingLines(Reading r) {
+        List<String> out = new ArrayList<>();
+        out.add("Reading at t = " + num(r.time()) + " s" + (r.burnt() ? " (burnt)" : ""));
+        int n = Math.max(r.potential() == null ? 0 : r.potential().length, r.flow() == null ? 0 : r.flow().length);
+        for (int i = 0; i < n; i++)
+            out.add("  port " + i + ": potential " + num(at(r.potential(), i)) + ", inflow " + num(at(r.flow(), i)));
+        for (Map.Entry<String, Double> e : new TreeMap<>(r.values()).entrySet())
+            out.add("  " + e.getKey() + " = " + num(e.getValue()));
         return out;
     }
 
