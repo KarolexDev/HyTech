@@ -1,0 +1,137 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Valve.name",
+    "Description": "server.items.Hydro_Valve.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/Hydro_Valve.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Valve/Valve_Open.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Valve/Valve_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "Hydro_Valve"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#6f6f43",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "InteractionSoundEventId": "SFX_Hydro_Valve_Turn",
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Valve"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Ports_Water_WE",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "Hydro_Valve,*Hydro_Valve_State_Definitions_Open,*Hydro_Valve_State_Definitions_Half,*Hydro_Valve_State_Definitions_Closed"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Open": {
+          "CustomModel": "Blocks/Hydrodynamics/Valve/Valve_Open.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Valve/Valve_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Half": {
+          "CustomModel": "Blocks/Hydrodynamics/Valve/Valve_Half.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Valve/Valve_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Closed": {
+          "CustomModel": "Blocks/Hydrodynamics/Valve/Valve_Closed.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Valve/Valve_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#6f6f43"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

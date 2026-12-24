@@ -1,0 +1,108 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Cable_Splitter.name",
+    "Description": "server.items.Hydro_Cable_Splitter.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Hydro_Cable_Splitter.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ResourceTypeId": "Wood_Planks",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Cable_Splitter/Cable_Splitter.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Cable_Splitter/Cable_Splitter_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Hydro_Cable_Splitter"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#8a5f3c",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Splitter"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Ports_Splitter",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "Hydro_Cable_Splitter"
+      }
+    },
+    "TextureComputedColor": "#8a5f3c"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

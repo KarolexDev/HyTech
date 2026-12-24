@@ -1,0 +1,173 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Bulb.name",
+    "Description": "server.items.Hydro_Bulb.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Hydro_Bulb.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco",
+    "Furniture.Lighting"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Charcoal",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Hydro_Bulb"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#96854b",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Bulb"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "Hydro_Bulb,*Hydro_Bulb_State_Definitions_Off,*Hydro_Bulb_State_Definitions_Dim,*Hydro_Bulb_State_Definitions_On,*Hydro_Bulb_State_Definitions_Bright,*Hydro_Bulb_State_Definitions_Burnt"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        },
+        "Dim": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Dim.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#642",
+            "Radius": 0
+          }
+        },
+        "On": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_On.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#b95",
+            "Radius": 0
+          }
+        },
+        "Bright": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Bright.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#fdb",
+            "Radius": 0
+          },
+          "AmbientSoundEventId": "SFX_Hydro_Electric_Buzz_Loop"
+        },
+        "Burnt": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Burnt.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        }
+      }
+    },
+    "TextureComputedColor": "#96854b"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

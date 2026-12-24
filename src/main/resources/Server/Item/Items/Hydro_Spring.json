@@ -1,0 +1,137 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Spring.name",
+    "Description": "server.items.Hydro_Spring.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/Hydro_Spring.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ResourceTypeId": "Rock",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H3.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "Hydro_Spring"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#76777f",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "InteractionSoundEventId": "SFX_Hydro_Valve_Turn",
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Spring"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Ports_Water_All",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "Hydro_Spring,*Hydro_Spring_State_Definitions_H3,*Hydro_Spring_State_Definitions_H6,*Hydro_Spring_State_Definitions_H1"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "H3": {
+          "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "H6": {
+          "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H6.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "H1": {
+          "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#76777f"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

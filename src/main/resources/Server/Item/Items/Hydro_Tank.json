@@ -1,0 +1,333 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Tank.name",
+    "Description": "server.items.Hydro_Tank.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/Hydro_Tank.png",
+  "Categories": [
+    "Blocks.Metal"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH0.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "Hydro_Tank"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#6f6f80",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Tank"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Tank_Template",
+      "TemplateShapeBlockPatterns": {
+        "SingleH0": "Hydro_Tank",
+        "SingleH1": "*Hydro_Tank_State_Definitions_SingleH1",
+        "SingleH2o": "*Hydro_Tank_State_Definitions_SingleH2o",
+        "SingleH2a": "*Hydro_Tank_State_Definitions_SingleH2a",
+        "SingleH3": "*Hydro_Tank_State_Definitions_SingleH3",
+        "SingleH4": "*Hydro_Tank_State_Definitions_SingleH4",
+        "BottomH0": "*Hydro_Tank_State_Definitions_BottomH0",
+        "BottomH1": "*Hydro_Tank_State_Definitions_BottomH1",
+        "BottomH2o": "*Hydro_Tank_State_Definitions_BottomH2o",
+        "BottomH2a": "*Hydro_Tank_State_Definitions_BottomH2a",
+        "BottomH3": "*Hydro_Tank_State_Definitions_BottomH3",
+        "BottomH4": "*Hydro_Tank_State_Definitions_BottomH4",
+        "MiddleH0": "*Hydro_Tank_State_Definitions_MiddleH0",
+        "MiddleH1": "*Hydro_Tank_State_Definitions_MiddleH1",
+        "MiddleH2o": "*Hydro_Tank_State_Definitions_MiddleH2o",
+        "MiddleH2a": "*Hydro_Tank_State_Definitions_MiddleH2a",
+        "MiddleH3": "*Hydro_Tank_State_Definitions_MiddleH3",
+        "MiddleH4": "*Hydro_Tank_State_Definitions_MiddleH4",
+        "TopH0": "*Hydro_Tank_State_Definitions_TopH0",
+        "TopH1": "*Hydro_Tank_State_Definitions_TopH1",
+        "TopH2o": "*Hydro_Tank_State_Definitions_TopH2o",
+        "TopH2a": "*Hydro_Tank_State_Definitions_TopH2a",
+        "TopH3": "*Hydro_Tank_State_Definitions_TopH3",
+        "TopH4": "*Hydro_Tank_State_Definitions_TopH4"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "SingleH1": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH2o": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH2a": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH3": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH4": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_SingleH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH0": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH1": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH2o": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH2a": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH3": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH4": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_BottomH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH0": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH1": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH2o": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH2a": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH3": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH4": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_MiddleH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH0": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH1": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH2o": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH2a": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH3": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH4": {
+          "CustomModel": "Blocks/Hydrodynamics/Tank/Tank_TopH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#6f6f80"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}
