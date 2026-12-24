@@ -91,7 +91,7 @@ public final class HydroProbeInteraction extends SimpleBlockInteraction {
                 grid.run(() -> player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : text.of(r)))));
     }
 
-    private static boolean sneaking(InteractionContext context, CommandBuffer<EntityStore> buffer) {
+    static boolean sneaking(InteractionContext context, CommandBuffer<EntityStore> buffer) {
         Ref<EntityStore> ref = context.getOwningEntity();
         if (ref == null) ref = context.getEntity();
         if (ref == null || !ref.isValid()) return false;

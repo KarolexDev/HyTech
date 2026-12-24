@@ -150,7 +150,7 @@ class PerformanceTest {
                 t += 0.05;
                 g.sim.advance(t);
                 long a = System.nanoTime();
-                g.sim.apply(List.of(new GridEdit.SetParam(p.valve(), "open", i % 2 == 0 ? 0.5 : 1)), t);
+                g.sim.apply(List.of(new GridEdit.SetParam(p.valve(), "open", i / 20 % 2 == 0 ? 0.5 : 1)), t);
                 edit[i] = (System.nanoTime() - a) / 1e6;
                 a = System.nanoTime();
                 g.sim.read(plants.get((i + 7) % 20).load(), t);
@@ -200,6 +200,48 @@ class PerformanceTest {
         assertTrue(median(query) < 1, "query median " + median(query) + " ms");
     }
 
+    /** 400 solar panels in strings of four, all on one battery: every drive changes at once. */
+    @Test
+    void aSolarFarmTakesItsDrivesInOneSolve() {
+        Rig g = new Rig();
+        long bat = g.add(ElementKind.BATTERY, params("maxCurrent", 1e9, "capacity", 1e7), new BlockPos(0, 0, 0), wire(0, 0, 0, Face.WEST, "minus"), wire(0, 0, 0, Face.EAST, "plus"));
+        int strings = 100;
+        var legs = new com.karolex.hydrodynamics.grid.api.PortSpec[strings + 1];
+        Arrays.fill(legs, wire(0, 1, 0, Face.UP, ""));
+        long plus = g.add(ElementKind.WIRE_JUNCTION, params("maxCurrent", 1e9), new BlockPos(0, 1, 0), legs);
+        long minus = g.add(ElementKind.WIRE_JUNCTION, params("maxCurrent", 1e9), new BlockPos(0, 2, 0), legs);
+        g.link(bat, 1, plus, strings);
+        g.link(bat, 0, minus, strings);
+        List<Long> panels = new ArrayList<>();
+        for (int s = 0; s < strings; s++) {
+            long prev = minus;
+            for (int k = 0; k < 4; k++) {
+                long p = g.add(ElementKind.SOLAR_PANEL, params("drive", 0.8), new BlockPos(k, 3, s), wire(k, 3, s, Face.WEST, "minus"), wire(k, 3, s, Face.EAST, "plus"));
+                g.link(prev, k == 0 ? s : 1, p, 0);
+                panels.add(p);
+                prev = p;
+            }
+            g.link(prev, 1, plus, s);
+        }
+        g.commit(0);
+        java.util.Random rnd = new java.util.Random(3);
+        double[] ms = new double[60];
+        long solves = 0;
+        for (int i = 0; i < ms.length; i++) {
+            List<GridEdit> edits = new ArrayList<>();
+            double sun = 0.7 + 0.3 * Math.sin(i / 9.0);
+            for (long p : panels) edits.add(new GridEdit.SetParam(p, "drive", Math.min(1, sun * (0.95 + 0.05 * rnd.nextDouble()))));
+            solves = g.sim.solves;
+            long a = System.nanoTime();
+            g.sim.apply(edits, 3 * (i + 1));
+            ms[i] = (System.nanoTime() - a) / 1e6;
+            solves = g.sim.solves - solves;
+        }
+        System.out.printf("400 solar panels, all drives at once: median %.2f ms, p95 %.2f ms, %d solves%n", median(ms), p95(ms), solves);
+        assertTrue(g.value(bat, "current", 181) < -10, "they charge the battery");
+        assertTrue(median(ms) < 100);
+    }
+
     @Test
     void roundTripsThroughTheEngineThread() throws Exception {
         Rig g = new Rig();
@@ -217,7 +259,7 @@ class PerformanceTest {
             for (int warm = 0; warm < 2; warm++) {
                 for (int i = 0; i < n; i++) {
                     long a = System.nanoTime();
-                    e.submit(new GridEdit.SetParam(plants.get(i % 20).valve(), "open", i % 2 == 0 ? 0.5 : 1));
+                    e.submit(new GridEdit.SetParam(plants.get(i % 20).valve(), "open", i / 20 % 2 == 0 ? 0.5 : 1));
                     e.query(new GridQuery.Element(plants.get(i % 20).gen())).get(10, TimeUnit.SECONDS);
                     trip[i] = (System.nanoTime() - a) / 1e6;
                     a = System.nanoTime();
@@ -257,7 +299,7 @@ class PerformanceTest {
                 t += 0.05;
                 g.sim.advance(t);
                 long a = System.nanoTime();
-                g.sim.apply(List.of(new GridEdit.SetParam(plants.get(i % 20).valve(), "open", i % 2 == 0 ? 0.5 : 1)), t);
+                g.sim.apply(List.of(new GridEdit.SetParam(plants.get(i % 20).valve(), "open", i / 20 % 2 == 0 ? 0.5 : 1)), t);
                 edit[i] = (System.nanoTime() - a) / 1e6;
                 a = System.nanoTime();
                 g.sim.read(plants.get((i + 7) % 20).load(), t);

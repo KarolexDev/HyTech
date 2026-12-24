@@ -19,8 +19,8 @@
     "TimeSeconds": 1,
     "Input": [
       {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 3
+        "ItemId": "Hydro_Copper_Coil",
+        "Quantity": 1
       },
       {
         "ItemId": "Ingredient_Bar_Iron",
@@ -52,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Current_Source",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -62,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#8a5f3c",
+    "ParticleColor": "#572f23",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,7 +78,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_CurrentSource",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Current_Source,*Hydro_Current_Source_State_Definitions_A1,*Hydro_Current_Source_State_Definitions_A5,*Hydro_Current_Source_State_Definitions_A10,*Hydro_Current_Source_State_Definitions_A0p1"
       }
@@ -123,7 +123,7 @@
         }
       }
     },
-    "TextureComputedColor": "#8a5f3c"
+    "TextureComputedColor": "#572f23"
   },
   "Tags": {
     "Type": [

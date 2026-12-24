@@ -21,6 +21,10 @@
       {
         "ItemId": "Ingredient_Bar_Copper",
         "Quantity": 2
+      },
+      {
+        "ResourceTypeId": "Rock",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -44,7 +48,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Ground",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -54,7 +58,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#766943",
+    "ParticleColor": "#5a3e27",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -69,12 +73,12 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_NoDown",
+      "TemplateShapeAssetId": "Hydro_Ports_Ground",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Ground"
       }
     },
-    "TextureComputedColor": "#766943"
+    "TextureComputedColor": "#5a3e27"
   },
   "Tags": {
     "Type": [

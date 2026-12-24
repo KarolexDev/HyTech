@@ -25,6 +25,10 @@
       {
         "ResourceTypeId": "Wood_Planks",
         "Quantity": 1
+      },
+      {
+        "ResourceTypeId": "Rock",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -48,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Switch",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -58,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#3e4243",
+    "ParticleColor": "#90523a",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -74,7 +78,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Switch",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Switch,*Hydro_Switch_State_Definitions_Off,*Hydro_Switch_State_Definitions_On"
       }
@@ -101,7 +105,7 @@
         }
       }
     },
-    "TextureComputedColor": "#3e4243"
+    "TextureComputedColor": "#90523a"
   },
   "Tags": {
     "Type": [

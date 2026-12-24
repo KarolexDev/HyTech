@@ -19,6 +19,10 @@ public sealed interface GridEdit {
     record SetParam(long element, String key, double value) implements GridEdit {
     }
 
+    /** Adds run time (s) to a HAND_CRANK or COMBUSTION_GENERATOR, up to its maxFuel. */
+    record AddFuel(long element, double seconds) implements GridEdit {
+    }
+
     /**
      * A player touches port `port` of element `element` (a bare wire) for `seconds`: a resistor of
      * `ohms` from that port to earth. The engine answers with {@link WorldAction.Shock}.

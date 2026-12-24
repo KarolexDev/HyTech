@@ -1,0 +1,66 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Analyzer.name",
+    "Description": "server.items.Hydro_Analyzer.description"
+  },
+  "Categories": [
+    "Items.Tools"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/Hydro_Analyzer.png",
+  "Model": "Items/Hydrodynamics/Analyzer/Analyzer.blockymodel",
+  "Texture": "Items/Hydrodynamics/Analyzer/Analyzer_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 1,
+  "Tags": {
+    "Type": [
+      "Tool"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Hydro_Circuit",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Hydro_Copper_Coil",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Leather_Light",
+        "Quantity": 2
+      },
+      {
+        "ResourceTypeId": "Wood_Planks",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  },
+  "Interactions": {
+    "Secondary": "Hydro_Analyze"
+  }
+}

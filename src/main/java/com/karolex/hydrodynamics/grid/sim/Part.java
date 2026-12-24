@@ -146,12 +146,37 @@ abstract class Part implements Unit {
         for (Touch t : touches) addBody(t);
     }
 
-    /** One junction per port, leaking to the port's elevation (water) or to earth. */
+    /**
+     * One junction per terminal, leaking to the elevation of its first port (water) or to earth.
+     * Each port still has its own link edge, so that readings tell their flows apart.
+     */
     void buildPorts() {
         for (int i = 0; i < ports.size(); i++) {
             PortSpec p = ports.get(i);
-            portNode[i] = p.conductor() == Conductor.WATER ? junction(p.elevation(), outside) : wireJunction(outside);
+            int twin = twin(i);
+            if (twin >= 0) portNode[i] = portNode[twin];
+            else portNode[i] = p.conductor() == Conductor.WATER ? junction(p.elevation(), outside) : wireJunction(outside);
         }
+    }
+
+    /**
+     * The first port of port i's terminal if that comes before i, else -1. Ports of a device with the
+     * same conductor and role are one terminal; without a role, and for a relay (whose coil and contact
+     * have two ends each), only those on the same face are.
+     */
+    final int twin(int i) {
+        if (kind.shape != ElementKind.Shape.DEVICE) return -1;
+        PortSpec p = ports.get(i);
+        boolean byFace = p.role().isEmpty() || kind == ElementKind.RELAY;
+        for (int k = 0; k < i; k++) {
+            PortSpec q = ports.get(k);
+            if (q.conductor() == p.conductor() && q.role().equalsIgnoreCase(p.role()) && (!byFace || q.face() == p.face())) return k;
+        }
+        return -1;
+    }
+
+    /** A link joins port `port` to the junction `other` of the neighbour (after the insides are built). */
+    void linked(int port, int other) {
     }
 
     /** The laws between the port junctions. */
@@ -159,6 +184,22 @@ abstract class Part implements Unit {
 
     /** Re-applies the laws after a parameter changed. */
     void refresh() {
+    }
+
+    /** Adds run time at time t: whether the network changed. */
+    boolean addFuel(double seconds, double t) {
+        return false;
+    }
+
+    /**
+     * Takes over from the element that stood in the same place (its ports changed, or it was turned):
+     * the look the world shows; subclasses add what the block keeps. Stored quantities move by
+     * {@link #collect}.
+     */
+    void inherit(Part old) {
+        sent = old.sent;
+        want = old.want;
+        sentAt = old.sentAt;
     }
 
     final void setParam(String key, double value) {
@@ -210,8 +251,11 @@ abstract class Part implements Unit {
         return n;
     }
 
-    final void setLaw(int node, Law l) {
-        if (node >= 0 && isl.net.alive(node) && !isl.net.law(node).describe().equals(l.describe())) isl.net.setLaw(node, l);
+    /** Sets a node's law; false if it has that law already. */
+    final boolean setLaw(int node, Law l) {
+        if (node < 0 || !isl.net.alive(node) || isl.net.law(node).describe().equals(l.describe())) return false;
+        isl.net.setLaw(node, l);
+        return true;
     }
 
     /** The potential variable of a junction, watched by the guards. */
@@ -237,8 +281,8 @@ abstract class Part implements Unit {
     }
 
     /**
-     * Index of the port with this role (and conductor), else the nth port with the conductor, else
-     * -1. An empty role matches by position only.
+     * Index of the port with this role (and conductor), else the first port of the nth terminal with
+     * the conductor, else -1. An empty role matches by position only.
      */
     final int port(String role, Conductor c, int nth) {
         for (int i = 0; i < ports.size(); i++) {
@@ -247,10 +291,17 @@ abstract class Part implements Unit {
         }
         int k = 0;
         for (int i = 0; i < ports.size(); i++) {
-            if (c == null || ports.get(i).conductor() == c) {
+            if ((c == null || ports.get(i).conductor() == c) && twin(i) < 0) {
                 if (k++ == nth) return i;
             }
         }
+        return -1;
+    }
+
+    /** The first port of the nth terminal with this role, or -1. */
+    final int terminal(String role, int nth) {
+        for (int i = 0, k = 0; i < ports.size(); i++)
+            if (role.equalsIgnoreCase(ports.get(i).role()) && twin(i) < 0 && k++ == nth) return i;
         return -1;
     }
 
@@ -268,7 +319,7 @@ abstract class Part implements Unit {
     }
 
     final boolean electric() {
-        return kind.domain == Domain.ELECTRIC || kind == ElementKind.GENERATOR;
+        return kind.domain == Domain.ELECTRIC || kind == ElementKind.GENERATOR || kind == ElementKind.ELECTRIC_PUMP;
     }
 
     // ------------------------------------------------------------------ states
@@ -295,7 +346,17 @@ abstract class Part implements Unit {
     }
 
     // ------------------------------------------------------------------ limits, looks, timers
-    /** Overloads and trips on a settled solution: true if the network changed. */
+    /** Protection (breaker, RCD, fuse) on a settled solution, before any overload counts: true if it tripped. */
+    boolean trips(View v, double t) {
+        return false;
+    }
+
+    /** {@link #ac} was determined anew, before the solution: true if a law changed. */
+    boolean acChanged() {
+        return false;
+    }
+
+    /** Overloads and relays on a settled solution: true if the network changed. */
     boolean limits(View v, double t) {
         return false;
     }
@@ -356,10 +417,10 @@ abstract class Part implements Unit {
         burnt = true;
         removeInside();
         WorldAction a = switch (kind) {
-            case RESISTOR -> new WorldAction.Explode(id, blocks, center(), 2f, reason);
-            case BATTERY -> new WorldAction.Explode(id, blocks, center(), 3f, reason);
-            case GENERATOR -> new WorldAction.Explode(id, blocks, center(), 4f, reason);
-            case PIPE, PIPE_COLUMN, PIPE_JUNCTION, TANK, GAUGE -> new WorldAction.Burst(id, blocks, reason);
+            // the power is the radius of the block damage, in blocks
+            case RESISTOR, BATTERY -> new WorldAction.Explode(id, blocks, center(), 1f, reason);
+            case GENERATOR, COMBUSTION_GENERATOR -> new WorldAction.Explode(id, blocks, center(), 2f, reason);
+            case PIPE, PIPE_COLUMN, PIPE_JUNCTION, TANK, VAT, GAUGE -> new WorldAction.Burst(id, blocks, reason);
             default -> new WorldAction.BurnOut(id, blocks, reason);
         };
         isl.sim.emit(a);
@@ -391,7 +452,7 @@ abstract class Part implements Unit {
             flow[i] = e >= 0 && net.edgeAlive(e) ? net.sign(portNode[i], e) * v.v(net.varI(e)) : 0;
         }
         Map<String, Double> m = new LinkedHashMap<>();
-        values(v, m);
+        values(v, t, m);
         if (electric()) {
             m.put("ac", ac ? 1.0 : 0.0);
             if (ac) m.putIfAbsent("frequency", isl.frequency(acRoot, v));
@@ -399,7 +460,12 @@ abstract class Part implements Unit {
         return new Reading(id, kind, t, pot, flow, Map.copyOf(m), burnt);
     }
 
-    /** The kind's values for a reading. */
+    /** The kind's values for a reading at time t. */
+    void values(View v, double t, Map<String, Double> m) {
+        values(v, m);
+    }
+
+    /** The kind's values that do not depend on the clock. */
     void values(View v, Map<String, Double> m) {
     }
 

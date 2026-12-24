@@ -63,6 +63,7 @@ public final class GridCore implements AutoCloseable {
             synced = false;
             return false;
         }
+        resume &= engine.restored(); // an unreadable snapshot leaves the engine empty: send it everything
         synced = true;
         if (!resume) {
             Change all = graph.full();

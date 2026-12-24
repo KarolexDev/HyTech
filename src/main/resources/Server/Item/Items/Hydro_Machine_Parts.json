@@ -1,0 +1,56 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Machine_Parts.name",
+    "Description": "server.items.Hydro_Machine_Parts.description"
+  },
+  "Categories": [
+    "Items.Ingredients"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/Hydro_Machine_Parts.png",
+  "Model": "Items/Hydrodynamics/Machine_Parts/Machine_Parts.blockymodel",
+  "Texture": "Items/Hydrodynamics/Machine_Parts/Machine_Parts_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 100,
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 2
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  }
+}

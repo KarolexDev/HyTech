@@ -329,4 +329,103 @@ public final class GridLaws {
             return "Bridge " + r + " " + state;
         }
     }
+
+    /**
+     * Four edges, a converter with ratio n from port (1,2) to port (3,4) behind r, with
+     * u = U1 - U2, v = U3 - U4 and I = -I3 the current out through edge 3:
+     *
+     *     v = n u - r I,   I1 = n I,   I1 + I2 = 0,   I3 + I4 = 0;
+     *
+     * the power u I1 comes out as v I + r I^2. Off: all four currents are 0. A transformer (n < 1
+     * steps down) or, with the engine choosing when it is on, an inverter.
+     */
+    public static final class Converter extends Law {
+        public final double n, r;
+        public final boolean on;
+
+        public Converter(double n, double r, boolean on) {
+            this.n = n;
+            this.r = r;
+            this.on = on;
+        }
+
+        public int legs() {
+            return 4;
+        }
+
+        public void fill(int k, double[] a0, double[] a1) {
+            if (!on) {
+                for (int j = 0; j < 4; j++) set(a0, 8, j, 4 + j, 1);
+                return;
+            }
+            set(a0, 8, 0, 4, 1);
+            set(a0, 8, 0, 5, 1);
+            set(a0, 8, 1, 6, 1);
+            set(a0, 8, 1, 7, 1);
+            set(a0, 8, 2, 4, 1);
+            set(a0, 8, 2, 6, n);
+            set(a0, 8, 3, 2, 1);
+            set(a0, 8, 3, 3, -1);
+            set(a0, 8, 3, 0, -n);
+            set(a0, 8, 3, 1, n);
+            set(a0, 8, 3, 6, -r);
+        }
+
+        public String describe() {
+            return "Converter " + n + " " + r + " " + on;
+        }
+    }
+
+    /** The pieces of {@link Motor}: the sign of the current, or none. */
+    public enum Turn { FORWARD, REVERSE, IDLE }
+
+    /**
+     * Four edges, a motor pump: a water path (1,2) with flow Q = I1 and an electric port (3,4) with
+     * current I = I3 behind the winding resistance r. It lifts the water by the head k |I|, and the
+     * water pushes back on the current with the voltage w k Q:
+     *
+     *     U2 - U1 = k |I|,   U3 - U4 = r I + sign(I) w k Q,   I1 + I2 = 0,   I3 + I4 = 0,
+     *
+     * so that the electric power is r I^2 plus the hydraulic power w k |I| Q. Pieces: FORWARD
+     * (I >= 0), REVERSE (I <= 0) and IDLE (I = 0, while |U3 - U4| <= w k Q). The pieces exclude
+     * each other only for Q >= 0: put a check valve in front.
+     */
+    public static final class Motor extends Law {
+        public final double k, w, r;
+        public final Turn turn;
+
+        public Motor(double k, double w, double r, Turn turn) {
+            this.k = k;
+            this.w = w;
+            this.r = r;
+            this.turn = turn;
+        }
+
+        public int legs() {
+            return 4;
+        }
+
+        public void fill(int legs, double[] a0, double[] a1) {
+            set(a0, 8, 0, 4, 1);
+            set(a0, 8, 0, 5, 1);
+            set(a0, 8, 1, 6, 1);
+            set(a0, 8, 1, 7, 1);
+            set(a0, 8, 2, 0, 1);
+            set(a0, 8, 2, 1, -1);
+            if (turn == Turn.IDLE) {
+                set(a0, 8, 3, 6, 1);
+                return;
+            }
+            double s = turn == Turn.FORWARD ? 1 : -1;
+            set(a0, 8, 2, 6, s * k);
+            set(a0, 8, 3, 2, 1);
+            set(a0, 8, 3, 3, -1);
+            set(a0, 8, 3, 6, -r);
+            set(a0, 8, 3, 4, -s * w * k);
+        }
+
+        public String describe() {
+            return "Motor " + k + " " + w + " " + r + " " + turn;
+        }
+    }
 }

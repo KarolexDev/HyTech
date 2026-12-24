@@ -487,6 +487,191 @@ class BlockGraphTest {
         assertEquals(2.0, c.added().get(0).param("resistance"));
     }
 
+    // ------------------------------------------------------------------ devices of several cells
+
+    /** Every link of the element, as the other element's id. */
+    private Set<Long> partners(long id) {
+        Set<Long> out = new HashSet<>();
+        for (Link l : graph.links(id)) out.add(l.a() == id ? l.b() : l.a());
+        return out;
+    }
+
+    @Test
+    void aLongPumpHasItsPortsAtItsEnds() {
+        // two cells along x, turned by 90 degrees: local east is world north
+        for (Orientation o : new Orientation[]{Orientation.NONE, new Orientation(1, 0, 0)}) {
+            BlockPos at = p(10, 0, 10);
+            Face out = o.toWorld(EAST), in = o.toWorld(WEST);
+            BlockPos second = at.offset(out), after = second.offset(out), before = at.offset(in);
+            view.device(ElementKind.PUMP, at, o, 2, 1, 1).open(PIPE, before).open(PIPE, after);
+            update(at, before, after);
+            ElementSpec pump = graph.elementAt(at);
+            assertEquals(List.of(at), pump.blocks());
+            assertEquals(List.of("in", "out"), pump.ports().stream().map(PortSpec::role).toList());
+            assertEquals(at, port(pump, 0).block());
+            assertEquals(second, port(pump, 1).block());
+            assertEquals(out, port(pump, 1).face());
+            assertEquals(pump, graph.elementAt(second), "its second cell is the pump");
+            assertEquals(at, graph.originOf(second));
+            assertFalse(graph.contains(second));
+            assertEquals(Set.of(graph.elementAt(before).id(), graph.elementAt(after).id()), partners(pump.id()));
+
+            // broken: both pipes are free again, though only the origin and its neighbours are read
+            view.clear(at);
+            Change c = update(at);
+            assertTrue(c.removed().contains(pump.id()));
+            assertEquals(0, graph.linkCount());
+            assertNull(graph.elementAt(second));
+            for (BlockPos b : List.of(before, after)) {
+                view.clear(b);
+                update(b);
+            }
+        }
+    }
+
+    @Test
+    void everyCellOfASideTakesAPipe() {
+        // a pump 1 x 2 x 1: pipes on both rows of its inlet side
+        view.device(ElementKind.PUMP, p(0, 0, 0), Orientation.NONE, 1, 2, 1).open(PIPE, p(-1, 0, 0)).open(PIPE, p(-1, 1, 1));
+        view.chain(PIPE, p(-1, 0, 0), EAST).chain(PIPE, p(-1, 1, 0), EAST);
+        update(view.blocks.keySet().toArray(new BlockPos[0]));
+        ElementSpec pump = at(0, 1, 0);
+        assertEquals(4, pump.ports().size());
+        assertEquals(List.of("in", "in", "out", "out"), pump.ports().stream().map(PortSpec::role).toList());
+        assertEquals(List.of(0.25, 1.25, 0.25, 1.25), pump.ports().stream().map(PortSpec::elevation).toList());
+        assertEquals(Set.of(at(-1, 0, 0).id(), at(-1, 1, 0).id()), partners(pump.id()));
+    }
+
+    @Test
+    void aDeviceThatGrowsRelinksAroundAllItsCells() {
+        view.device(ElementKind.VALVE, p(0, 0, 0), Orientation.NONE).open(PIPE, p(2, 0, 0));
+        update(p(0, 0, 0), p(2, 0, 0));
+        long pipe = at(2, 0, 0).id();
+        assertEquals(0, graph.linkCount());
+        view.device(ElementKind.VALVE, p(0, 0, 0), Orientation.NONE, 2, 1, 1);
+        update(p(0, 0, 0));
+        assertEquals(1, graph.links(pipe).size());
+        assertFalse(graph.sealed(pipe, 0));
+        view.device(ElementKind.VALVE, p(0, 0, 0), Orientation.NONE);
+        update(p(1, 0, 0));
+        assertEquals(0, graph.linkCount(), "re-reading any known cell re-reads the device");
+    }
+
+    @Test
+    void vatsLinkToPipesTanksAndEachOther() {
+        view.device(ElementKind.VAT, p(0, 0, 0), Orientation.NONE, 2, 2, 2);
+        update(p(0, 0, 0));
+        assertEquals(8, at(1, 1, 1).blocks().size());
+        assertEquals(p(0, 0, 0), at(1, 1, 1).blocks().get(0));
+        assertTrue(at(0, 0, 0).ports().isEmpty(), "no ports without neighbours");
+
+        view.open(PIPE, p(-1, 1, 1));
+        update(p(-1, 1, 1));
+        ElementSpec vat = at(0, 0, 0);
+        assertEquals(1, vat.ports().size());
+        assertEquals(p(0, 1, 1), port(vat, 0).block());
+        assertEquals(1.25, port(vat, 0).elevation());
+        assertEquals(Set.of(at(-1, 1, 1).id()), partners(vat.id()));
+
+        // a second vat: four touching faces; a tank block on top of the first: one
+        view.device(ElementKind.VAT, p(2, 0, 0), Orientation.NONE, 2, 2, 2).block(TANK, p(0, 2, 0));
+        update(p(2, 0, 0), p(0, 2, 0));
+        vat = at(0, 0, 0);
+        assertEquals(6, vat.ports().size());
+        assertEquals(4, graph.links(at(2, 0, 0).id()).size());
+        assertEquals(Set.of(at(-1, 1, 1).id(), at(2, 0, 0).id(), at(0, 2, 0).id()), partners(vat.id()));
+        assertEquals(1, at(0, 2, 0).ports().size());
+
+        // a reservoir under the tank's side and a wire beside the vat: water only where water is
+        view.device(ElementKind.RESERVOIR, p(0, 2, 1), Orientation.NONE).open(WIRE, p(0, 0, -1));
+        update(p(0, 2, 1), p(0, 0, -1));
+        assertEquals(Set.of(at(0, 0, 0).id(), at(0, 2, 0).id()), partners(at(0, 2, 1).id()));
+
+        view.clear(p(2, 0, 0));
+        update(p(2, 0, 0));
+        assertEquals(3, at(0, 0, 0).ports().size());
+    }
+
+    @Test
+    void differentMaterialsLinkInsteadOfMerging() {
+        for (int x = 0; x < 4; x++) view.open(WIRE, p(x, 0, 0));
+        view.params(p(2, 0, 0), Map.of("r", 0.5)).params(p(3, 0, 0), Map.of("r", 0.5));
+        view.block(TANK, p(0, 5, 0)).block(TANK, p(1, 5, 0)).params(p(1, 5, 0), Map.of("burstHead", 40.0));
+        update(view.blocks.keySet().toArray(new BlockPos[0]));
+        ElementSpec copper = at(0, 0, 0), iron = at(3, 0, 0);
+        assertEquals(row(0, 0, 0, 1), copper.blocks());
+        assertEquals(row(0, 0, 2, 3), iron.blocks());
+        assertEquals(0.5, iron.param("r"));
+        assertEquals(1, graph.links(copper.id()).size());
+        assertEquals(Set.of(iron.id()), partners(copper.id()));
+        assertEquals(Set.of(at(1, 5, 0).id()), partners(at(0, 5, 0).id()));
+
+        view.params(p(2, 0, 0), Map.of()).params(p(3, 0, 0), Map.of());
+        update(p(2, 0, 0), p(3, 0, 0));
+        assertEquals(row(0, 0, 0, 3), at(0, 0, 0).blocks());
+    }
+
+    @Test
+    void multiCellBlocksSurviveSaving() throws IOException {
+        view.device(ElementKind.VAT, p(0, 0, 0), new Orientation(1, 0, 0), 2, 1, 3).open(PIPE, p(-1, 0, 0));
+        view.device(ElementKind.GENERATOR, p(5, 0, 0), new Orientation(2, 0, 0), 2, 1, 1);
+        update(view.blocks.keySet().toArray(new BlockPos[0]));
+        BlockGraph back = BlockGraph.read(graph.write(), view);
+        assertEquals(graph.elements(), back.elements());
+        assertEquals(graph.links(), back.links());
+        for (BlockPos b : view.blocks.keySet()) {
+            assertEquals(graph.info(b), back.info(b));
+            for (BlockPos c : view.cells(b)) assertEquals(b, back.originOf(c));
+        }
+        assertTrue(BlockGraph.isEmpty(back.rebuildAll(view.blocks.keySet())));
+    }
+
+    @Test
+    void readsVersionOne() throws IOException {
+        // one closed valve as version 1 wrote it: no cells
+        var bytes = new java.io.ByteArrayOutputStream();
+        var out = new java.io.DataOutputStream(bytes);
+        out.writeInt(0x48594752);
+        out.writeInt(1);
+        out.writeLong(8);
+        out.writeInt(1);
+        for (int i : new int[]{3, 4, 5}) out.writeInt(i);
+        out.writeUTF("Valve");
+        out.writeByte(0);
+        out.writeByte(0);
+        out.writeUTF("Closed");
+        out.writeInt(0);
+        out.writeLong(7);
+        out.writeInt(1);
+        out.writeLong(7);
+        out.writeUTF("Valve");
+        out.writeInt(1);
+        out.writeUTF("open");
+        out.writeDouble(0);
+        out.writeInt(0);
+        out.writeInt(1);
+        for (int i : new int[]{3, 4, 5}) out.writeInt(i);
+        out.writeInt(2);
+        for (Face f : new Face[]{WEST, EAST}) {
+            out.writeByte(Conductor.WATER.ordinal());
+            for (int i : new int[]{3, 4, 5}) out.writeInt(i);
+            out.writeByte(f.ordinal());
+            out.writeDouble(4.25);
+            out.writeUTF("");
+            out.writeBoolean(false);
+        }
+        out.writeInt(0);
+        view.device(ElementKind.VALVE, p(3, 4, 5), Orientation.NONE).look(p(3, 4, 5), "Closed");
+        BlockGraph g = BlockGraph.read(bytes.toByteArray(), view);
+        assertEquals(List.of(p(0, 0, 0)), g.info(p(3, 4, 5)).cells());
+        assertEquals(7, g.elementAt(p(3, 4, 5)).id());
+        assertTrue(BlockGraph.isEmpty(g.rebuildAll(List.of())), "nothing changes when the world is read again");
+        // the block has grown to two cells in the new version of the mod
+        view.device(ElementKind.VALVE, p(3, 4, 5), Orientation.NONE, 2, 1, 1);
+        assertEquals(List.of(7L), g.update(p(3, 4, 5)).removed());
+        assertEquals(p(4, 4, 5), g.elementAt(p(4, 4, 5)).ports().get(1).block());
+    }
+
     // ------------------------------------------------------------------ general
 
     @Test

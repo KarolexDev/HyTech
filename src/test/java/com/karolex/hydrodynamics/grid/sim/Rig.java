@@ -99,6 +99,10 @@ final class Rig {
         sim.apply(List.of(new GridEdit.SetParam(id, key, value)), t);
     }
 
+    void fuel(long id, double seconds, double t) {
+        sim.apply(List.of(new GridEdit.AddFuel(id, seconds)), t);
+    }
+
     void touch(long id, int port, double ohms, double seconds, UUID player, double t) {
         sim.apply(List.of(new GridEdit.Touch(id, port, player, ohms, seconds)), t);
     }

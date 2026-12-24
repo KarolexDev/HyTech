@@ -394,6 +394,178 @@ def make_water(level: str, rng: np.random.Generator) -> np.ndarray:
     return finish_loop(y)
 
 
+def make_siren(rng: np.random.Generator) -> np.ndarray:
+    """Hand-made mechanical siren: a chopped-air horn wailing up and down twice per loop, with the
+    breath of the rotor and a tin horn resonance."""
+    n = int(4.0 * SR)
+    t = secs(n)
+    f_mid, swing, wail = 560.0, 150.0, 0.5  # Hz; f_mid * 4 s and wail * 4 s are whole numbers
+    ph = 2 * np.pi * f_mid * t - swing / wail * np.cos(2 * np.pi * wail * t)
+    up = 0.5 + 0.5 * np.sin(2 * np.pi * wail * t)  # 0 at the lowest pitch, 1 at the highest
+    y = sum(a * np.sin(k * ph + p0) for k, a, p0 in
+            [(1, 1.0, 0.0), (2, 0.55, 0.7), (3, 0.42, 1.9), (4, 0.18, 0.3), (5, 0.12, 2.2), (6, 0.05, 1.0)])
+    y = np.tanh(0.9 * y) * (0.72 + 0.28 * up) * (1 + 0.05 * plfo(rng, n, 9.0))
+    spec = np.fft.rfft(y) * mag_mul(mag_band(260, 3200, 2), mag_peak(1150, 2.0, 4.0))(np.fft.rfftfreq(n, 1 / SR))
+    y = np.fft.irfft(spec, n)
+    breath = pnoise(rng, n, mag_band(500, 3500, 2)) * (0.5 + 0.5 * up) * (1 + 0.4 * np.sin(ph))
+    rotor = pnoise(rng, n, mag_band(60, 260, 2))
+    y = y / rms(y) + 0.10 * breath / rms(breath) + 0.10 * rotor / rms(rotor)
+    return finish_loop(y)
+
+
+def make_wind_turbine(rng: np.random.Generator) -> np.ndarray:
+    """Three blades passing the pole (one soft swish per second), a slow wooden gear
+    hum and wind around the tower."""
+    n = int(6.0 * SR)
+    t = secs(n)
+    y = np.zeros(n)
+    blades = 6
+    for i in range(blades):
+        s = int(i * n / blades + rng.uniform(-0.02, 0.02) * SR)
+        m = int(1.1 * SR)
+        x = np.arange(m) / m
+        env = np.sin(np.pi * x ** 0.75) ** 2
+        lo = sosfilt(sos_bp(160, 520), rng.standard_normal(m))
+        hi = sosfilt(sos_bp(500, 1700), rng.standard_normal(m))
+        # the swish brightens as the blade comes down past the pole
+        sw = env * (lo / rms(lo) + 0.7 * smoothstep((x - 0.2) / 0.35) * smoothstep((0.95 - x) / 0.4) * hi / rms(hi))
+        add_at(y, sw * (1.0 if i % 3 == 0 else rng.uniform(0.78, 0.92)), s, wrap=True)
+    wind = pnoise(rng, n, mag_mul(mag_band(90, 700, 2), mag_tilt(-3))) * (1 + 0.35 * plfo(rng, n, 0.8))
+    hum = harmonics(n, 48.0, np.array([0.7, 1.0, 0.45, 0.25, 0.1]), rng.uniform(0, 2 * np.pi, 5))
+    hum *= 1 + 0.25 * np.cos(2 * np.pi * t + 0.8) + 0.08 * plfo(rng, n, 2.0)
+    y = y / rms(y) + 0.35 * wind / rms(wind) + 0.28 * hum / rms(hum)
+    for c in (0.31, 0.83):  # the shaft creaks a little
+        add_at(y, 0.45 * creak(rng, rng.uniform(210, 260), 0.35), int(c * n), wrap=True)
+    return finish_loop(y)
+
+
+def creak(rng: np.random.Generator, f0: float, dur: float) -> np.ndarray:
+    """Dry wood creak: stick-slip pulses with a wandering rate, ringing in the plank. Peak 1."""
+    n = int(dur * SR)
+    y = np.zeros(n)
+    tt = 0.0
+    modes = [f0 * r * rng.uniform(0.96, 1.04) for r in (1.0, 2.3, 3.9, 6.1)]
+    while tt < dur * 0.85:
+        x = tt / dur
+        a = np.sin(np.pi * min(1.0, x / 0.85)) ** 0.8 * rng.uniform(0.7, 1.0)
+        s = int(tt * SR)
+        for f, g in zip(modes, (0.6, 1.0, 0.55, 0.25)):
+            add_at(y, ring(f, 0.007, 0.04, amp=a * g), s, wrap=False)
+        tt += rng.uniform(0.9, 1.1) / (46 + 60 * np.sin(np.pi * x) ** 2)
+    y[-int(0.01 * SR):] *= np.linspace(1, 0, int(0.01 * SR))
+    return y / np.max(np.abs(y))
+
+
+def make_water_wheel(rng: np.random.Generator) -> np.ndarray:
+    """Paddles slapping into the water, water running off them, a wooden thud per spoke and a
+    creaking axle."""
+    n = int(6.0 * SR)
+    y = np.zeros(n)
+    paddles = 8
+    for i in range(paddles):
+        s = int(i * n / paddles + rng.uniform(-0.03, 0.03) * SR)
+        a = rng.uniform(0.8, 1.05)
+        m = int(0.6 * SR)
+        tm = secs(m)
+        splash = sosfilt(sos_bp(300, 2600), rng.standard_normal(m))
+        splash *= np.sin(np.pi / 2 * np.minimum(tm / 0.05, 1)) ** 2 * np.exp(-tm / 0.14)
+        add_at(y, 0.65 * a * splash / np.max(np.abs(splash)), s, wrap=True)
+        add_at(y, ring(rng.uniform(98, 112), 0.045, 0.25, amp=0.55 * a, glide=-0.2, attack=0.003), s, wrap=True)
+        add_at(y, ring(rng.uniform(300, 345), 0.022, 0.12, amp=0.22 * a, attack=0.001), s + int(0.008 * SR), wrap=True)
+        for _ in range(9):  # drops running off
+            add_at(y, bubble(float(np.exp(rng.uniform(np.log(450), np.log(1900)))), rng.uniform(0.01, 0.03),
+                             rng.uniform(0.05, 0.16), rng.uniform(0.3, 0.9)),
+                   s + int(rng.uniform(0.06, 0.7) * SR), wrap=True)
+    race = pnoise(rng, n, mag_mul(mag_band(200, 2200, 2), mag_tilt(-2))) * (1 + 0.3 * plfo(rng, n, 2.0, 0.2))
+    y = y / rms(y) + 0.42 * race / rms(race)
+    for c in (0.09, 0.58):
+        add_at(y, 1.1 * creak(rng, rng.uniform(170, 215), rng.uniform(0.5, 0.65)), int(c * n), wrap=True)
+    return finish_loop(y)
+
+
+def make_engine(rng: np.random.Generator) -> np.ndarray:
+    """Small one-cylinder engine: nine puffs per second out of a short iron chimney, tappets,
+    a flywheel wobble and the generator's hum."""
+    n = int(4.0 * SR)
+    t = secs(n)
+    y = np.zeros(n)
+    fires = 36
+    for i in range(fires):
+        s = int(i * n / fires + rng.uniform(-0.0025, 0.0025) * SR)
+        a = rng.uniform(0.86, 1.06) * (1.0 if i % 2 == 0 else 0.8)
+        add_at(y, ring(rng.uniform(70, 76), 0.030, 0.2, amp=a, glide=-0.3, attack=0.002), s, wrap=True)
+        add_at(y, ring(rng.uniform(180, 196), 0.020, 0.12, amp=0.45 * a, glide=-0.15, attack=0.001), s, wrap=True)
+        add_at(y, burst(rng, 0.09, 0.018, sos_bp(200, 1100), amp=0.55 * a), s, wrap=True)  # the puff
+        for d, f in ((0.036, 2150), (0.071, 1750)):  # tappets
+            k = s + int((d + rng.uniform(-0.001, 0.001)) * SR)
+            add_at(y, ring(f * rng.uniform(0.98, 1.02), 0.006, 0.03, amp=0.10 * a), k, wrap=True)
+            add_at(y, burst(rng, 0.006, 0.0015, sos_bp(1500, 5000), amp=0.07 * a), k, wrap=True)
+    intake = pnoise(rng, n, mag_band(250, 1500, 2)) * (0.5 + 0.5 * np.cos(2 * np.pi * 9 * t + 2.4)) ** 2
+    rumble = pnoise(rng, n, mag_band(40, 200, 2)) * (1 + 0.3 * np.cos(2 * np.pi * 4.5 * t))
+    hum = harmonics(n, 54.0, np.array([0.5, 1.0, 0.3, 0.3, 0.1]), rng.uniform(0, 2 * np.pi, 5))
+    y = y / rms(y) + 0.20 * intake / rms(intake) + 0.18 * rumble / rms(rumble) + 0.18 * hum / rms(hum)
+    return finish_loop(y)
+
+
+def make_tesla(rng: np.random.Generator) -> np.ndarray:
+    """Tesla coil: a spark gap rattling at 100 Hz, long arcs that swell, tear and snap, and air
+    crackling in between."""
+    n = int(4.0 * SR)
+    t = secs(n)
+    arcs = np.zeros(n)
+    env_all = np.full(n, 0.16)
+    starts = np.arange(7) * n / 7
+    for s0 in starts:
+        dur = rng.uniform(0.22, 0.48)
+        m = int(dur * SR)
+        x = np.arange(m) / m
+        env = np.minimum(x / 0.04, 1) * (1 - x) ** 0.6 * (0.75 + 0.25 * np.sin(2 * np.pi * rng.uniform(9, 16) * x * dur))
+        s = int(s0 + rng.uniform(0, 0.09) * SR)
+        add_at(env_all, env * rng.uniform(0.7, 1.0), s, wrap=True)
+        add_at(arcs, burst(rng, 0.006, 0.0012, sos_hp(900), amp=1.0), s, wrap=True)  # it strikes
+        add_at(arcs, ring(130, 0.02, 0.1, amp=0.5, glide=-0.3, attack=0.0008), s, wrap=True)
+        for _ in range(int(60 * dur)):
+            add_at(arcs, burst(rng, rng.uniform(0.001, 0.003), 0.0007, sos_hp(rng.uniform(1500, 3500)),
+                               amp=rng.uniform(0.1, 0.5)), s + int(rng.uniform(0, dur) * SR), wrap=True)
+    # every period of the gap is one short, slightly uneven spark
+    gap = np.zeros(n)
+    f0 = 100
+    for i in range(4 * f0):
+        s = int(i * n / (4 * f0) + rng.uniform(-0.0003, 0.0003) * SR)
+        add_at(gap, burst(rng, 0.005, 0.0011, sos_bp(700, 6500), amp=rng.uniform(0.6, 1.0)), s, wrap=True)
+    k = np.arange(1, 31)
+    tone = harmonics(n, float(f0), k ** -0.7 * mag_band(180, 2200, 1)(k * f0), rng.uniform(0, 2 * np.pi, 30))
+    hum = harmonics(n, 50.0, np.array([0.4, 1.0, 0.2, 0.35]), rng.uniform(0, 2 * np.pi, 4))
+    y = (gap / rms(gap) + 0.55 * tone / rms(tone)) * env_all
+    y = y / rms(y) + 0.45 * arcs / rms(arcs) + 0.16 * hum / rms(hum) * (1 + 0.1 * plfo(rng, n, 3.0))
+    return finish_loop(1.2 * np.tanh(y / 3.2) * np.ones_like(t))
+
+
+def make_crank(rng: np.random.Generator) -> np.ndarray:
+    """Hand crank: a pawl ticking over a ratchet, faster on the down stroke, gears grinding and
+    a wooden handle that creaks once per turn."""
+    n = int(4.0 * SR)
+    t = secs(n)
+    turns, teeth = 4, 10
+    y = np.zeros(n)
+    for i in range(turns * teeth):
+        u = i / teeth  # in turns
+        tm = (u - 0.035 * np.sin(2 * np.pi * u)) * n / turns
+        s = int(tm + rng.uniform(-0.002, 0.002) * SR)
+        a = rng.uniform(0.75, 1.0)
+        add_at(y, burst(rng, 0.004, 0.0009, sos_bp(900, 5200), amp=0.7 * a), s, wrap=True)
+        add_at(y, ring(rng.uniform(1480, 1580), 0.012, 0.06, amp=0.4 * a), s, wrap=True)
+        add_at(y, ring(rng.uniform(2650, 2800), 0.008, 0.04, amp=0.2 * a), s, wrap=True)
+        add_at(y, ring(rng.uniform(330, 370), 0.016, 0.08, amp=0.35 * a, attack=0.0008), s, wrap=True)
+    push = 0.6 + 0.4 * np.cos(2 * np.pi * t - 1.0)
+    grind = pnoise(rng, n, mag_band(220, 1300, 2)) * push * (1 + 0.5 * np.cos(2 * np.pi * 40 * t))
+    whirr = harmonics(n, 110.0, np.array([1.0, 0.6, 0.35, 0.2]), rng.uniform(0, 2 * np.pi, 4)) * push
+    y = y / rms(y) + 0.45 * grind / rms(grind) + 0.25 * whirr / rms(whirr)
+    for i in range(turns):
+        add_at(y, rng.uniform(0.8, 1.2) * creak(rng, rng.uniform(300, 360), 0.22), int((i + 0.62) * n / turns), wrap=True)
+    return finish_loop(y)
+
+
 # =============================================================================== one-shots
 def make_zap(rng: np.random.Generator) -> np.ndarray:
     """Sharp crack, then a decaying train of sparks over a short arc buzz (~0.45 s)."""
@@ -577,6 +749,82 @@ def make_beep(rng: np.random.Generator) -> np.ndarray:
     return y
 
 
+def make_wrench(rng: np.random.Generator) -> np.ndarray:
+    """Wrench: the jaw bites, the nut gives with a short groan, then a firm iron clank (~0.5 s)."""
+    n = int(0.55 * SR)
+    y = np.zeros(n)
+    a = int(0.004 * SR)
+    add_at(y, burst(rng, 0.005, 0.001, sos_bp(700, 5000), amp=0.45), a, wrap=False)
+    add_at(y, ring(rng.uniform(1900, 2100), 0.02, amp=0.2), a, wrap=False)
+    # the nut turns: quick stick-slip pulses, slowing down
+    tt, gap = 0.05, 0.010
+    while tt < 0.21:
+        g = rng.uniform(0.20, 0.32)
+        add_at(y, ring(rng.uniform(620, 680), 0.008, 0.05, amp=g), int(tt * SR), wrap=False)
+        add_at(y, burst(rng, 0.004, 0.001, sos_bp(900, 3500), amp=0.7 * g), int(tt * SR), wrap=False)
+        gap *= 1.09
+        tt += gap * rng.uniform(0.9, 1.1)
+    c = int((tt + 0.015) * SR)
+    f = rng.uniform(760, 840)
+    for r, d, g in ((1, 0.06, 0.45), (2.31, 0.045, 0.32), (3.87, 0.03, 0.2), (5.6, 0.02, 0.1)):
+        add_at(y, ring(f * r * rng.uniform(0.99, 1.01), d, amp=g), c, wrap=False)
+    add_at(y, burst(rng, 0.008, 0.0016, sos_bp(400, 4500), amp=0.9), c, wrap=False)
+    add_at(y, ring(165, 0.03, 0.18, amp=0.65, glide=-0.2, attack=0.001), c, wrap=False)
+    return finish_oneshot(y, fade=0.05)
+
+
+def make_cut(rng: np.random.Generator) -> np.ndarray:
+    """Cutters: blades sliding together, the snap through the wire, the cut end springing away (~0.3 s)."""
+    n = int(0.34 * SR)
+    y = np.zeros(n)
+    m = int(rng.uniform(0.060, 0.075) * SR)
+    x = np.arange(m) / m
+    slide = sosfilt(sos_bp(2200, 7500), rng.standard_normal(m)) * x ** 1.5
+    add_at(y, 0.28 * slide / np.max(np.abs(slide)), int(0.003 * SR), wrap=False)
+    s = int(0.003 * SR) + m
+    add_at(y, burst(rng, 0.005, 0.0009, sos_hp(700), amp=1.0), s, wrap=False)
+    add_at(y, burst(rng, 0.03, 0.006, sos_bp(350, 1800), amp=0.55), s, wrap=False)
+    add_at(y, ring(rng.uniform(230, 260), 0.018, 0.1, amp=0.45, attack=0.0008), s, wrap=False)
+    for f, d, g in ((rng.uniform(3000, 3300), 0.035, 0.2), (rng.uniform(4700, 5100), 0.025, 0.12)):  # blades ring
+        add_at(y, ring(f, d, amp=g), s, wrap=False)
+    twang = ring(rng.uniform(560, 660), 0.045, 0.2, amp=0.2, glide=0.18, attack=0.002)
+    add_at(y, twang * (1 + 0.6 * np.sin(2 * np.pi * 38 * secs(len(twang)))), s + int(0.012 * SR), wrap=False)
+    add_at(y, ring(rng.uniform(1500, 1700), 0.010, amp=0.25), s + int(0.055 * SR), wrap=False)  # handles meet
+    add_at(y, burst(rng, 0.004, 0.001, sos_bp(600, 3500), amp=0.3), s + int(0.055 * SR), wrap=False)
+    return finish_oneshot(y, fade=0.03)
+
+
+def make_refuel(rng: np.random.Generator) -> np.ndarray:
+    """Fuel into the fire box: a handful of lumps tumbling onto iron, the hatch falling shut and
+    the fire flaring up (~1 s)."""
+    n = int(1.05 * SR)
+    y = np.zeros(n)
+    tt = 0.01
+    while tt < 0.40:
+        a = rng.uniform(0.35, 1.0) * (1 - 0.8 * tt / 0.55)
+        f = rng.uniform(380, 900)
+        s = int(tt * SR)
+        add_at(y, ring(f, 0.010, 0.06, amp=0.45 * a), s, wrap=False)  # dry lumps
+        add_at(y, ring(f * 2.7, 0.006, 0.04, amp=0.25 * a), s, wrap=False)
+        add_at(y, burst(rng, 0.012, 0.003, sos_bp(500, 4000), amp=0.5 * a), s, wrap=False)
+        add_at(y, ring(rng.uniform(205, 225), 0.05, 0.25, amp=0.16 * a, attack=0.001), s, wrap=False)  # the box
+        tt += rng.exponential(0.030) + 0.008
+    c = int(rng.uniform(0.50, 0.54) * SR)
+    f = rng.uniform(500, 560)
+    for r, d, g in ((1, 0.09, 0.5), (2.76, 0.06, 0.32), (5.4, 0.035, 0.16)):  # hatch
+        add_at(y, ring(f * r, d, amp=g), c, wrap=False)
+    add_at(y, burst(rng, 0.008, 0.002, sos_bp(300, 4000), amp=0.95), c, wrap=False)
+    add_at(y, ring(120, 0.04, 0.2, amp=0.6, glide=-0.2, attack=0.001), c, wrap=False)
+    b = c + int(0.075 * SR)
+    add_at(y, burst(rng, 0.006, 0.0015, sos_bp(400, 3500), amp=0.3), b, wrap=False)
+    add_at(y, ring(f * 1.02, 0.04, amp=0.14), b, wrap=False)
+    m = n - c
+    tm = secs(m)
+    fire = sosfilt(sos_bp(110, 750), rng.standard_normal(m)) * smoothstep(tm / 0.14) * np.exp(-tm / 0.17)
+    add_at(y, 0.5 * fire / np.max(np.abs(fire)), c, wrap=False)
+    return finish_oneshot(y, fade=0.08)
+
+
 # =============================================================================== the table
 @dataclass
 class Sfx:
@@ -643,6 +891,33 @@ SOUNDS: list[Sfx] = [
     Sfx("SFX_Hydro_Multimeter_Beep", ["Multimeter_Beep"], make_beep, False,
         -31.0, 2, 8, 2,
         design="soft 2 kHz sine, 80 ms, raised-cosine edges"),
+    Sfx("SFX_Hydro_Siren_Loop", ["Siren_Loop"], make_siren, True,
+        -31.0, 10, 48, 3, layer_volume=-6.0,
+        design="mechanical siren, 410-710 Hz wail every 2 s, tin horn resonance, rotor breath"),
+    Sfx("SFX_Hydro_Wind_Turbine_Loop", ["Wind_Turbine_Loop"], make_wind_turbine, True,
+        -42.0, 6, 28, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
+        design="one blade swish per second, 48/96 Hz gear hum, wind, two shaft creaks"),
+    Sfx("SFX_Hydro_Water_Wheel_Loop", ["Water_Wheel_Loop"], make_water_wheel, True,
+        -40.0, 4, 20, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
+        design="paddle splashes with wooden thuds (1.33 per second), run-off drops, axle creaks"),
+    Sfx("SFX_Hydro_Engine_Loop", ["Engine_Loop"], make_engine, True,
+        -36.0, 4, 24, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
+        design="one-cylinder putter at 9 Hz, exhaust puffs, tappets, 54/108 Hz hum"),
+    Sfx("SFX_Hydro_Tesla_Loop", ["Tesla_Loop"], make_tesla, True,
+        -35.0, 5, 28, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
+        design="100 Hz spark gap, seven swelling arcs per loop with snaps and crackle"),
+    Sfx("SFX_Hydro_Crank_Loop", ["Crank_Loop"], make_crank, True,
+        -39.0, 3, 14, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
+        design="ratchet at 10 clicks per turn, one turn per second, gear grind, handle creak"),
+    Sfx("SFX_Hydro_Wrench", ["Wrench_01", "Wrench_02", "Wrench_03"], make_wrench, False,
+        -27.0, 4, 16, 4, pitch=(-1.5, 1.5), min_volume=-1.5,
+        design="jaw bite, stick-slip nut, iron clank"),
+    Sfx("SFX_Hydro_Cut", ["Cut_01", "Cut_02", "Cut_03"], make_cut, False,
+        -27.0, 3, 14, 4, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
+        design="blade slide, sharp snap, short wire twang"),
+    Sfx("SFX_Hydro_Refuel", ["Refuel_01", "Refuel_02"], make_refuel, False,
+        -27.0, 4, 16, 4, pitch=(-1.0, 1.0), min_volume=-1.5,
+        design="lumps of fuel tumbling into an iron box, hatch clank, fire flaring up"),
 ]
 
 

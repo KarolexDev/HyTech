@@ -52,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Breaker",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -62,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#3e4250",
+    "ParticleColor": "#563a2c",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,7 +78,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Breaker",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Breaker,*Hydro_Breaker_State_Definitions_Closed,*Hydro_Breaker_State_Definitions_Tripped"
       }
@@ -105,7 +105,7 @@
         }
       }
     },
-    "TextureComputedColor": "#3e4250"
+    "TextureComputedColor": "#563a2c"
   },
   "Tags": {
     "Type": [

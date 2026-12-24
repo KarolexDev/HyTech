@@ -27,7 +27,7 @@
         "Quantity": 1
       },
       {
-        "ResourceTypeId": "Rock",
+        "ItemId": "Hydro_Copper_Coil",
         "Quantity": 1
       }
     ],
@@ -52,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Rcd",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -62,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#ddd3bd",
+    "ParticleColor": "#422c2c",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,7 +78,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Cable_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Rcd",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Rcd,*Hydro_Rcd_State_Definitions_Closed,*Hydro_Rcd_State_Definitions_Tripped"
       }
@@ -105,7 +105,7 @@
         }
       }
     },
-    "TextureComputedColor": "#ddd3bd"
+    "TextureComputedColor": "#422c2c"
   },
   "Tags": {
     "Type": [

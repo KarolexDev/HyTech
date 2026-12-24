@@ -39,8 +39,12 @@ public final class GridWorld {
         plugin.getChunkStoreRegistry().registerSystem(new GridSystems.Blocks());
         plugin.getChunkStoreRegistry().registerSystem(new GridSystems.Sections());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Worlds());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Around());
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.USE, HydroUseInteraction.class, HydroUseInteraction.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.PROBE, HydroProbeInteraction.class, HydroProbeInteraction.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.WRENCH_USE, ToolInteraction.Wrench.class, ToolInteraction.Wrench.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.CUT, ToolInteraction.Cutters.class, ToolInteraction.Cutters.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.ANALYZE, ToolInteraction.Analyzer.class, ToolInteraction.Analyzer.CODEC);
         plugin.getCommandRegistry().registerCommand(new HydroCommand());
     }
 

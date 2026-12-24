@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.karolex.hydrodynamics.grid.api.Domain;
-import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.solver.model.Assembly;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Earth;
 import com.karolex.hydrodynamics.solver.model.Laws.Junction;
@@ -23,8 +22,9 @@ import com.karolex.hydrodynamics.solver.solve.Point;
  * and its closed form between events. Islands evolve independently.
  *
  * <ul>
- * <li>settle: iterate the pieces until each agrees with the solution it produces; then limits
- * (overloads, trips), which may take elements out of service; then looks.</li>
+ * <li>settle: find the AC parts; iterate the pieces until each agrees with the solution it
+ * produces; then protection (breakers, RCDs, fuses), so that it acts before anything burns; then
+ * limits (overloads, relays), which may take elements out of service; then looks.</li>
  * <li>segment: with the pieces fixed, one static solve per stored quantity gives x' = A x + b and
  * the watched variables as affine functions of x ({@link Segment}).</li>
  * <li>event: the earliest time a margin turns negative or a timer is due; there the states come
@@ -43,6 +43,8 @@ final class Island {
     final List<Part> parts = new ArrayList<>();
     final List<LinkObj> links = new ArrayList<>();
     private int[] potEdge = new int[64];
+    /** Union-find over junctions joined by ideal edges: 0 = its own root, else parent + 1. */
+    private int[] idealUp = new int[64];
 
     /** Base time of the stored quantities in the parts. */
     double t0;
@@ -100,6 +102,17 @@ final class Island {
         owner.add(j);
         owner.add(leak);
         return j;
+    }
+
+    /** Joins two junctions by an ideal edge in the books; false if ideal edges join them already. */
+    boolean ideal(int a, int b) {
+        int n = Math.max(a, b) + 1;
+        if (idealUp.length < n) idealUp = Arrays.copyOf(idealUp, Math.max(2 * idealUp.length, n));
+        while (idealUp[a] != 0) a = idealUp[a] - 1;
+        while (idealUp[b] != 0) b = idealUp[b] - 1;
+        if (a == b) return false;
+        idealUp[a] = b + 1;
+        return true;
     }
 
     int potVar(int junction) {
@@ -195,36 +208,28 @@ final class Island {
      */
     boolean settle(double t) {
         cacheT = Double.NaN;
-        boolean any = false;
-        for (int round = 0; round < 80; round++) {
+        boolean any = false, topology = true;
+        int rounds = Math.min(600, Math.max(200, 50 + 2 * (parts.size() + links.size())));
+        for (int round = 0; round < rounds; round++) {
+            if (topology) {
+                computeAc(t);
+                for (Part p : parts) if (!p.burnt) any |= p.acChanged();
+                topology = false;
+            }
             double[] x = collect();
             double[] z = solveAt(x);
             View v = view(z, x);
-            boolean ch = false, one = round >= 20;
-            for (LinkObj l : links) {
-                if (l.fixPieces(v)) {
-                    ch = true;
-                    if (one) break;
-                }
-            }
-            if (!(ch && one)) {
-                for (Part p : parts) {
-                    if (p.fixPieces(v)) {
-                        ch = true;
-                        if (one) break;
-                    }
-                }
-            }
+            boolean ch = fixPieces(v, round);
             if (ch) {
                 any = true;
                 continue;
             }
-            for (Part p : parts) ch |= p.limits(v, t);
+            for (Part p : parts) ch |= p.trips(v, t);
+            if (!ch) for (Part p : parts) ch |= p.limits(v, t);
             if (ch) {
-                any = true;
+                any = topology = true;
                 continue;
             }
-            computeAc(t);
             for (Part p : parts) {
                 p.looks(v, t);
                 p.sendLook(t);
@@ -243,16 +248,58 @@ final class Island {
         return true;
     }
 
-    /** The AC islands: electric ports joined by links and by conducting elements, rectifiers apart. */
+    /**
+     * Switches the pieces that disagree with the solution: all at once in the first rounds, which
+     * settles nearly every island in a few; then only the first one, in a fixed order; then only one,
+     * found from a pseudo-random start, which leaves the circles that a fixed order can run in.
+     */
+    private boolean fixPieces(View v, int round) {
+        int nl = links.size(), n = nl + parts.size();
+        boolean one = round >= 20, ch = false;
+        int from = round < 50 ? 0 : (int) Math.floorMod((round * 0x9E3779B97F4A7C15L) >>> 20, (long) n);
+        for (int k = 0; k < n; k++) {
+            int i = from + k < n ? from + k : from + k - n;
+            Unit u = i < nl ? links.get(i) : parts.get(i - nl);
+            if (!u.fixPieces(v)) continue;
+            if (one) return true;
+            ch = true;
+        }
+        return ch;
+    }
+
+    /**
+     * The AC islands: electric ports joined by links and by conducting elements (transformers
+     * included; rectifiers, inverters and diodes keep their sides apart) with a running AC source
+     * among them. They depend on contacts and sources only, not on the solution.
+     */
     void computeAc(double t) {
+        boolean some = false;
+        for (Part p : parts) some |= p instanceof ElectricLike e && !p.burnt && e.running();
+        if (!some) {
+            generators.clear();
+            for (Part p : parts) {
+                p.ac = false;
+                p.acRoot = -1;
+                p.acSince = Double.NaN;
+            }
+            return;
+        }
         Joiner j = new Joiner(parts);
-        for (Part p : parts) if (!p.burnt) p.conduct(j);
+        for (Part p : parts) {
+            // the ports of one terminal are one node, even in an open switch
+            for (int i = 1; i < p.ports.size(); i++) {
+                int twin = p.twin(i);
+                if (twin >= 0) j.join(p, twin, i);
+            }
+            if (!p.burnt) p.conduct(j);
+        }
         for (LinkObj l : links) if (!l.water) j.join(l.a, l.pa, l.b, l.pb);
         generators.clear();
         Set<Integer> acRoots = new HashSet<>();
         for (Part p : parts) {
-            if (p.kind != ElementKind.GENERATOR || p.burnt) continue;
-            int r = j.root(p, ((ElectricLike) p).electricPort());
+            if (!(p instanceof ElectricLike e) || p.burnt || !e.running()) continue;
+            int r = j.root(p, e.electricPort());
+            if (r < 0) continue;
             acRoots.add(r);
             generators.computeIfAbsent(r, k -> new ArrayList<>()).add(p);
         }
@@ -273,7 +320,7 @@ final class Island {
         }
     }
 
-    /** The frequency of an AC island: that of its generator with the largest |power|. */
+    /** The frequency of an AC island: that of its source with the largest |power|. */
     double frequency(int root, View v) {
         List<Part> gs = generators.get(root);
         if (gs == null) return 0;
@@ -289,9 +336,14 @@ final class Island {
         return f;
     }
 
-    /** A generator, as the AC islands see it. */
+    /** A source that may make its island AC, as the AC islands see it. */
     interface ElectricLike {
         int electricPort();
+
+        /** Whether it puts AC on its port now (a water turbine always does; a wind turbine only in the wind). */
+        default boolean running() {
+            return true;
+        }
 
         double power(View v);
 
@@ -399,6 +451,7 @@ final class Island {
 
     /** Settles at t (after edits), builds the segment if needed and finds the next event. */
     void plan(double t) {
+        frozen = false; // an edit may have repaired what stopped it
         try {
             if (settle(t)) seg = null;
             if (seg == null) buildSegment();

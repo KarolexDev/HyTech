@@ -19,7 +19,7 @@ import com.karolex.hydrodynamics.grid.api.WorldSink;
  * once a second under steady load). Nothing runs per tick.
  *
  * <p>{@link #snapshot()} returns at once and reflects every edit submitted before the call: every
- * Change and SetParam also goes to a journal, and the snapshot is the last written state plus, as
+ * Change, SetParam and AddFuel also goes to a journal, and the snapshot is the last written state plus, as
  * pending edits, the journaled edits that state does not contain yet. A restore applies them first.
  */
 final class SimEngine implements GridEngine {
@@ -51,6 +51,7 @@ final class SimEngine implements GridEngine {
     private boolean stale;
     private long snapAt;
     private volatile boolean closed;
+    private final boolean restored;
 
     SimEngine(String world, byte[] restore, WorldSink sink, Clock clock) {
         Snapshot.Saved s = null;
@@ -62,6 +63,7 @@ final class SimEngine implements GridEngine {
             }
         }
         saved = s;
+        restored = restore == null || s != null;
         double start = s == null ? 0 : s.clock();
         if (clock == null) {
             long t0 = System.nanoTime();
@@ -95,6 +97,11 @@ final class SimEngine implements GridEngine {
         if (closed) f.completeExceptionally(new IllegalStateException("engine closed"));
         else queue.add(new Ask<>(query, f));
         return f;
+    }
+
+    @Override
+    public boolean restored() {
+        return restored;
     }
 
     @Override

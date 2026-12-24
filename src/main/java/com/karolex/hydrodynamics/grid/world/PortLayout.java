@@ -8,6 +8,8 @@ import static com.karolex.hydrodynamics.grid.api.Face.DOWN;
 import static com.karolex.hydrodynamics.grid.api.Face.EAST;
 import static com.karolex.hydrodynamics.grid.api.Face.NORTH;
 import static com.karolex.hydrodynamics.grid.api.Face.SOUTH;
+import static com.karolex.hydrodynamics.grid.api.Face.UP;
+import static com.karolex.hydrodynamics.grid.api.Face.UP;
 import static com.karolex.hydrodynamics.grid.api.Face.WEST;
 
 import java.util.ArrayList;
@@ -30,15 +32,25 @@ public final class PortLayout {
     public static List<LocalPort> of(ElementKind kind) {
         return switch (kind) {
             case VALVE, GAUGE -> List.of(p(WEST, WATER, ""), p(EAST, WATER, ""));
-            case PUMP -> List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out"));
+            case PUMP, CHECK_VALVE -> List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out"));
             case SPRING -> all(WATER, false);
-            case DRAIN -> all(WATER, true);
-            case GENERATOR -> List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out"),
-                    p(NORTH, CABLE_A, "a"), p(NORTH, CABLE_B, "b"));
+            case DRAIN, FLOW_SOURCE -> all(WATER, true);
+            case VAT, RESERVOIR -> all(WATER, false); // on all six sides, see everyCell
+            case GENERATOR, ELECTRIC_PUMP -> cat(List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out")), cables(NORTH, SOUTH, UP));
+            case WIND_TURBINE, COMBUSTION_GENERATOR -> cables(WEST, EAST, NORTH, SOUTH);
+            case WATER_WHEEL -> cables(NORTH, SOUTH);
+            case FLOAT_SWITCH -> List.of(p(WEST, WIRE, ""), p(EAST, WIRE, ""), p(DOWN, WATER, "sense"));
+            case DIODE -> List.of(p(WEST, WIRE, "anode"), p(EAST, WIRE, "cathode"));
+            case RELAY -> List.of(p(WEST, WIRE, "contact"), p(EAST, WIRE, "contact"), p(NORTH, WIRE, "coil"), p(SOUTH, WIRE, "coil"));
+            case AC_VOLTAGE_SOURCE, AC_CURRENT_SOURCE -> List.of(p(WEST, WIRE, "a"), p(EAST, WIRE, "b"));
+            case TRANSFORMER -> List.of(p(WEST, CABLE_A, "priA"), p(WEST, CABLE_B, "priB"),
+                    p(EAST, CABLE_A, "secA"), p(EAST, CABLE_B, "secB"));
+            case INVERTER -> List.of(p(WEST, CABLE_A, "plus"), p(WEST, CABLE_B, "minus"),
+                    p(EAST, CABLE_A, "acA"), p(EAST, CABLE_B, "acB"));
             case SPLITTER -> List.of(p(WEST, CABLE_A, "a"), p(WEST, CABLE_B, "b"),
                     p(NORTH, WIRE, "a"), p(SOUTH, WIRE, "b"));
-            case RESISTOR, BULB, BREAKER, SWITCH -> List.of(p(WEST, WIRE, ""), p(EAST, WIRE, ""));
-            case BATTERY, VOLTAGE_SOURCE, CURRENT_SOURCE -> List.of(p(WEST, WIRE, "minus"), p(EAST, WIRE, "plus"));
+            case RESISTOR, BULB, BREAKER, SWITCH, FUSE, SIREN, TESLA_COIL -> List.of(p(WEST, WIRE, ""), p(EAST, WIRE, ""));
+            case BATTERY, VOLTAGE_SOURCE, CURRENT_SOURCE, CAPACITOR, SOLAR_PANEL, THERMAL_GENERATOR, HAND_CRANK -> List.of(p(WEST, WIRE, "minus"), p(EAST, WIRE, "plus"));
             case RECTIFIER -> List.of(p(WEST, CABLE_A, "acA"), p(WEST, CABLE_B, "acB"),
                     p(EAST, CABLE_A, "plus"), p(EAST, CABLE_B, "minus"));
             case RCD -> List.of(p(WEST, CABLE_A, "inA"), p(WEST, CABLE_B, "inB"),
@@ -46,6 +58,26 @@ public final class PortLayout {
             case GROUND -> all(WIRE, true);
             default -> List.of();
         };
+    }
+
+    /** Whether the kind has a water port on all six sides, wherever a water port or pipe faces it (like a tank). */
+    public static boolean everyCell(ElementKind kind) {
+        return kind == ElementKind.VAT || kind == ElementKind.RESERVOIR;
+    }
+
+    private static List<LocalPort> cables(Face... faces) {
+        List<LocalPort> out = new ArrayList<>();
+        for (Face f : faces) {
+            out.add(p(f, CABLE_A, "a"));
+            out.add(p(f, CABLE_B, "b"));
+        }
+        return List.copyOf(out);
+    }
+
+    private static List<LocalPort> cat(List<LocalPort> a, List<LocalPort> b) {
+        List<LocalPort> out = new ArrayList<>(a);
+        out.addAll(b);
+        return List.copyOf(out);
     }
 
     private static LocalPort p(Face face, Conductor conductor, String role) {

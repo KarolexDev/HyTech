@@ -21,7 +21,7 @@ import com.karolex.hydrodynamics.grid.api.Link;
 import com.karolex.hydrodynamics.grid.api.PortSpec;
 
 /**
- * The engine's saved state, version 2 (DataOutputStream, big-endian):
+ * The engine's saved state, version 3 (DataOutputStream, big-endian):
  *
  * <pre>
  * int magic "HGRD", short version, double clock,
@@ -29,7 +29,8 @@ import com.karolex.hydrodynamics.grid.api.PortSpec;
  *     utf look ("" = base), double acSince,
  * int links, each: link,
  * pending edits, each: byte 1 (Change: int removed {long}, int added {spec},
- *     int linksRemoved {link}, int linksAdded {link}) or byte 2 (SetParam: long, utf key, double),
+ *     int linksRemoved {link}, int linksAdded {link}), byte 2 (SetParam: long, utf key, double) or
+ *     byte 3 (AddFuel: long, double; new in version 3, the only difference to version 2),
  * int number of pending edits.
  *
  * spec = long id, utf kind, int params {utf key, double value}, int blocks {int x, y, z},
@@ -47,8 +48,8 @@ final class Snapshot {
     }
 
     static final int MAGIC = 0x48475244;
-    static final short VERSION = 2;
-    private static final byte CHANGE = 1, SET_PARAM = 2;
+    static final short VERSION = 3, OLDEST = 2;
+    private static final byte CHANGE = 1, SET_PARAM = 2, ADD_FUEL = 3;
 
     /** A restored model: elements (with states), links, base times, clock, edits still to apply. */
     record Saved(double clock, List<Part> parts, List<Link> links, Map<Long, Double> base, List<GridEdit> pending) {
@@ -112,6 +113,12 @@ final class Snapshot {
                         out.writeDouble(s.value());
                         n++;
                     }
+                    case GridEdit.AddFuel f -> {
+                        out.writeByte(ADD_FUEL);
+                        out.writeLong(f.element());
+                        out.writeDouble(f.seconds());
+                        n++;
+                    }
                     case GridEdit.Touch t -> {
                         // a touch lasts seconds: not worth resuming
                     }
@@ -130,7 +137,7 @@ final class Snapshot {
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
             if (in.readInt() != MAGIC) throw new IllegalArgumentException("not a grid snapshot");
             short version = in.readShort();
-            if (version != VERSION) throw new IllegalArgumentException("unknown snapshot version " + version);
+            if (version < OLDEST || version > VERSION) throw new IllegalArgumentException("unknown snapshot version " + version);
             int pendingCount = new DataInputStream(new ByteArrayInputStream(data, data.length - 4, 4)).readInt();
             double clock = in.readDouble();
             int n = in.readInt();
@@ -168,6 +175,8 @@ final class Snapshot {
                     pending.add(new GridEdit.Change(removed, added, lr, la));
                 } else if (type == SET_PARAM) {
                     pending.add(new GridEdit.SetParam(in.readLong(), in.readUTF(), in.readDouble()));
+                } else if (type == ADD_FUEL) {
+                    pending.add(new GridEdit.AddFuel(in.readLong(), in.readDouble()));
                 } else {
                     throw new IllegalArgumentException("unknown pending edit " + type);
                 }

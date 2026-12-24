@@ -4,7 +4,7 @@
     "Description": "server.items.Hydro_Gauge.description"
   },
   "ItemLevel": 10,
-  "MaxStack": 64,
+  "MaxStack": 100,
   "Icon": "Icons/ItemsGenerated/Hydro_Gauge.png",
   "Categories": [
     "Blocks.Metal",
@@ -53,13 +53,12 @@
     "Group": "Metal",
     "Flags": {},
     "Gathering": {
-      "Breaking": {
-        "GatherType": "Rocks",
+      "Soft": {
         "ItemId": "Hydro_Gauge"
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#6f6f80",
+    "ParticleColor": "#4a2f2b",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -74,12 +73,12 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Water_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Gauge",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Gauge"
       }
     },
-    "TextureComputedColor": "#6f6f80"
+    "TextureComputedColor": "#4a2f2b"
   },
   "Tags": {
     "Type": [

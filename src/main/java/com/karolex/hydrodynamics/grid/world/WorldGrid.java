@@ -30,6 +30,7 @@ final class WorldGrid {
     final WorldBlocks view;
     final GridCore core;
     final Dispatch.ProbeMemory probes = new Dispatch.ProbeMemory();
+    final Surroundings surroundings = new Surroundings(this);
     private final WorldActions actions;
     private final Map<BlockPos, Boolean> dirty = new LinkedHashMap<>();
     private boolean scheduled;

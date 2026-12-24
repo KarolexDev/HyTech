@@ -4,10 +4,12 @@ import com.karolex.hydrodynamics.grid.api.Conductor;
 import com.karolex.hydrodynamics.grid.api.Link;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Crest;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Side;
+import com.karolex.hydrodynamics.solver.model.Laws.Resistor;
 import com.karolex.hydrodynamics.solver.num.IntList;
 
 /**
- * A link between two port junctions. Electric: one ideal edge. Water: a crest node between the
+ * A link between two port junctions. Electric: one ideal edge (or a contact resistance where ideal
+ * edges would close a ring: the current around it would have no unique value). Water: a crest node between the
  * two junctions, Q = (max(H1, h) - max(H2, h)) / R with h the opening's elevation and R half a
  * pipe block ({@link Crest}); its piece follows the heads on both sides.
  */
@@ -43,13 +45,19 @@ final class LinkObj implements Unit {
             crest = isl.net.addNode(new Crest(h, R, side), 0, 0);
             edgeA = isl.net.connect(ja, crest);
             edgeB = isl.net.connect(crest, jb);
-        } else if (ja != jb) {
+        } else if (isl.ideal(ja, jb)) {
             edgeA = edgeB = isl.net.connect(ja, jb);
+        } else if (ja != jb) {
+            int contact = isl.net.addNode(new Resistor(Part.CONTACT), 0, 0);
+            edgeA = isl.net.connect(ja, contact);
+            edgeB = isl.net.connect(contact, jb);
         }
         a.linkEdge[pa] = edgeA;
         b.linkEdge[pb] = edgeB;
         uA = isl.potVar(ja);
         uB = isl.potVar(jb);
+        a.linked(pa, jb);
+        b.linked(pb, ja);
     }
 
     /** The flow from a to b now. */

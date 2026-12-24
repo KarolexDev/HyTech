@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import java.util.function.IntPredicate;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
+import com.karolex.hydrodynamics.grid.api.Conductor;
 import com.karolex.hydrodynamics.grid.api.Domain;
 import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
@@ -108,15 +109,73 @@ public final class Readouts {
             case TANK -> tank(r);
             case GAUGE -> gauge(spec, r);
             case BULB -> name + ": " + num(value(r, "power")) + " W";
-            case BATTERY -> name + ": " + num(Math.abs(at(r.potential(), 1) - p0)) + " V, "
+            case FLOW_SOURCE, CHECK_VALVE -> name + ": " + num(Math.abs(value(r, "flow"))) + " L/s";
+            case ELECTRIC_PUMP -> name + ": lifts " + num(value(r, "flow")) + " L/s by " + num(value(r, "head")) + " m with "
+                    + num(value(r, "power")) + " W";
+            case TRANSFORMER -> name + ": " + num(value(r, "primaryVolts")) + " V to " + num(value(r, "volts")) + " V, " + num(value(r, "power")) + " W";
+            case INVERTER -> name + ": " + num(value(r, "dcVolts")) + " V DC to ~" + num(value(r, "volts")) + " V, " + num(value(r, "power")) + " W";
+            case VAT, RESERVOIR -> name + ": level " + num(value(r, "level")) + " m";
+            case SOLAR_PANEL -> name + ": light " + num(100 * value(r, "drive")) + " %, " + volts(r) + num(Math.abs(q0)) + " A";
+            case WIND_TURBINE -> name + ": wind " + num(100 * value(r, "drive")) + " %, " + volts(r) + num(Math.abs(value(r, "power"))) + " W";
+            case WATER_WHEEL -> name + ": water " + num(100 * value(r, "drive")) + " %, " + volts(r) + num(Math.abs(value(r, "power"))) + " W";
+            case THERMAL_GENERATOR -> name + ": heat " + num(100 * value(r, "drive")) + " %, " + volts(r) + num(Math.abs(q0)) + " A";
+            case COMBUSTION_GENERATOR, HAND_CRANK -> name + ": runs for " + num(value(r, "fuel")) + " s, " + num(Math.abs(value(r, "power"))) + " W";
+            case CAPACITOR -> name + ": " + num(value(r, "volts")) + " V, " + num(Math.abs(q0)) + " A";
+            case BATTERY -> name + ": " + num(Math.abs(value(r, "volts"))) + " V, "
                     + num(100 * value(r, "soc")) + " % charged, " + num(Math.abs(q0)) + " A";
             case GENERATOR -> name + ": " + num(value(r, "frequency")) + " Hz, " + num(value(r, "power")) + " W";
             case DRAIN -> name + ": " + num(Math.max(0, sum(r.flow()))) + " L/s out";
             case GROUND -> name + ": " + num(Math.abs(sum(r.flow()))) + " A to earth";
             default -> spec.kind().domain == Domain.WATER
                     ? name + ": head " + num(p0) + " m, flow " + num(Math.abs(q0)) + " L/s"
-                    : name + ": " + (ac(r) ? "~" : "") + num(p0) + " V, " + num(Math.abs(q0)) + " A";
+                    : name + ": " + (ac(r) ? "~" : "") + num(r.values().containsKey("volts") ? Math.abs(value(r, "volts")) : p0) + " V"
+                    + (r.values().containsKey("volts") ? " across it" : " to earth") + ", "
+                    + num(Math.abs(r.values().getOrDefault("current", q0))) + " A";
         };
+    }
+
+    private static String volts(Reading r) {
+        Double emf = r.values().get("emf");
+        return emf == null ? "" : num(emf) + " V, ";
+    }
+
+    // ------------------------------------------------------------------ analyzer
+
+    /** The whole network in a few lines; `readings` in the order of `net`, null where there is none. */
+    public static List<String> network(List<ElementSpec> net, List<Reading> readings) {
+        Map<String, Integer> count = new TreeMap<>();
+        double made = 0, used = 0, water = 0, top = 0, frequency = Double.NaN;
+        int blocks = 0, burnt = 0;
+        for (int i = 0; i < net.size(); i++) {
+            ElementSpec e = net.get(i);
+            Reading r = readings.get(i);
+            count.merge(e.kind().id, 1, Integer::sum);
+            blocks += e.blocks().size();
+            if (r == null) continue;
+            if (r.burnt()) burnt++;
+            water += r.values().getOrDefault("volume", 0.0);
+            if (ac(r)) frequency = value(r, "frequency");
+            double in = 0;
+            for (PortSpec p : e.ports()) {
+                if (p.conductor() == Conductor.WATER) continue;
+                double u = at(r.potential(), p.index()), q = at(r.flow(), p.index());
+                if (Double.isNaN(u) || Double.isNaN(q)) continue;
+                top = Math.max(top, Math.abs(u));
+                in += u * q;
+            }
+            if (in > 0) used += in;
+            else made -= in;
+        }
+        List<String> out = new ArrayList<>();
+        out.add("Network: " + net.size() + " parts, " + blocks + " blocks" + (burnt > 0 ? ", " + burnt + " burnt out" : ""));
+        List<String> parts = new ArrayList<>();
+        count.forEach((k, n) -> parts.add(n + " " + k));
+        out.add(String.join(", ", parts));
+        if (made > 1e-3 || used > 1e-3 || top > 1e-3)
+            out.add("Power " + num(made) + " W made, " + num(used) + " W used, up to " + num(top) + " V to earth"
+                    + (Double.isNaN(frequency) ? "" : ", " + num(frequency) + " Hz"));
+        if (water > 0) out.add("Water stored " + num(water) + " L");
+        return out;
     }
 
     // ------------------------------------------------------------------ probe

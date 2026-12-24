@@ -33,7 +33,8 @@ class GeneratorTest {
         if (load != null) {
             sp = g.add(ElementKind.SPLITTER, params(), new BlockPos(2, 0, -1), cableA(2, 0, -1, Face.SOUTH, "a"),
                     cableB(2, 0, -1, Face.SOUTH, "b"), wire(2, 0, -1, Face.NORTH, "a"), wire(2, 0, -1, Face.WEST, "b"));
-            l = g.add(load, params("ohms", ohms, "maxPower", 1e5), new BlockPos(2, 0, -2), wire(2, 0, -2, Face.SOUTH, ""),
+            l = g.add(load, load == ElementKind.BULB ? params("ohms", ohms, "maxPower", 1e5, "ratedPower", 60)
+                    : params("ohms", ohms, "maxPower", 1e5), new BlockPos(2, 0, -2), wire(2, 0, -2, Face.SOUTH, ""),
                     wire(2, 0, -2, Face.WEST, ""));
             g.link(gen, 2, sp, 0);
             g.link(gen, 3, sp, 1);
@@ -96,10 +97,12 @@ class GeneratorTest {
         double t = 2000;
         double p = g.value(e[5], "power", t), f = g.value(e[2], "frequency", t);
         List<String> bulb = g.looks(e[5]), gen = g.looks(e[2]);
-        String want = p < 3 ? "Off" : p < 24 ? "Dim" : p < 60 ? "On" : "Bright";
-        assertEquals("On", want, "the plant is sized for a lit bulb: " + p + " W");
-        assertEquals(want, bulb.get(bulb.size() - 1));
-        assertEquals(List.of("Dim", "On"), bulb, "it brightens as the rotor spins up");
+        long level = Math.min(15, Math.round(15 * p / 60));
+        assertTrue(level > 5, "the plant is sized for a lit bulb: " + p + " W");
+        assertEquals("L" + level, bulb.get(bulb.size() - 1));
+        for (int k = 1; k < bulb.size(); k++)
+            assertTrue(Integer.parseInt(bulb.get(k).substring(1)) > Integer.parseInt(bulb.get(k - 1).substring(1)),
+                    "it brightens as the rotor spins up: " + bulb);
         String gw = f < 1 ? "Off" : f < 30 ? "Slow" : f < 70 ? "Normal" : "Fast";
         assertEquals(gw, gen.get(gen.size() - 1));
         assertEquals(1, g.value(e[5], "ac", t), 0);

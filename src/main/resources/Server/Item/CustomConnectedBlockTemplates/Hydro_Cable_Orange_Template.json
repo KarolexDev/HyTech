@@ -1,0 +1,3051 @@
+{
+  "ConnectsToOtherMaterials": true,
+  "DefaultShape": "Disconnected",
+  "Shapes": {
+    "Disconnected": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "North": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": []
+    },
+    "StubUp": {
+      "FaceTags": {
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubDown": {
+      "FaceTags": {
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubSide": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IFlat": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IVert": {
+      "FaceTags": {
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LUp": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LDown": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LFlat": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TUp": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TDown": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TFlat": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TSide": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedUp": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedDown": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XUp": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XDown": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XCurved": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XFlat": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "North": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XSide": {
+      "FaceTags": {
+        "West": [
+          "HydroCableOrange"
+        ],
+        "East": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTUp": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "North": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTDown": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "North": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTSide": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FullyConnected": {
+      "FaceTags": {
+        "East": [
+          "HydroCableOrange"
+        ],
+        "West": [
+          "HydroCableOrange"
+        ],
+        "South": [
+          "HydroCableOrange"
+        ],
+        "North": [
+          "HydroCableOrange"
+        ],
+        "Up": [
+          "HydroCableOrange"
+        ],
+        "Down": [
+          "HydroCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HydroCablePlain",
+                  "HydroCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "Hydro_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

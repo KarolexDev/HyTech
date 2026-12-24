@@ -31,10 +31,38 @@ public final class Ids {
     public static final String RCD = "Hydro_Rcd";
     public static final String SWITCH = "Hydro_Switch";
     public static final String GROUND = "Hydro_Ground";
+    public static final String VAT = "Hydro_Vat_Small";
+    public static final String RESERVOIR = "Hydro_Reservoir";
+    public static final String FLOW_SOURCE = "Hydro_Flow_Source";
+    public static final String CHECK_VALVE = "Hydro_Check_Valve";
+    public static final String ELECTRIC_PUMP = "Hydro_Electric_Pump";
+    public static final String FLOAT_SWITCH = "Hydro_Float_Switch";
+    public static final String SIREN = "Hydro_Siren";
+    public static final String TESLA_COIL = "Hydro_Tesla_Coil";
+    public static final String DIODE = "Hydro_Diode";
+    public static final String FUSE = "Hydro_Fuse";
+    public static final String RELAY = "Hydro_Relay";
+    public static final String CAPACITOR = "Hydro_Capacitor";
+    public static final String SOLAR_PANEL = "Hydro_Solar_Panel";
+    public static final String THERMAL_GENERATOR = "Hydro_Thermal_Generator";
+    public static final String WIND_TURBINE = "Hydro_Wind_Turbine";
+    public static final String WATER_WHEEL = "Hydro_Water_Wheel";
+    public static final String HAND_CRANK = "Hydro_Hand_Crank";
+    public static final String COMBUSTION_GENERATOR = "Hydro_Combustion_Generator";
+    public static final String AC_VOLTAGE_SOURCE = "Hydro_Ac_Voltage_Source";
+    public static final String AC_CURRENT_SOURCE = "Hydro_Ac_Current_Source";
+    public static final String TRANSFORMER = "Hydro_Transformer";
+    public static final String INVERTER = "Hydro_Inverter";
 
     // ------------------------------------------------------------------ items
     /** Handheld multimeter; its Secondary interaction is {@link #PROBE}. */
     public static final String MULTIMETER = "Hydro_Multimeter";
+    /** Handheld tools; their Secondary interactions are {@link #WRENCH_USE}, {@link #CUT} and {@link #ANALYZE}. */
+    public static final String WRENCH = "Hydro_Wrench";
+    public static final String WIRE_CUTTERS = "Hydro_Wire_Cutters";
+    public static final String ANALYZER = "Hydro_Analyzer";
+    /** Hand armour: no shock while worn. */
+    public static final String RUBBER_GLOVES = "Hydro_Rubber_Gloves";
 
     // ------------------------------------------------------------------ components, resources, interactions
     /** The ChunkStore component on every block of ours: {"Kind": "...", "Params": {...}} under BlockType.BlockEntity.Components. */
@@ -48,6 +76,10 @@ public final class Ids {
     public static final String USE = "Hydro_Use";
     /** Root interaction of the multimeter (its Secondary). */
     public static final String PROBE = "Hydro_Probe";
+    /** Root interactions of the wrench (turn or, sneaking, take up a device), cutters (cut a wire or cable) and analyzer. */
+    public static final String WRENCH_USE = "Hydro_Wrench_Use";
+    public static final String CUT = "Hydro_Cut";
+    public static final String ANALYZE = "Hydro_Analyze";
     /** The debug command: /hydro inspect, /hydro stats. */
     public static final String COMMAND = "hydro";
 
@@ -58,6 +90,12 @@ public final class Ids {
     public static final String SFX_GENERATOR_FAST = "SFX_Hydro_Generator_Fast_Loop";
     public static final String SFX_PUMP = "SFX_Hydro_Pump_Loop";
     public static final String SFX_BUZZ = "SFX_Hydro_Electric_Buzz_Loop";
+    public static final String SFX_SIREN = "SFX_Hydro_Siren_Loop";
+    public static final String SFX_WIND_TURBINE = "SFX_Hydro_Wind_Turbine_Loop";
+    public static final String SFX_WATER_WHEEL = "SFX_Hydro_Water_Wheel_Loop";
+    public static final String SFX_ENGINE = "SFX_Hydro_Engine_Loop";
+    public static final String SFX_TESLA = "SFX_Hydro_Tesla_Loop";
+    public static final String SFX_CRANK = "SFX_Hydro_Crank_Loop";
     public static final String SFX_WATER_LOW = "SFX_Hydro_Water_Flow_Low_Loop";
     public static final String SFX_WATER_HIGH = "SFX_Hydro_Water_Flow_High_Loop";
     /** One-shots. */
@@ -67,5 +105,8 @@ public final class Ids {
     public static final String SFX_VALVE = "SFX_Hydro_Valve_Turn";
     public static final String SFX_CLICK = "SFX_Hydro_Switch_Click";
     public static final String SFX_TRIP = "SFX_Hydro_Breaker_Trip";
+    public static final String SFX_WRENCH = "SFX_Hydro_Wrench";
+    public static final String SFX_CUT = "SFX_Hydro_Cut";
+    public static final String SFX_REFUEL = "SFX_Hydro_Refuel";
     public static final String SFX_PROBE = "SFX_Hydro_Multimeter_Beep";
 }

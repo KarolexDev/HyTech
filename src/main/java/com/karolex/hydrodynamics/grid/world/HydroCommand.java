@@ -13,6 +13,9 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldCommand;
+import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
+import com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -27,14 +30,15 @@ import com.karolex.hydrodynamics.grid.api.EngineStats;
 import com.karolex.hydrodynamics.grid.api.GridQuery;
 import com.karolex.hydrodynamics.grid.api.Ids;
 
-/** The debug command {@code /hydro} ({@link Ids#COMMAND}): inspect, stats, rebuild. */
+/** The debug command {@code /hydro} ({@link Ids#COMMAND}): inspect, stats, rebuild, selftest. */
 final class HydroCommand extends AbstractCommandCollection {
     HydroCommand() {
-        super(Ids.COMMAND, "Hydrodynamics networks: inspect, stats, rebuild");
+        super(Ids.COMMAND, "Hydrodynamics networks: inspect, stats, rebuild, selftest");
         setPermissionGroups(HytalePermissionsProvider.GROUP_BUILDER);
         addSubCommand(new Inspect());
         addSubCommand(new Stats());
         addSubCommand(new Rebuild());
+        addSubCommand(new SelfTestCommand());
     }
 
     private static void send(PlayerRef player, List<String> lines) {
@@ -129,6 +133,20 @@ final class HydroCommand extends AbstractCommandCollection {
             int unloaded = grid.graph().blockCount() - (int) grid.graph().blocks().stream().filter(grid.view::loaded).count();
             if (unloaded > 0)
                 player.sendMessage(Message.raw(unloaded + " known blocks lie in unloaded chunks and keep their last known state"));
+        }
+    }
+
+    /** Builds, checks and removes small test networks ({@link SelfTest}); works from the console too. */
+    static final class SelfTestCommand extends AbstractWorldCommand {
+        private final RequiredArg<String> mode = withRequiredArg("mode", "run, blocks, build, verify or clear", ArgTypes.STRING);
+
+        SelfTestCommand() {
+            super("selftest", "Build, check and remove small test networks in the air at 8 200 8 (run, blocks, build, verify, clear)");
+        }
+
+        @Override
+        protected void execute(CommandContext context, World world, Store<EntityStore> store) {
+            SelfTest.start(world, context.get(mode), line -> context.sendMessage(Message.raw(line)));
         }
     }
 }

@@ -57,6 +57,9 @@ are the defaults; a block's JSON may override them (\texttt{Hydro\_Block.Params}
 \end{itemize}
 Every element is a node of the engine's network and holds the element's law. Where two blocks
 touch through faces that both carry a port of the same kind, the two elements are \emph{linked}.
+A device may cover several blocks (a turbine, a wind mill): it has its port on \emph{every} block of
+the named side, and all ports of one name are the same terminal. Several blocks may share one law
+and differ only in parameters: pipe metals, wire metals and colours, tank sizes, lamps.
 An electric link is an ideal connection; a water link is a short pipe with a crest at the opening
 (Section~\ref{sec:crest}). A port with nothing on the other side is closed: no water passes, no
 current flows.
@@ -234,6 +237,55 @@ area & \SI{1}{m^2} & cross-section per block (\SI{1000}{L} per block)\\
 burstHead & \SI{15}{m} & pressure at the lowest layer at which it bursts\\
 \end{params}
 
+\subsection{Fixed tanks and the reservoir}
+A fixed tank (1, 8 or 27 blocks) follows the same law as the tank, with its own
+blocks as the region; it never merges with a neighbour. The larger ones burst later
+(burstHead 15, 25, \SI{40}{m}). The reservoir is an ideal source of head: its surface stays at
+$y + \text{fill}\cdot\text{height}$ behind $r = \SI{0.005}{m/(L/s)}$, whatever flows in or out; its
+looks set $\text{fill} = 0.95, 0.5, 0.2$.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$r$] (2.5,0) to[V, v^<={$y+\text{fill}\cdot\text{height}$}] (2.5,-2) coordinate(g);
+  \refpot{g}{\SI{0}{m}}
+\end{circuitikz}
+\end{center}
+
+\subsection{Metering pump (flow source)}
+The water twin of the current source: it pushes $Q_0 \in \{5, 20, 50, 1\}\,\si{L/s}$ into the network
+as long as its head stays below $y + \text{maxHead}$ (\SI{30}{m}); beyond, it holds that head.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) coordinate(g) to[I, l=$Q_0$] (0,2) -- (3,2) node[ocirc]{};
+  \draw (2,2) to[zD, l=$y+\text{maxHead}$] (2,0) coordinate(k);
+  \refpot{g}{\SI{0}{m}} \refpot{k}{\SI{0}{m}}
+\end{circuitikz}
+\end{center}
+
+\subsection{Check valve}
+Water passes from \emph{in} to \emph{out} only, through $r = \SI{0.01}{m/(L/s)}$: a diode for water.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{in} to[R, l=$r$] (2,0) to[D] (4,0) node[ocirc]{} node[right]{out};
+\end{circuitikz}
+\end{center}
+
+\subsection{Electric pump}\label{sec:epump}
+The generator in reverse. The current $I$ lifts the water by $k\,|I|$ ($k$ = headPerAmp), and the
+moving water pushes back on the current with the voltage $\rho g\,k\,Q$. So the electric power is
+the winding's loss $r_w I^2$ plus the hydraulic power $\rho g\,k|I|\,Q$. A check valve keeps water
+from running back; the inlet cannot suck air. It runs on AC and DC.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{in} to[D] (1.4,0) to[V, v^<=$k|I|$] (3.4,0) to[R, l=$r$] (5,0) node[ocirc]{} node[right]{out};
+  \draw (7,0) node[ocirc]{} node[left]{$a$} to[R, l=$r_w$] (9,0) to[V, v^>=$\rho g\,kQ$] (11,0) node[ocirc]{} node[right]{$b$};
+\end{circuitikz}
+\end{center}
+\begin{params}
+headPerAmp & \SI{4}{m/A} & $k$\\
+$r$, rWinding & \SI{0.02}{m/(L/s)}, \SI{8}{\ohm} & losses\\
+maxPower & \SI{5000}{W} & burns out above\\
+\end{params}
+
 \subsection{Valve}
 Inline; its looks Open, Half and Closed set $\text{open} = 1, 0.1, 0$.
 \begin{center}
@@ -306,7 +358,7 @@ through it.
 \section{The generator}\label{sec:generator}
 
 A water turbine on the shaft of an electric generator. Water enters at \emph{in} and leaves at
-\emph{out}; the electric side is a cable face (conductors $a$ and $b$).
+\emph{out}; the electric side is a cable on any of three sides (conductors $a$ and $b$).
 \begin{itemize}
 \item The rotor's inertia keeps the flow going after the supply stops: seen from the water, an
   inductor $L$ (\emph{inertia}). Friction and the turbine's own losses are a resistance.
@@ -364,7 +416,7 @@ $a$ and $b$ out as two wires.
 \end{circuitikz}
 \end{center}
 \begin{params}
-$r$ & \SI{0.01}{\ohm} & per block and conductor\\
+$r$ & \SI{0.01}{\ohm} & per block and conductor (copper; iron has more, gold less)\\
 maxCurrent & \SI{40}{A} & burns out above\\
 \end{params}
 
@@ -379,9 +431,22 @@ maxCurrent & \SI{40}{A} & burns out above\\
 \end{circuitikz}
 \end{center}
 The resistor's looks set $R \in \{10, 100, 1000, 1\}\,\si{\ohm}$; it explodes above maxPower
-(\SI{100}{W}). The bulb is a resistor $R_b = \SI{240}{\ohm}$ (\SI{60}{W} at \SI{120}{V}); its look
-follows the power: Off below \SI{5}{\%} of \SI{60}{W}, Dim below \SI{40}{\%}, On below
-\SI{100}{\%}, Bright above; it burns out above \SI{150}{W}.
+(\SI{100}{W}). A lamp is a resistor $R_b$; its look
+follows the power $P$: its light level is $\operatorname{round}(15\,P/P_\text{rated})$, between 1 and
+15, so the brightness is proportional to the power. It burns out above maxPower.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+lamp & $R_b$ & $P_\text{rated}$ & maxPower & made for\\\midrule
+light bulb (all colours) & \SI{10}{\ohm} & \SI{15}{W} & \SI{40}{W} & \SI{12}{V}\\
+floodlight & \SI{10}{\ohm} & \SI{58}{W} & \SI{150}{W} & \SI{24}{V}\\
+cage lamp & \SI{880}{\ohm} & \SI{60}{W} & \SI{150}{W} & \SI{230}{V}\\
+street lamp & \SI{440}{\ohm} & \SI{120}{W} & \SI{300}{W} & \SI{230}{V}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The siren (\SI{20}{\ohm}, sounds from \SI{3.5}{W}) and the Tesla coil (\SI{100}{\ohm}, strikes creatures
+near it from \SI{250}{W}) are resistors too.
 
 \subsection{Battery}
 A storage of charge $q$: $U = U_\text{empty} + (U_\text{full} - U_\text{empty})\,q/q_\text{max}$
@@ -401,6 +466,13 @@ maxCurrent & \SI{60}{A} & explodes above\\
 soc & 0.8 & charge when placed\\
 \end{params}
 
+\subsection{Capacitor}
+$U = q/C$ behind $r_i$, charged either way round; it burns out above \SI{300}{V} and on an AC grid.
+\begin{params}
+farads & \SI{5}{F} & $C$\\
+rInternal & \SI{0.5}{\ohm} & limits the inrush\\
+\end{params}
+
 \subsection{Voltage and current sources}
 \begin{center}
 \begin{circuitikz}
@@ -415,7 +487,59 @@ soc & 0.8 & charge when placed\\
 The voltage source's looks set $U_0 \in \{24, 120, 230, 12\}\,\si{V}$ ($r_i = \SI{0.05}{\ohm}$,
 burns out above \SI{60}{A}). The current source drives $I_0 \in \{1, 5, 10, 0.1\}\,\si{A}$ as long as
 it needs less than $U_\text{max} = \SI{250}{V}$ (its compliance); beyond, it holds
-$U_\text{max}$, drawn as the clamp in parallel. Both are DC: on an AC grid they burn out.
+$U_\text{max}$, drawn as the clamp in parallel. Both are DC: on an AC grid they burn out. Their AC twins
+have the same laws with RMS values at \SI{50}{Hz}; the grid they feed is an AC grid.
+
+\subsection{Sources driven by the world}
+Solar panel, heat generator, wind turbine, water wheel, hand crank and steam generator are one law: a
+voltage source $d\,U_0$ behind $r_i$ and a diode, so none of them ever takes current back. The world
+measures $d \in [0, 1]$ every two seconds.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} node[left]{$-$} to[V, v^<=$d\,U_0$] (2.4,0) to[R, l=$r_i$] (4.4,0) to[D] (6,0) node[ocirc]{} node[right]{$+$};
+\end{circuitikz}
+\end{center}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l l L@{}}
+\toprule
+block & $U_0$ & $r_i$ & $d$\\\midrule
+solar panel & \SI{6}{V} & \SI{0.4}{\ohm} & light above it: sky light times the sun, less in clouds and rain, or \SI{40}{\%}
+of the lamp light, whichever is more\\
+solar array & \SI{24}{V} & \SI{0.2}{\ohm} & same\\
+heat generator & \SI{24}{V} & \SI{0.5}{\ohm} & lava and fire touching it; water beside it helps\\
+wind turbine & \SI{60}{V} AC & \SI{0.4}{\ohm} & wind: height, open sky, weather, gusts; also sets the frequency\\
+small wind turbine & \SI{24}{V} AC & \SI{0.5}{\ohm} & same\\
+water wheel & \SI{30}{V} AC & \SI{0.4}{\ohm} & water around its lower half; flowing water counts four times as much\\
+hand crank & \SI{12}{V} & \SI{1}{\ohm} & 1 while it runs, \SI{5}{s} per turn, up to \SI{20}{s}\\
+steam generator & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it has fuel, up to \SI{1200}{s}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Panels in a row add their voltages. A dark panel still lets the current of the others pass.
+
+\subsection{Transformer and inverter}
+Both convert $U_2 = n\,U_1 - r\,I_2$ and $I_1 = n\,I_2$, so the power that goes in comes out, less
+$r I_2^2$. The transformer passes AC only, either way, with $n = 1/10, 1/5, 1/2$ from west to east;
+without AC it is open. The inverter makes \SI{50}{Hz} AC of $n = 10$ times the DC voltage, and passes
+power from DC to AC only.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[transformer](T){};
+  \draw (T.A1) -- ++(-0.8,0) node[ocirc]{}; \draw (T.A2) -- ++(-0.8,0) node[ocirc]{};
+  \draw (T.B1) to[R, l=$r$] ++(1.8,0) node[ocirc]{}; \draw (T.B2) -- ++(1.8,0) node[ocirc]{};
+  \node at (T.north) [above, font=\footnotesize] {$1 : n$};
+\end{circuitikz}
+\end{center}
+
+\subsection{Diode, fuse, relay and float switch}
+\begin{itemize}
+\item \textbf{Diode:} current passes from west to east only (\SI{0.02}{\ohm}; burns out above \SI{30}{A}). On AC it blocks.
+\item \textbf{Fuse:} opens for good above \SI{10}{A}, until a player mends it with a wire in hand.
+\item \textbf{Relay:} its coil (\SI{100}{\ohm}, north to south) closes the contact (west to east) above \SI{80}{mA} and
+  lets go below \SI{40}{mA}. It rests at least \SI{0.1}{s} between two moves.
+\item \textbf{Float switch:} closes when the water of the block below it reaches its floor, and opens
+  \SI{0.1}{m} lower. With a relay and an electric pump it keeps a tank full.
+\end{itemize}
 
 \subsection{Rectifier}
 Joins an AC grid (the generator's) to a DC grid. The DC side sees the AC cable's RMS voltage
@@ -484,6 +608,7 @@ The damage is proportional to the voltage across the body: $0.2$ health per volt
 It is computed once the network has settled with the body in place, so an RCD that trips at the
 touch prevents the shock.
 \begin{itemize}
+\item Insulated wires and cables, and a player with rubber gloves, get no shock.
 \item On a grid that is not grounded, the body only meets the tiny leakage, so the voltage across it
   stays near zero: no shock.
 \item On a grounded grid, the full voltage of the touched wire to earth drives current through the
@@ -500,16 +625,18 @@ element & limit & result\\\midrule
 pipe, rising pipe, junction, gauge & pressure head above burstHead & bursts\\
 tank & pressure at the lowest layer above burstHead & bursts\\
 wire, cable, splitter & $|I| >$ maxCurrent & burns out\\
-resistor & $P >$ maxPower & explodes (power 2)\\
-bulb & $P >$ maxPower & burns out (stays, look Burnt)\\
-battery & $|I| >$ maxCurrent & explodes (power 3)\\
-voltage source, rectifier & $|I| >$ maxCurrent & burns out\\
-generator & $|E\,I| >$ maxPower & explodes (power 4)\\
+resistor & $P >$ maxPower & explodes (radius 1)\\
+lamp & $P >$ maxPower & burns out (stays, look Burnt)\\
+siren, Tesla coil, electric pump & $P >$ maxPower & burns out\\
+battery & $|I| >$ maxCurrent & explodes (radius 1)\\
+voltage source, rectifier, diode, transformer, inverter & $|I| >$ maxCurrent & burns out\\
+water turbine, steam generator & $|E\,I| >$ maxPower & explodes (radius 2)\\
 voltage or current source & on an AC grid for \SI{2}{s} & burns out\\
-battery & on an AC grid for \SI{2}{s} & explodes (power 3)\\
+battery & on an AC grid for \SI{2}{s} & explodes (radius 1)\\
 \bottomrule
 \end{tabularx}
 \end{center}
+The radius is in blocks. Breakers, RCDs and fuses act before anything burns.
 An overloaded element stops conducting at once; if its chunk is not loaded, the engine loads it
 and destroys the block right away.
 

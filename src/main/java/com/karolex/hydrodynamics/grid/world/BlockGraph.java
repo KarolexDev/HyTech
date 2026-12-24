@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
 import com.karolex.hydrodynamics.grid.api.Conductor;
@@ -41,8 +42,13 @@ import com.karolex.hydrodynamics.grid.api.PortSpec;
  * block of the same kind whose shape has the opposite face, a tank (for pipes), or a device with a
  * port of a matching conductor on that face. Blocks with at most two connections form chains (pipes
  * split into horizontal runs and vertical columns, which join only vertically); a block with three or
- * more is a junction. Every chain has exactly two ends (each one port, or two for cables); an end
+ * more is a junction. Blocks of different materials (parameters) do not merge, they link; the same
+ * holds for tanks. Every chain has exactly two ends (each one port, or two for cables); an end
  * without a connection is a sealed port that never links.
+ * <p>
+ * A device may cover several cells. It is known by its origin; its other cells ({@link #originOf}) lead
+ * there for every neighbour lookup. It has a port on every outside cell of each side its kind has
+ * ports on; vats and reservoirs, like tanks, only where a water port or pipe faces them.
  * <p>
  * Every operation returns the one {@link Change} that takes an engine from the old graph to the new
  * one. Elements whose kind, blocks, ports and block parameters stay the same keep their id; ids come
@@ -83,6 +89,8 @@ public final class BlockGraph {
 
     private final BlockView view;
     private final Map<BlockPos, Block> blocks = new HashMap<>();
+    /** The cells of multi-cell devices other than their origins, with the origin. */
+    private final Map<BlockPos, BlockPos> filler = new HashMap<>();
     private final Map<Long, Element> elements = new HashMap<>();
     private final Map<PortKey, PortRef> ports = new HashMap<>();
     private final Map<Long, Set<Link>> links = new HashMap<>();
@@ -122,15 +130,21 @@ public final class BlockGraph {
         return update(List.of(pos));
     }
 
-    /** Re-reads several blocks at once and returns one change for all of them. */
+    /** Re-reads several blocks at once (for a cell of a known device: its origin) and returns one change for all. */
     public Change update(Collection<BlockPos> positions) {
         Map<BlockPos, BlockView.Info> next = new LinkedHashMap<>();
         for (BlockPos p : positions) {
-            if (next.containsKey(p) || !view.loaded(p)) continue;
-            BlockView.Info info = view.at(p);
-            if (info != null || blocks.containsKey(p)) next.put(p, info);
+            reread(p, next);
+            BlockPos origin = filler.get(p);
+            if (origin != null) reread(origin, next);
         }
         return apply(next);
+    }
+
+    private void reread(BlockPos p, Map<BlockPos, BlockView.Info> next) {
+        if (next.containsKey(p) || !view.loaded(p)) return;
+        BlockView.Info info = view.at(p);
+        if (info != null || blocks.containsKey(p)) next.put(p, info);
     }
 
     /**
@@ -186,19 +200,33 @@ public final class BlockGraph {
         return nextId;
     }
 
+    /** Whether a block of ours has its origin at `pos`. */
     public boolean contains(BlockPos pos) {
         return blocks.containsKey(pos);
     }
 
-    /** What was last read of the block at `pos`, or null. */
+    /** The origin of the block of ours that covers `pos` (itself for one-cell blocks), or null. */
+    public BlockPos originOf(BlockPos pos) {
+        return blocks.containsKey(pos) ? pos : filler.get(pos);
+    }
+
+    /** The block covering `pos`, or null. */
+    private Block solid(BlockPos pos) {
+        Block b = blocks.get(pos);
+        if (b != null) return b;
+        BlockPos o = filler.get(pos);
+        return o == null ? null : blocks.get(o);
+    }
+
+    /** What was last read of the block with its origin at `pos`, or null. */
     public BlockView.Info info(BlockPos pos) {
         Block b = blocks.get(pos);
         return b == null ? null : b.info;
     }
 
-    /** The element containing `pos`, or null. */
+    /** The element covering `pos` (any cell of a device), or null. */
     public ElementSpec elementAt(BlockPos pos) {
-        Block b = blocks.get(pos);
+        Block b = solid(pos);
         return b == null ? null : element(b.element);
     }
 
@@ -234,7 +262,7 @@ public final class BlockGraph {
         return out;
     }
 
-    /** All known block positions. */
+    /** The positions of all known blocks (devices: their origins). */
     public Set<BlockPos> blocks() {
         return Collections.unmodifiableSet(blocks.keySet());
     }
@@ -263,7 +291,7 @@ public final class BlockGraph {
                 for (int dy = -2; dy <= 2; dy++)
                     for (int dz = -2; dz <= 2; dz++) {
                         if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 2) continue;
-                        Block b = blocks.get(new BlockPos(d.x() + dx, d.y() + dy, d.z() + dz));
+                        Block b = solid(new BlockPos(d.x() + dx, d.y() + dy, d.z() + dz));
                         if (b != null && b.element != 0) oldIds.add(b.element);
                     }
 
@@ -281,7 +309,9 @@ public final class BlockGraph {
             groups.add(g);
             for (BlockPos q : g.blocks()) {
                 grouped.add(q);
-                long id = blocks.get(q).element;
+                Block b = blocks.get(q);
+                if (b == null) continue; // another cell of a device
+                long id = b.element;
                 // a group reaching into an element we did not plan to touch: regroup that one too
                 if (id != 0 && oldIds.add(id)) enqueue(id, todo, queued);
             }
@@ -290,8 +320,8 @@ public final class BlockGraph {
     }
 
     /**
-     * Writes new block infos (null = gone); returns the positions whose grouping may change and adds
-     * those whose look alone changed to `relook`.
+     * Writes new block infos (null = gone); returns the positions whose grouping may change (all cells
+     * of a device, old and new) and adds those whose look alone changed to `relook`.
      */
     private List<BlockPos> store(Map<BlockPos, BlockView.Info> next, Set<Long> oldIds, List<BlockPos> relook) {
         List<BlockPos> dirty = new ArrayList<>();
@@ -303,21 +333,44 @@ public final class BlockGraph {
                 if (b.element != 0) oldIds.add(b.element);
                 blocks.remove(p);
                 unindex(p);
-                dirty.add(p);
+                uncover(p, b.info, dirty);
                 continue;
             }
             BlockView.Info info = normalize(e.getValue());
             if (b == null) {
                 blocks.put(p, new Block(info));
                 index(p);
-                dirty.add(p);
+                cover(p, info, dirty);
             } else {
-                if (!sameBlock(b.info, info)) dirty.add(p);
-                else if (!b.info.look().equals(info.look())) relook.add(p);
+                if (!sameBlock(b.info, info)) {
+                    uncover(p, b.info, dirty);
+                    cover(p, info, dirty);
+                } else if (!b.info.look().equals(info.look())) relook.add(p);
                 b.info = info;
             }
         }
         return dirty;
+    }
+
+    /** Claims the cells of the block at `origin`. */
+    private void cover(BlockPos origin, BlockView.Info info, List<BlockPos> dirty) {
+        for (BlockPos o : info.cells()) {
+            BlockPos c = cell(origin, o);
+            if (!c.equals(origin)) filler.put(c, origin);
+            dirty.add(c);
+        }
+    }
+
+    private void uncover(BlockPos origin, BlockView.Info info, List<BlockPos> dirty) {
+        for (BlockPos o : info.cells()) {
+            BlockPos c = cell(origin, o);
+            filler.remove(c, origin);
+            dirty.add(c);
+        }
+    }
+
+    private static BlockPos cell(BlockPos origin, BlockPos offset) {
+        return new BlockPos(origin.x() + offset.x(), origin.y() + offset.y(), origin.z() + offset.z());
     }
 
     private void enqueue(long id, Deque<BlockPos> todo, Set<BlockPos> queued) {
@@ -366,7 +419,10 @@ public final class BlockGraph {
             ElementSpec spec = new ElementSpec(id, g.kind(), g.params(), g.blocks(), g.ports());
             elements.put(id, new Element(spec, g.sealed(), g.base()));
             for (PortSpec p : g.ports()) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
-            for (BlockPos b : g.blocks()) blocks.get(b).element = id;
+            for (BlockPos p : g.blocks()) {
+                Block b = blocks.get(p);
+                if (b != null) b.element = id;
+            }
             added.add(spec);
         }
 
@@ -390,6 +446,7 @@ public final class BlockGraph {
     private void refreshParams(long id) {
         Element e = elements.get(id);
         if (e == null || e.spec().kind().lookParam == null) return;
+        // a device's blocks start with its origin
         Map<String, Double> params = withLook(e.spec().kind(), e.base(), blocks.get(e.spec().blocks().get(0)).info.look());
         if (params.equals(e.spec().params())) return;
         paramEdits(id, e.spec().params(), params);
@@ -479,19 +536,34 @@ public final class BlockGraph {
         ElementKind kind = info.kind();
         return switch (kind.shape) {
             case DEVICE -> device(p, info);
-            case REGION -> region(p, kind);
+            case REGION -> region(p, info);
             case CHAIN -> degree(p) >= 3 ? junction(p, kind) : chain(p);
         };
     }
 
     private Group device(BlockPos p, BlockView.Info info) {
+        List<BlockPos> cells = new ArrayList<>();
+        for (BlockPos o : info.cells()) cells.add(cell(p, o));
+        Set<BlockPos> own = new HashSet<>(cells);
+        boolean everyCell = PortLayout.everyCell(info.kind());
         List<Draft> drafts = new ArrayList<>();
-        for (PortLayout.LocalPort lp : PortLayout.of(info.kind()))
-            drafts.add(new Draft(lp.conductor(), p, info.orientation().toWorld(lp.face()), lp.role(), false));
-        return build(info.kind(), List.of(p), drafts);
+        for (PortLayout.LocalPort lp : PortLayout.of(info.kind())) {
+            Face f = info.orientation().toWorld(lp.face());
+            for (BlockPos c : cells) {
+                BlockPos n = c.offset(f);
+                if (own.contains(n) || (everyCell && !waterPortFacing(n, f.opposite()))) continue;
+                drafts.add(new Draft(lp.conductor(), c, f, lp.role(), false));
+            }
+        }
+        // origin first; the volume of a vat follows from its cells, other devices are their origin
+        List<BlockPos> members = new ArrayList<>();
+        members.add(p);
+        if (everyCell) for (BlockPos c : cells) if (!c.equals(p)) members.add(c);
+        return build(info.kind(), p, members, drafts);
     }
 
-    private Group region(BlockPos start, ElementKind kind) {
+    private Group region(BlockPos start, BlockView.Info info) {
+        ElementKind kind = info.kind();
         Set<BlockPos> region = new HashSet<>();
         Deque<BlockPos> todo = new ArrayDeque<>();
         region.add(start);
@@ -501,7 +573,7 @@ public final class BlockGraph {
             for (Face f : Face.values()) {
                 BlockPos n = q.offset(f);
                 Block b = blocks.get(n);
-                if (b != null && b.info.kind() == kind && region.add(n)) todo.add(n);
+                if (b != null && sameMaterial(b.info, info) && region.add(n)) todo.add(n);
             }
         }
         List<BlockPos> sorted = new ArrayList<>(region);
@@ -516,9 +588,14 @@ public final class BlockGraph {
         return build(kind, sorted, drafts);
     }
 
-    /** Whether the block at `n` has an open water port on its face `face`. */
+    /** Same kind of block and same parameters: chain and tank blocks merge only then. */
+    private static boolean sameMaterial(BlockView.Info a, BlockView.Info b) {
+        return a.kind() == b.kind() && a.params().equals(b.params());
+    }
+
+    /** Whether cell `n` has an open water port on its outside face `face` (tanks and vats: wherever one is asked for). */
     private boolean waterPortFacing(BlockPos n, Face face) {
-        Block b = blocks.get(n);
+        Block b = solid(n);
         if (b == null) return false;
         BlockView.Info info = b.info;
         return switch (info.kind().shape) {
@@ -528,7 +605,7 @@ public final class BlockGraph {
                     if (lp.conductor() == Conductor.WATER && info.orientation().toWorld(lp.face()) == face) yield true;
                 yield false;
             }
-            case REGION -> false;
+            case REGION -> true;
         };
     }
 
@@ -633,6 +710,11 @@ public final class BlockGraph {
     }
 
     private Group build(ElementKind kind, List<BlockPos> members, List<Draft> drafts) {
+        return build(kind, Collections.min(members), members, drafts);
+    }
+
+    /** An element whose parameters and look are those of the block at `first`. */
+    private Group build(ElementKind kind, BlockPos first, List<BlockPos> members, List<Draft> drafts) {
         List<PortSpec> specs = new ArrayList<>(drafts.size());
         boolean[] sealed = new boolean[drafts.size()];
         for (int i = 0; i < drafts.size(); i++) {
@@ -641,7 +723,6 @@ public final class BlockGraph {
             specs.add(new PortSpec(i, d.conductor(), d.block(), d.face(), elevation, d.role()));
             sealed[i] = d.sealed();
         }
-        BlockPos first = Collections.min(members);
         BlockView.Info info = blocks.get(first).info;
         Map<String, Double> base = Collections.unmodifiableMap(new TreeMap<>(info.params()));
         Map<String, Double> params = withLook(kind, base, info.look());
@@ -652,7 +733,7 @@ public final class BlockGraph {
     private boolean connects(BlockPos p, Face f) {
         Block b = blocks.get(p);
         if (b == null || b.info.kind().shape != Shape.CHAIN || (b.info.connections() & f.bit) == 0) return false;
-        Block n = blocks.get(p.offset(f));
+        Block n = solid(p.offset(f));
         if (n == null) return false;
         ElementKind mine = b.info.kind(), theirs = n.info.kind();
         return switch (theirs.shape) {
@@ -683,8 +764,8 @@ public final class BlockGraph {
     private boolean joinable(BlockPos p, Face f) {
         if (!connects(p, f)) return false;
         BlockPos n = p.offset(f);
-        Block nb = blocks.get(n);
-        if (nb.info.kind().shape != Shape.CHAIN || degree(p) > 2 || degree(n) > 2) return false;
+        Block nb = solid(n);
+        if (!sameMaterial(nb.info, blocks.get(p).info) || degree(p) > 2 || degree(n) > 2) return false;
         ElementKind c = classOf(p);
         return c == classOf(n) && (c != ElementKind.PIPE_COLUMN || f.vertical());
     }
@@ -720,14 +801,15 @@ public final class BlockGraph {
         return switch (k.shape) {
             case CHAIN -> new BlockView.Info(k, in.params(), in.connections() & 63, Orientation.NONE, in.look());
             case REGION -> new BlockView.Info(k, in.params(), 0, Orientation.NONE, in.look());
-            case DEVICE -> new BlockView.Info(k, in.params(), 0, in.orientation(), in.look());
+            case DEVICE -> new BlockView.Info(k, in.params(), 0, in.orientation(), in.look(),
+                    new ArrayList<>(new TreeSet<>(in.cells())));
         };
     }
 
     /** Equal for the grouping; the look alone changes nothing. */
     private static boolean sameBlock(BlockView.Info a, BlockView.Info b) {
         return a.kind() == b.kind() && a.params().equals(b.params()) && a.connections() == b.connections()
-                && a.orientation().equals(b.orientation());
+                && a.orientation().equals(b.orientation()) && a.cells().equals(b.cells());
     }
 
     // ------------------------------------------------------------------ section index
@@ -755,7 +837,8 @@ public final class BlockGraph {
     // ------------------------------------------------------------------ serialization
 
     private static final int MAGIC = 0x48594752; // "HYGR"
-    private static final int VERSION = 1;
+    /** Version 2 added the cells of each block; version 1 had only one-cell blocks. */
+    private static final int VERSION = 2;
 
     /** The whole graph (blocks, elements, ports, links, id counter) for saving. */
     public byte[] write() {
@@ -776,6 +859,8 @@ public final class BlockGraph {
                 out.writeByte(b.info.orientation().index());
                 out.writeUTF(b.info.look());
                 writeParams(out, b.info.params());
+                out.writeInt(b.info.cells().size());
+                for (BlockPos c : b.info.cells()) writePos(out, c);
                 out.writeLong(b.element);
             }
             List<ElementSpec> specs = elements();
@@ -813,13 +898,13 @@ public final class BlockGraph {
         }
     }
 
-    /** Reads a graph written by {@link #write()}. */
+    /** Reads a graph written by {@link #write()}, now or by an older version. */
     public static BlockGraph read(byte[] data, BlockView view) throws IOException {
         BlockGraph g = new BlockGraph(view);
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(data));
         if (in.readInt() != MAGIC) throw new IOException("not a block graph");
         int version = in.readInt();
-        if (version != VERSION) throw new IOException("unknown block graph version " + version);
+        if (version < 1 || version > VERSION) throw new IOException("unknown block graph version " + version);
         g.nextId = in.readLong();
         int nBlocks = in.readInt();
         for (int i = 0; i < nBlocks; i++) {
@@ -829,8 +914,11 @@ public final class BlockGraph {
             Orientation o = Orientation.ofIndex(in.readUnsignedByte());
             String look = in.readUTF();
             Map<String, Double> params = readParams(in);
-            Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look)));
+            List<BlockPos> cells = new ArrayList<>();
+            if (version >= 2) for (int j = in.readInt(); j > 0; j--) cells.add(readPos(in));
+            Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look, cells)));
             b.element = in.readLong();
+            for (BlockPos c : b.info.cells()) if (!cell(p, c).equals(p)) g.filler.put(cell(p, c), p);
             g.blocks.put(p, b);
             g.index(p);
         }

@@ -12,12 +12,15 @@ import com.karolex.hydrodynamics.solver.model.GridLaws.Crest;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Earth;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Emf;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Flow;
+import com.karolex.hydrodynamics.solver.model.GridLaws.Motor;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Outfall;
 import com.karolex.hydrodynamics.solver.model.GridLaws.ScaledGyrator;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Side;
+import com.karolex.hydrodynamics.solver.model.GridLaws.Turn;
 import com.karolex.hydrodynamics.solver.model.Law;
 import com.karolex.hydrodynamics.solver.model.Laws.FixedPotential;
 import com.karolex.hydrodynamics.solver.model.Laws.Resistor;
+import com.karolex.hydrodynamics.solver.model.Laws.Source;
 import com.karolex.hydrodynamics.solver.model.Laws.Switch;
 import com.karolex.hydrodynamics.solver.num.IntList;
 
@@ -37,19 +40,24 @@ final class WaterParts {
         return Part.G * Math.max(0, head);
     }
 
-    /** Joins the ports of one conductor: two by resistance R, more by a star of R/2 legs. Returns the resistor nodes. */
-    static int[] chain(Part p, Conductor c, double R) {
+    /** The first port of every terminal of one conductor. */
+    private static IntList terminals(Part p, Conductor c) {
         IntList idx = new IntList();
-        for (int i = 0; i < p.ports.size(); i++) if (p.ports.get(i).conductor() == c) idx.add(i);
+        for (int i = 0; i < p.ports.size(); i++) if (p.ports.get(i).conductor() == c && p.twin(i) < 0) idx.add(i);
+        return idx;
+    }
+
+    /** Joins the terminals of one conductor: two by resistance R, more by a star of R/2 legs. Returns the resistor nodes. */
+    static int[] chain(Part p, Conductor c, double R) {
+        IntList idx = terminals(p, c);
         if (idx.size < 2) return new int[0];
         if (idx.size == 2) return new int[]{p.between(new Resistor(R), p.portNode[idx.get(0)], p.portNode[idx.get(1)])};
         return star(p, c, R / 2);
     }
 
-    /** Joins the ports of one conductor through a center junction, `leg` per port. Returns the legs. */
+    /** Joins the terminals of one conductor through a center junction, `leg` each. Returns the legs. */
     static int[] star(Part p, Conductor c, double leg) {
-        IntList idx = new IntList();
-        for (int i = 0; i < p.ports.size(); i++) if (p.ports.get(i).conductor() == c) idx.add(i);
+        IntList idx = terminals(p, c);
         if (idx.size == 0) return new int[0];
         int center = c == Conductor.WATER ? p.junction(p.yLow, p.inside) : p.wireJunction(p.inside);
         int[] out = new int[idx.size];
@@ -57,10 +65,11 @@ final class WaterParts {
         return out;
     }
 
-    /** The port junctions' potentials, watched. */
+    /** The water terminals' potentials, watched. */
     static int[] pots(Part p) {
-        int[] v = new int[p.ports.size()];
-        for (int i = 0; i < v.length; i++) v[i] = p.pot(p.portNode[i]);
+        IntList idx = terminals(p, Conductor.WATER);
+        int[] v = new int[idx.size];
+        for (int i = 0; i < v.length; i++) v[i] = p.pot(p.portNode[idx.get(i)]);
         return v;
     }
 
@@ -361,10 +370,11 @@ final class WaterParts {
      *     dV/dt = sum of the flows in through the ports.
      *
      * All ports share the tank's node; each link's crest decides whether water passes. Bursts when
-     * L - y_low exceeds burstHead.
+     * L - y_low exceeds burstHead. VAT: the same, with the look Fill0 .. Fill4 by fifths of the volume.
      */
     static final class Tank extends Store {
-        private int jT = -1;
+        private static final double[] FIFTHS = {0.2, 0.4, 0.6, 0.8};
+        private int jT = -1, fifth;
 
         Tank(ElementSpec s) {
             super(s);
@@ -399,6 +409,19 @@ final class WaterParts {
         @Override
         void refresh() {
             layout();
+        }
+
+        @Override
+        public double margin(View v) {
+            double m = super.margin(v);
+            return burnt || kind != ElementKind.VAT ? m : Math.min(m, bandMargin(x(v, 0) / vTop(), fifth, FIFTHS, 1e-6));
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (burnt || kind != ElementKind.VAT) return;
+            fifth = band(x(v, 0) / vTop(), FIFTHS);
+            want = kind.looks.get(fifth);
         }
 
         @Override
@@ -539,6 +562,333 @@ final class WaterParts {
         void values(View v, Map<String, Double> m) {
             m.put("head", p("head"));
             if (!burnt) m.put("flow", -isl.net.sign(src, srcEdge) * v.v(isl.net.varI(srcEdge)));
+        }
+    }
+
+    /**
+     * RESERVOIR: every port on one node, the fixed head y + fill * height (height = its layers of
+     * cells) behind r; each link's crest lets water out only below the surface.
+     */
+    static final class Reservoir extends Part {
+        private int j = -1, src = -1, srcEdge = -1;
+
+        Reservoir(ElementSpec s) {
+            super(s, 0);
+        }
+
+        private double level() {
+            return yLow + p("fill") * (yHigh + 1 - yLow);
+        }
+
+        @Override
+        void buildPorts() {
+            j = junction(yLow, outside);
+            java.util.Arrays.fill(portNode, j);
+        }
+
+        @Override
+        void buildInside() {
+            src = node(new Earth(level(), p("r")));
+            srcEdge = isl.net.connect(j, src);
+        }
+
+        @Override
+        void refresh() {
+            setLaw(src, new Earth(level(), p("r")));
+        }
+
+        @Override
+        void values(View v, Map<String, Double> m) {
+            m.put("fill", p("fill"));
+            m.put("level", level());
+            if (!burnt) m.put("flow", -isl.net.sign(src, srcEdge) * v.v(isl.net.varI(srcEdge)));
+        }
+    }
+
+    /**
+     * FLOW_SOURCE: every port on one node; pieces FLOW: Q_out = flow while H <= y + maxHead; HOLD:
+     * H = y + maxHead (behind 1 mm per L/s) while 0 <= Q_out <= flow; STOP: Q_out = 0 while others
+     * hold the head above that (it takes no water back).
+     */
+    static final class FlowSource extends Part {
+        /** The pieces listed above. */
+        enum Mode { FLOW, HOLD, STOP }
+
+        private static final double R = 1e-3;
+        private int j = -1, src = -1, potJ = -1;
+        private Cur in;
+        private Mode mode = Mode.FLOW;
+
+        FlowSource(ElementSpec s) {
+            super(s, 0);
+        }
+
+        private double cap() {
+            return yLow + p("maxHead");
+        }
+
+        private Law law() {
+            return switch (mode) {
+                case FLOW -> new Source(p("flow"));
+                case HOLD -> new Earth(cap(), R);
+                case STOP -> new Source(0);
+            };
+        }
+
+        @Override
+        void buildPorts() {
+            j = junction(yLow, outside);
+            java.util.Arrays.fill(portNode, j);
+        }
+
+        @Override
+        void buildInside() {
+            src = node(law());
+            isl.net.connect(j, src);
+            in = cur(src, 0);
+            potJ = pot(j);
+        }
+
+        @Override
+        void refresh() {
+            setLaw(src, law());
+        }
+
+        private double flow(View v) {
+            return burnt ? 0 : -in.of(v);
+        }
+
+        @Override
+        public boolean fixPieces(View v) {
+            if (margin(v) >= 0) return false;
+            mode = switch (mode) {
+                case FLOW, STOP -> Mode.HOLD;
+                case HOLD -> flow(v) > p("flow") ? Mode.FLOW : Mode.STOP;
+            };
+            isl.net.setLaw(src, law());
+            return true;
+        }
+
+        @Override
+        public double margin(View v) {
+            if (burnt) return INF;
+            return switch (mode) {
+                case FLOW -> cap() - v.v(potJ) + EPS_H;
+                case HOLD -> Math.min(p("flow") - flow(v), flow(v)) + EPS_I;
+                case STOP -> v.v(potJ) - cap() + EPS_H;
+            };
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            if (!burnt) vars.addAll(probes);
+        }
+
+        @Override
+        void values(View v, Map<String, Double> m) {
+            m.put("flow", flow(v));
+            m.put("head", v.v(isl.potVar(j)));
+        }
+    }
+
+    /** CHECK_VALVE: H_in - H_out = r Q while Q >= 0 (open); shut, Q = 0, while H_in <= H_out. */
+    static final class CheckValve extends Part {
+        private int law = -1, uin, uout;
+        private Cur q;
+        private boolean open;
+
+        CheckValve(ElementSpec s) {
+            super(s, 0);
+        }
+
+        private Law law() {
+            return open ? new Resistor(p("r")) : new Switch(false);
+        }
+
+        @Override
+        void buildInside() {
+            int jin = at(port("in", Conductor.WATER, 0)), jout = at(port("out", Conductor.WATER, 1));
+            law = between(law(), jin, jout);
+            q = cur(law, 0);
+            uin = pot(jin);
+            uout = pot(jout);
+        }
+
+        @Override
+        void refresh() {
+            setLaw(law, law());
+        }
+
+        @Override
+        public boolean fixPieces(View v) {
+            if (margin(v) >= 0) return false;
+            open = !open;
+            isl.net.setLaw(law, law());
+            return true;
+        }
+
+        @Override
+        public double margin(View v) {
+            if (burnt) return INF;
+            return open ? q.of(v) + EPS_I : v.v(uout) - v.v(uin) + EPS_H;
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            if (!burnt) vars.addAll(probes);
+        }
+
+        @Override
+        void values(View v, Map<String, Double> m) {
+            m.put("open", open ? 1.0 : 0.0);
+            if (!burnt) m.put("flow", q.of(v));
+        }
+    }
+
+    /**
+     * ELECTRIC_PUMP: a crest at the inlet's elevation h that lets water in only (it cannot suck air,
+     * and a check valve keeps water from running back), then a {@link Motor} on the cable:
+     *
+     *     Q = (H_in - max(H_m, h)) / r >= 0,   H_out = H_m + headPerAmp |I|,
+     *     U_a - U_b = rWinding I + sign(I) 9.81 headPerAmp Q.
+     *
+     * Water that others push through it generates nothing (piece IDLE). Look On above 1 W; burns
+     * out above maxPower.
+     */
+    static final class ElectricPump extends Part {
+        private int crest = -1, motor = -1, u1, u2, ua, ub;
+        private Cur q, i;
+        private double h;
+        private Side side = Side.NONE;
+        private Turn turn = Turn.IDLE;
+        private boolean lit, motorNext;
+
+        ElectricPump(ElementSpec s) {
+            super(s, 0);
+        }
+
+        private Law motor() {
+            return new Motor(p("headPerAmp"), G, p("rWinding"), turn);
+        }
+
+        @Override
+        void buildInside() {
+            int in = port("in", Conductor.WATER, 0);
+            h = in >= 0 ? ports.get(in).elevation() : yLow + 0.25;
+            int jin = at(in, true), jout = at(port("out", Conductor.WATER, 1), true);
+            int ja = at(port("a", Conductor.CABLE_A, 0), false), jb = at(port("b", Conductor.CABLE_B, 0), false);
+            crest = node(new Crest(h, p("r"), side));
+            isl.net.connect(jin, crest);
+            motor = node(motor());
+            isl.net.connect(crest, motor);
+            isl.net.connect(motor, jout);
+            isl.net.connect(ja, motor);
+            isl.net.connect(jb, motor);
+            u1 = u(crest, 0);
+            u2 = u(crest, 1);
+            q = cur(crest, 0);
+            i = cur(motor, 2);
+            ua = pot(ja);
+            ub = pot(jb);
+        }
+
+        @Override
+        void refresh() {
+            setLaw(crest, new Crest(h, p("r"), side));
+            setLaw(motor, motor());
+        }
+
+        private double volts(View v) {
+            return v.v(ua) - v.v(ub);
+        }
+
+        private double power(View v) {
+            return burnt ? 0 : volts(v) * i.of(v);
+        }
+
+        /** The voltage the flow asks for before current flows. */
+        private double back(View v) {
+            return G * p("headPerAmp") * q.of(v);
+        }
+
+        private double waterMargin(View v) {
+            double H1 = v.v(u1), H2 = v.v(u2);
+            return EPS_H + switch (side) {
+                case BOTH -> Math.min(H1 - H2, Math.min(H1, H2) - h);
+                case FROM_1 -> Math.min(H1 - h, h - H2);
+                default -> Math.max(h - H1, H2 - H1);
+            };
+        }
+
+        private double motorMargin(View v) {
+            return switch (turn) {
+                case FORWARD -> i.of(v) + EPS_I;
+                case REVERSE -> EPS_I - i.of(v);
+                case IDLE -> back(v) - Math.abs(volts(v)) + EPS_V;
+            };
+        }
+
+        /**
+         * One piece at a time and only to a neighbouring one, the water and the motor taking turns: the
+         * two sides are coupled so strongly that changing both at once can go round in circles.
+         */
+        @Override
+        public boolean fixPieces(View v) {
+            if (burnt) return false;
+            boolean electric = motorMargin(v) < 0;
+            motorNext = !motorNext;
+            if (waterMargin(v) < 0 && !(electric && !motorNext)) {
+                double H1 = v.v(u1), H2 = v.v(u2);
+                side = switch (side) {
+                    case BOTH -> H1 < h || H1 < H2 ? Side.NONE : Side.FROM_1;
+                    case FROM_1 -> H1 < h ? Side.NONE : Side.BOTH;
+                    default -> H2 >= h ? Side.BOTH : Side.FROM_1;
+                };
+                isl.net.setLaw(crest, new Crest(h, p("r"), side));
+                return true;
+            }
+            if (!electric) return false;
+            double u = volts(v), e = back(v);
+            turn = turn != Turn.IDLE && Math.abs(u) <= e + EPS_V ? Turn.IDLE : u > 0 ? Turn.FORWARD : Turn.REVERSE;
+            isl.net.setLaw(motor, motor());
+            return true;
+        }
+
+        @Override
+        public double margin(View v) {
+            if (burnt) return INF;
+            double P = power(v);
+            double m = Math.min(waterMargin(v), motorMargin(v));
+            return Math.min(m, Math.min(p("maxPower") - P, (lit ? P - 1 : 1 - P) + 1e-6));
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            if (!burnt) vars.addAll(probes);
+        }
+
+        @Override
+        boolean limits(View v, double t) {
+            if (burnt || power(v) <= p("maxPower")) return false;
+            burn("power above " + p("maxPower") + " W", t);
+            return true;
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (burnt) return;
+            lit = power(v) > 1;
+            want = lit ? "On" : "Off";
+        }
+
+        @Override
+        void values(View v, Map<String, Double> m) {
+            if (burnt) return;
+            m.put("flow", q.of(v));
+            m.put("head", p("headPerAmp") * Math.abs(i.of(v)));
+            m.put("volts", volts(v));
+            m.put("current", i.of(v));
+            m.put("power", power(v));
         }
     }
 
@@ -727,11 +1077,6 @@ final class WaterParts {
             if (burnt) return;
             band = band(frequency(v), BANDS);
             want = kind.looks.get(band);
-        }
-
-        @Override
-        void conduct(Island.Joiner j) {
-            if (a >= 0 && b >= 0) j.join(this, a, b);
         }
 
         @Override

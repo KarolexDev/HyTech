@@ -7,7 +7,8 @@
   "MaxStack": 100,
   "Icon": "Icons/ItemsGenerated/Hydro_Wire.png",
   "Categories": [
-    "Blocks.Metal"
+    "Blocks.Metal",
+    "Blocks.Deco"
   ],
   "PlayerAnimationsId": "Block",
   "Interactions": {
@@ -37,10 +38,10 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Disconnected.blockymodel",
+    "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_Disconnected.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+        "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
         "Weight": 1
       }
     ],
@@ -53,7 +54,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#7c4c2c",
+    "ParticleColor": "#c27442",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -99,215 +100,215 @@
     "State": {
       "Definitions": {
         "Stubup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Stubup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_StubUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Stubdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Stubdown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_StubDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Stubside": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Stubside.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_StubSide.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Iflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Iflat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_IFlat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Ivert": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Ivert.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_IVert.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Lup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Lup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_LUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Ldown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Ldown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_LDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Lflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Lflat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_LFlat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tdown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tflat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TFlat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tside": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tside.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TSide.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tcurvedup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tcurvedup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TCurvedUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Tcurveddown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Tcurveddown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_TCurvedDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Xup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Xup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Xdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Xdown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Xcurved": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Xcurved.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XCurved.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Xflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Xflat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XFlat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Xside": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Xside.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XSide.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "XTup": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_XTup.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XTUp.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "XTdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_XTdown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XTDown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "XTside": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_XTside.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_XTSide.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         },
         "Fullyconnected": {
-          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Fullyconnected.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Bare_FullyConnected.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Texture.png",
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Bare_Copper.png",
               "Weight": 1
             }
           ]
         }
       }
     },
-    "TextureComputedColor": "#7c4c2c"
+    "TextureComputedColor": "#c27442"
   },
   "Tags": {
     "Type": [

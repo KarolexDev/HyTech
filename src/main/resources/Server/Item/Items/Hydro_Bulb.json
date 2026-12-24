@@ -8,8 +8,7 @@
   "Icon": "Icons/ItemsGenerated/Hydro_Bulb.png",
   "Categories": [
     "Blocks.Metal",
-    "Blocks.Deco",
-    "Furniture.Lighting"
+    "Blocks.Deco"
   ],
   "PlayerAnimationsId": "Block",
   "Interactions": {
@@ -24,11 +23,11 @@
         "Quantity": 1
       },
       {
-        "ItemId": "Ingredient_Charcoal",
+        "ItemId": "Ingredient_Tree_Sap",
         "Quantity": 1
       },
       {
-        "ItemId": "Ingredient_Tree_Sap",
+        "ItemId": "Ingredient_Charcoal",
         "Quantity": 1
       }
     ],
@@ -40,7 +39,8 @@
           "Workbench_Tinkering"
         ]
       }
-    ]
+    ],
+    "OutputQuantity": 2
   },
   "BlockType": {
     "Material": "Solid",
@@ -53,7 +53,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Bulb",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -63,7 +63,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#96854b",
+    "ParticleColor": "#d2a865",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,9 +78,9 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Bulb",
       "TemplateShapeBlockPatterns": {
-        "Ports": "Hydro_Bulb,*Hydro_Bulb_State_Definitions_Off,*Hydro_Bulb_State_Definitions_Dim,*Hydro_Bulb_State_Definitions_On,*Hydro_Bulb_State_Definitions_Bright,*Hydro_Bulb_State_Definitions_Burnt"
+        "Ports": "Hydro_Bulb,*Hydro_Bulb_State_Definitions_Off,*Hydro_Bulb_State_Definitions_L1,*Hydro_Bulb_State_Definitions_L2,*Hydro_Bulb_State_Definitions_L3,*Hydro_Bulb_State_Definitions_L4,*Hydro_Bulb_State_Definitions_L5,*Hydro_Bulb_State_Definitions_L6,*Hydro_Bulb_State_Definitions_L7,*Hydro_Bulb_State_Definitions_L8,*Hydro_Bulb_State_Definitions_L9,*Hydro_Bulb_State_Definitions_L10,*Hydro_Bulb_State_Definitions_L11,*Hydro_Bulb_State_Definitions_L12,*Hydro_Bulb_State_Definitions_L13,*Hydro_Bulb_State_Definitions_L14,*Hydro_Bulb_State_Definitions_L15,*Hydro_Bulb_State_Definitions_Burnt"
       }
     },
     "State": {
@@ -95,8 +95,8 @@
           ],
           "Light": null
         },
-        "Dim": {
-          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Dim.blockymodel",
+        "L1": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow1.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
@@ -104,12 +104,12 @@
             }
           ],
           "Light": {
-            "Color": "#642",
+            "Color": "#111",
             "Radius": 0
           }
         },
-        "On": {
-          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_On.blockymodel",
+        "L2": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow1.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
@@ -117,12 +117,12 @@
             }
           ],
           "Light": {
-            "Color": "#b95",
+            "Color": "#222",
             "Radius": 0
           }
         },
-        "Bright": {
-          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Bright.blockymodel",
+        "L3": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow2.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
@@ -130,10 +130,168 @@
             }
           ],
           "Light": {
-            "Color": "#fdb",
+            "Color": "#333",
             "Radius": 0
-          },
-          "AmbientSoundEventId": "SFX_Hydro_Electric_Buzz_Loop"
+          }
+        },
+        "L4": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#443",
+            "Radius": 0
+          }
+        },
+        "L5": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#554",
+            "Radius": 0
+          }
+        },
+        "L6": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#665",
+            "Radius": 0
+          }
+        },
+        "L7": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#776",
+            "Radius": 0
+          }
+        },
+        "L8": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#887",
+            "Radius": 0
+          }
+        },
+        "L9": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#998",
+            "Radius": 0
+          }
+        },
+        "L10": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#aa9",
+            "Radius": 0
+          }
+        },
+        "L11": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#bba",
+            "Radius": 0
+          }
+        },
+        "L12": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#cca",
+            "Radius": 0
+          }
+        },
+        "L13": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_Hydro_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#ddb",
+            "Radius": 0
+          }
+        },
+        "L14": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_Hydro_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#eec",
+            "Radius": 0
+          }
+        },
+        "L15": {
+          "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_Hydro_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#ffd",
+            "Radius": 0
+          }
         },
         "Burnt": {
           "CustomModel": "Blocks/Hydrodynamics/Bulb/Bulb_Burnt.blockymodel",
@@ -147,7 +305,7 @@
         }
       }
     },
-    "TextureComputedColor": "#96854b"
+    "TextureComputedColor": "#d2a865"
   },
   "Tags": {
     "Type": [

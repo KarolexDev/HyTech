@@ -1,0 +1,156 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Vat_Small.name",
+    "Description": "server.items.Hydro_Vat_Small.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Hydro_Vat_Small.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ResourceTypeId": "Wood_Planks",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill0.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Wood",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Hydro_Vat_Small"
+      }
+    },
+    "BlockParticleSetId": "Wood",
+    "ParticleColor": "#332c2c",
+    "BlockSoundSetId": "Wood",
+    "PhysicalMaterialId": "Wood",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Vat",
+          "Params": {
+            "burstHead": 15.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Ports_Vat",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "Hydro_Vat_Small,*Hydro_Vat_Small_State_Definitions_Fill0,*Hydro_Vat_Small_State_Definitions_Fill1,*Hydro_Vat_Small_State_Definitions_Fill2,*Hydro_Vat_Small_State_Definitions_Fill3,*Hydro_Vat_Small_State_Definitions_Fill4"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Fill0": {
+          "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill1": {
+          "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill2": {
+          "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill3": {
+          "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill4": {
+          "CustomModel": "Blocks/Hydrodynamics/Vat/Vat_Small_Fill4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Vat/Vat_Small_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#332c2c"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

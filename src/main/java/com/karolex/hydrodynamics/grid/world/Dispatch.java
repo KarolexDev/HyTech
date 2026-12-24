@@ -23,6 +23,12 @@ public final class Dispatch {
         TOUCH,
         /** Show level and volume. */
         TANK,
+        /** Put the held fuel in, or show a reading. */
+        FUEL,
+        /** Turn the hand crank. */
+        CRANK,
+        /** Mend a blown fuse with a held wire, or show a reading. */
+        FUSE,
         /** Show a short reading. */
         READ
     }
@@ -32,7 +38,10 @@ public final class Dispatch {
         return switch (kind) {
             case GAUGE -> Use.GAUGE;
             case WIRE, WIRE_JUNCTION -> Use.TOUCH;
-            case TANK -> Use.TANK;
+            case TANK, VAT -> Use.TANK;
+            case COMBUSTION_GENERATOR -> Use.FUEL;
+            case HAND_CRANK -> Use.CRANK;
+            case FUSE -> Use.FUSE;
             default -> Use.READ;
         };
     }
@@ -46,6 +55,11 @@ public final class Dispatch {
     public static String lookName(ElementKind kind, String state) {
         return state == null || "default".equals(state) ? (kind.looks.isEmpty() ? "default" : kind.looks.get(0)) : state;
     }
+
+    /** Run time one turn of the hand crank gives (s). */
+    public static final double CRANK_SECONDS = 5;
+    /** Run time per unit of fuel quality (s): the items a furnace burns, by the game's own fuel values. */
+    public static final double FUEL_SECONDS = 20;
 
     /** The touched body: the player's resistance to earth (Ohm) and how long the touch lasts (s). */
     public static final double TOUCH_OHMS = 1000, TOUCH_SECONDS = 1;

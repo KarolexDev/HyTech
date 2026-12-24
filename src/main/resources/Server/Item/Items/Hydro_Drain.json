@@ -4,7 +4,7 @@
     "Description": "server.items.Hydro_Drain.description"
   },
   "ItemLevel": 10,
-  "MaxStack": 64,
+  "MaxStack": 100,
   "Icon": "Icons/ItemsGenerated/Hydro_Drain.png",
   "Categories": [
     "Blocks.Metal",
@@ -50,18 +50,17 @@
     ],
     "HitboxType": "Full",
     "VariantRotation": "NESW",
-    "Group": "Metal",
+    "Group": "Stone",
     "Flags": {},
     "Gathering": {
-      "Breaking": {
-        "GatherType": "Rocks",
+      "Soft": {
         "ItemId": "Hydro_Drain"
       }
     },
-    "BlockParticleSetId": "Metal",
-    "ParticleColor": "#4a4a5c",
-    "BlockSoundSetId": "Metal",
-    "PhysicalMaterialId": "Metal",
+    "BlockParticleSetId": "Stone",
+    "ParticleColor": "#222c38",
+    "BlockSoundSetId": "Stone",
+    "PhysicalMaterialId": "Stone",
     "Interactions": {
       "Use": "Hydro_Use"
     },
@@ -74,12 +73,12 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Water_NoDown",
+      "TemplateShapeAssetId": "Hydro_Ports_Drain",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Drain"
       }
     },
-    "TextureComputedColor": "#4a4a5c"
+    "TextureComputedColor": "#222c38"
   },
   "Tags": {
     "Type": [

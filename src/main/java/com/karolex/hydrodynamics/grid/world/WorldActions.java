@@ -47,6 +47,17 @@ import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.karolex.hydrodynamics.grid.api.BlockPos;
 import com.karolex.hydrodynamics.grid.api.Domain;
 import com.karolex.hydrodynamics.grid.api.ElementKind;
+import com.hypixel.hytale.component.ComponentAccessor;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
+import com.hypixel.hytale.server.core.util.TargetUtil;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.math.vector.Vector3iUtil;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlocksUtil;
+import com.hypixel.hytale.server.core.util.FillerBlockUtil;
+import com.karolex.hydrodynamics.grid.api.Face;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
 import com.karolex.hydrodynamics.grid.api.Ids;
 import com.karolex.hydrodynamics.grid.api.WorldAction;
@@ -100,7 +111,7 @@ final class WorldActions {
         } catch (RuntimeException ex) {
             LOGGER.atWarning().withCause(ex).log("Explosion at %s failed", e.center());
         }
-        ParticleUtil.spawnParticleEffect(e.power() >= 1.5f ? "Explosion_Big" : "Explosion_Medium", center, entities);
+        ParticleUtil.spawnParticleEffect(e.power() >= 2f ? "Explosion_Big" : "Explosion_Medium", center, entities);
         sound(SFX_EXPLOSION, e.center());
         // the blast may have taken more of our blocks
         int r = radius(e.power()) + 1;
@@ -113,7 +124,7 @@ final class WorldActions {
         for (BlockPos p : b.blocks()) {
             BlockView.Info info = ours(p, b.element());
             if (info == null || info.kind().domain != Domain.ELECTRIC) continue;
-            if (info.kind() == ElementKind.BULB) setState(p, info.kind(), "Burnt");
+            if (info.kind().looks.contains("Burnt")) setState(p, info.kind(), "Burnt");
             else destroy(p);
             ParticleUtil.spawnParticleEffect("Smoke_Black", centre(p), entities());
             if (!any) sound(Ids.SFX_BURNOUT, p);
@@ -149,6 +160,10 @@ final class WorldActions {
         PlayerRef player = player(s.player());
         if (player == null) return;
         Ref<EntityStore> ref = player.getReference();
+        if (gloves(ref, entities())) {
+            player.sendMessage(Message.raw("Your rubber gloves hold off " + Readouts.num(s.volts()) + " V"));
+            return;
+        }
         if (s.damage() > 0 && DamageCause.ENVIRONMENT != null) {
             try {
                 DamageSystems.executeDamage(ref, entities(),
@@ -161,6 +176,36 @@ final class WorldActions {
         int idx = soundIndex(Ids.SFX_ZAP);
         if (idx != 0) SoundUtil.playSoundEvent3d(idx, SoundCategory.SFX, at.x, at.y + 1, at.z, entities());
         player.sendMessage(Message.raw(Readouts.shock(s.volts(), s.amps())));
+    }
+
+    /** Whether a creature wears our rubber gloves. */
+    static boolean gloves(Ref<EntityStore> ref, ComponentAccessor<EntityStore> entities) {
+        InventoryComponent.Armor armor = entities.getComponent(ref, InventoryComponent.Armor.getComponentType());
+        if (armor == null || armor.getInventory() == null) return false;
+        for (short i = 0; i < armor.getInventory().getCapacity(); i++) {
+            ItemStack s = armor.getInventory().getItemStack(i);
+            if (!ItemStack.isEmpty(s) && Ids.RUBBER_GLOVES.equals(s.getItemId())) return true;
+        }
+        return false;
+    }
+
+    /** A running Tesla coil: a spark hits every creature within `reach` that wears no rubber gloves. */
+    void strike(Vector3d from, double reach, Store<EntityStore> entities) {
+        if (DamageCause.ENVIRONMENT == null) return;
+        boolean any = false;
+        for (Ref<EntityStore> ref : List.copyOf(TargetUtil.getAllEntitiesInSphere(from, reach, entities))) {
+            if (!ref.isValid() || entities.getComponent(ref, EntityStatMap.getComponentType()) == null || gloves(ref, entities)) continue;
+            try {
+                DamageSystems.executeDamage(ref, entities,
+                        new Damage(new Damage.EnvironmentSource(SHOCK_DEATH), DamageCause.ENVIRONMENT, 6f));
+                any = true;
+            } catch (RuntimeException e) {
+                LOGGER.atWarning().withCause(e).log("Tesla coil damage failed");
+            }
+        }
+        if (!any) return;
+        int zap = soundIndex(Ids.SFX_ZAP);
+        if (zap != 0) SoundUtil.playSoundEvent3d(zap, SoundCategory.SFX, from.x, from.y, from.z, entities);
     }
 
     /** A message for one player, or (player null) for every player near `at`. */
@@ -225,6 +270,69 @@ final class WorldActions {
         grid.mark(p, true);
     }
 
+    /** Breaks our block for a player: it drops as an item, as if mined. */
+    void takeUp(BlockPos p, Ref<EntityStore> who, ItemStack held, CommandBuffer<EntityStore> buffer) {
+        Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
+        if (section == null) return;
+        BlockType type = grid.view.blockType(p);
+        String item = type == null || type.getItem() == null ? null : type.getItem().getId();
+        BlockHarvestUtils.performBlockBreak(new Vector3i(p.x(), p.y(), p.z()), type, held, 1, item, null, SetBlockSettings.PERFORM_BLOCK_UPDATE,
+                who, section, buffer, grid.world.getChunkStore().getStore());
+        grid.mark(p, true);
+    }
+
+    /** Turns a device a quarter turn about the vertical, if its cells are free; its look stays. */
+    boolean turn(BlockPos p) {
+        Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
+        BlockSection blocks = section == null ? null : grid.view.blocks(section);
+        BlockType type = grid.view.blockType(p);
+        if (blocks == null || type == null) return false;
+        Orientation o = Orientation.ofIndex(blocks.getRotationIndex(p.x(), p.y(), p.z()));
+        int id = blocks.get(p.x(), p.y(), p.z());
+        Set<BlockPos> own = cells(p, id, o.index());
+        for (int i = 1; i < 4; i++) {
+            int next = new Orientation(o.yaw() + i, o.pitch(), o.roll()).index();
+            Set<BlockPos> need = cells(p, id, next);
+            boolean free = true;
+            for (BlockPos c : need) free &= own.contains(c) || empty(c);
+            if (!free) continue;
+            BlockOperations.setBlock(grid.world.getChunkStore(), section, p.x(), p.y(), p.z(), id, type, next, FillerBlockUtil.NO_FILLER,
+                    SetBlockSettings.NO_SEND_PARTICLES | SetBlockSettings.FORCE_CHANGED | SetBlockSettings.PERFORM_BLOCK_UPDATE);
+            for (BlockPos c : own) grid.mark(c, true);
+            for (BlockPos c : need) grid.mark(c, true);
+            // the pipes and wires on both sides find their new shapes
+            for (BlockPos c : need) for (Face f : Face.values()) reshape(c.offset(f));
+            for (BlockPos c : own) for (Face f : Face.values()) reshape(c.offset(f));
+            return true;
+        }
+        return false;
+    }
+
+    private static Set<BlockPos> cells(BlockPos p, int id, int rotation) {
+        Set<BlockPos> out = new LinkedHashSet<>();
+        List<BlockPos> offsets = WorldBlocks.cells(id, rotation);
+        if (offsets == null) out.add(p);
+        else for (BlockPos c : offsets) out.add(Surroundings.add(p, c));
+        return out;
+    }
+
+    private boolean empty(BlockPos p) {
+        Ref<ChunkStore> s = grid.view.section(p.x(), p.y(), p.z());
+        BlockSection b = s == null ? null : grid.view.blocks(s);
+        return b != null && b.get(p.x(), p.y(), p.z()) == BlockType.EMPTY_ID;
+    }
+
+    /** Lets one of our pipes, wires or tanks choose its connected shape again. */
+    private void reshape(BlockPos p) {
+        BlockView.Info info = grid.view.at(p);
+        if (info == null || info.kind().shape == ElementKind.Shape.DEVICE) return;
+        Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
+        BlockSection blocks = grid.view.blocks(section);
+        ConnectedBlocksUtil.setConnectedBlockAndNotifyNeighbors(grid.world.getChunkStore(), blocks.get(p.x(), p.y(), p.z()),
+                RotationTuple.get(blocks.getRotationIndex(p.x(), p.y(), p.z())), Vector3iUtil.ZERO, new Vector3i(p.x(), p.y(), p.z()), section, blocks);
+        grid.mark(p, true);
+    }
+
     /** Sets the block state that shows `look`; false if the block has no such state. */
     boolean setState(BlockPos p, ElementKind kind, String look) {
         Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
@@ -282,21 +390,21 @@ final class WorldActions {
     }
 
     static int radius(float power) {
-        return Math.max(1, Math.min(8, Math.round(3 * power)));
+        return Math.max(1, Math.min(8, Math.round(power)));
     }
 
-    /** Like the vanilla generic explosion, scaled by `power`. */
+    /** Like the vanilla generic explosion; `power` is the radius (blocks) in which it breaks blocks. */
     static ExplosionConfig explosion(float power) {
         float p = Math.max(0.1f, power);
         try {
             BsonArray specs = new BsonArray();
             for (String gather : List.of("SoftBlocks", "Soils", "Woods", "Rocks", "Benches"))
-                specs.add(new BsonDocument("GatherType", new BsonString(gather)).append("Power", new BsonDouble(2.0 * p)));
+                specs.add(new BsonDocument("GatherType", new BsonString(gather)).append("Power", new BsonDouble(1.5 * p)));
             BsonDocument doc = new BsonDocument()
                     .append("BlockDamageRadius", new BsonInt32(radius(p)))
                     .append("BlockDropChance", new BsonDouble(0.4))
-                    .append("EntityDamageRadius", new BsonDouble(Math.min(10, 4 * p)))
-                    .append("EntityDamage", new BsonDouble(Math.min(60, 20 * p)))
+                    .append("EntityDamageRadius", new BsonDouble(Math.min(8, 1.5 + p)))
+                    .append("EntityDamage", new BsonDouble(Math.min(60, 15 * p)))
                     .append("ItemTool", new BsonDocument("Specs", specs));
             return ExplosionConfig.CODEC.decode(doc, new ExtraInfo());
         } catch (RuntimeException e) {

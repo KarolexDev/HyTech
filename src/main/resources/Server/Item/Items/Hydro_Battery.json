@@ -27,8 +27,16 @@
         "Quantity": 1
       },
       {
-        "ResourceTypeId": "Wood_Planks",
+        "ItemId": "Ingredient_Bar_Silver",
         "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 2
+      },
+      {
+        "ResourceTypeId": "Wood_Planks",
+        "Quantity": 2
       }
     ],
     "BenchRequirement": [
@@ -52,7 +60,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Battery",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -62,7 +70,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#8a5f3c",
+    "ParticleColor": "#573e2b",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -77,12 +85,12 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Battery",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Battery"
       }
     },
-    "TextureComputedColor": "#8a5f3c"
+    "TextureComputedColor": "#573e2b"
   },
   "Tags": {
     "Type": [

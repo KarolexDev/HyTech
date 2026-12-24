@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.HierarchyScope;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.component.system.StoreSystem;
+import com.hypixel.hytale.component.system.DelayedSystem;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
@@ -89,6 +90,19 @@ final class GridSystems {
 
         @Override
         public void onEntityRemove(Ref<ChunkStore> ref, RemoveReason reason, Store<ChunkStore> store, CommandBuffer<ChunkStore> buffer) {
+        }
+    }
+
+    /** Light, wind, water and heat around the generators, and Tesla coils. */
+    static final class Around extends DelayedSystem<EntityStore> {
+        Around() {
+            super(Surroundings.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null) grid.surroundings.tick(dt, store);
         }
     }
 

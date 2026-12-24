@@ -50,7 +50,7 @@
     ],
     "HitboxType": "Full",
     "VariantRotation": "NESW",
-    "Group": "Metal",
+    "Group": "Stone",
     "Flags": {},
     "Gathering": {
       "Breaking": {
@@ -58,13 +58,17 @@
         "ItemId": "Hydro_Spring"
       }
     },
-    "BlockParticleSetId": "Metal",
-    "ParticleColor": "#76777f",
-    "BlockSoundSetId": "Metal",
-    "PhysicalMaterialId": "Metal",
+    "BlockParticleSetId": "Stone",
+    "ParticleColor": "#2c3544",
+    "BlockSoundSetId": "Stone",
+    "PhysicalMaterialId": "Stone",
     "Interactions": {
       "Use": "Hydro_Use"
     },
+    "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H3.blockyanim",
+    "CustomModelAnimationSpeed": 1.0,
+    "Looping": true,
+    "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop",
     "InteractionSoundEventId": "SFX_Hydro_Valve_Turn",
     "BlockEntity": {
       "Components": {
@@ -75,7 +79,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Water_All",
+      "TemplateShapeAssetId": "Hydro_Ports_Spring",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Spring,*Hydro_Spring_State_Definitions_H3,*Hydro_Spring_State_Definitions_H6,*Hydro_Spring_State_Definitions_H1"
       }
@@ -89,7 +93,11 @@
               "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H3.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         },
         "H6": {
           "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H6.blockymodel",
@@ -98,7 +106,11 @@
               "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H6.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         },
         "H1": {
           "CustomModel": "Blocks/Hydrodynamics/Spring/Spring_H1.blockymodel",
@@ -107,11 +119,15 @@
               "Texture": "Blocks/Hydrodynamics/Spring/Spring_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H1.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         }
       }
     },
-    "TextureComputedColor": "#76777f"
+    "TextureComputedColor": "#2c3544"
   },
   "Tags": {
     "Type": [

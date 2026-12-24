@@ -185,6 +185,7 @@ class ElectricTest {
         var ex = g.actions(WorldAction.Explode.class);
         assertEquals(1, ex.size());
         assertEquals(r, ex.get(0).element());
+        assertEquals(1f, ex.get(0).power());
         assertTrue(g.read(r, 0).burnt());
         assertFalse(g.read(s, 0).burnt());
         assertEquals(0, g.value(s, "current", 0), 1e-4);
@@ -211,17 +212,26 @@ class ElectricTest {
     void bulbLooksFollowItsPower() {
         Rig g = new Rig();
         long s = source(g, ElementKind.VOLTAGE_SOURCE, params("volts", 24), 0);
-        long b = twoPort(g, ElementKind.BULB, params("ohms", 10), 1);
+        long b = twoPort(g, ElementKind.BULB, params("ohms", 10, "ratedPower", 60, "maxPower", 100), 1);
         g.link(s, 1, b, 0);
         g.link(b, 1, s, 0);
         g.commit(0);
-        assertEquals(List.of("On"), g.looks(b), "57 W of 60");
+        assertEquals(List.of("L14"), g.looks(b), "57 W of 60");
         g.set(s, "volts", 12, 0.1);
-        assertEquals(List.of("On"), g.looks(b), "not again within 0.25 s");
+        assertEquals(List.of("L14"), g.looks(b), "not again within 0.25 s");
         g.sim.advance(0.3);
-        assertEquals(List.of("On", "Dim"), g.looks(b), "14 W: Dim once the gap is over");
-        g.set(s, "volts", 1, 1);
-        assertEquals(List.of("On", "Dim", "Off"), g.looks(b));
+        assertEquals(List.of("L14", "L4"), g.looks(b), "14.3 W once the gap is over");
+        g.set(s, "volts", 3, 1);
+        assertEquals("L1", g.looks(b).get(2), "0.9 W: 1.5 % still glows");
+        g.set(s, "volts", 2, 2);
+        assertEquals("Off", g.looks(b).get(3), "0.4 W: below 1 %");
+        // every level is proportional to the power
+        for (int n = 1; n <= 15; n++) {
+            g.set(s, "volts", Math.sqrt(n / 15.0 * 60 / 10) * 10.05, 10 + n);
+            assertEquals("L" + n, g.looks(b).get(g.looks(b).size() - 1));
+        }
+        g.set(s, "volts", 30, 30);
+        assertEquals("L15", g.looks(b).get(g.looks(b).size() - 1), "above its rating: full light");
     }
 
     @Test

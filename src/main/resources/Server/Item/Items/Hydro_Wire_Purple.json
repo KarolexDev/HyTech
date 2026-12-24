@@ -1,0 +1,345 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Wire_Purple.name",
+    "Description": "server.items.Hydro_Wire_Purple.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/Hydro_Wire_Purple.png",
+  "Categories": [
+    "Blocks.Metal",
+    "Blocks.Deco"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Hydro_Wire",
+        "Quantity": 8
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Plant_Flower_Common_Purple",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 8
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_Disconnected.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Hydro_Wire_Purple",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Hydro_Wire_Purple"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#875ea0",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "Hydro_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "Hydro_Block": {
+          "Kind": "Wire",
+          "Params": {
+            "insulated": 1.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "Hydro_Wire_Purple_Template",
+      "TemplateShapeBlockPatterns": {
+        "Disconnected": "Hydro_Wire_Purple",
+        "StubUp": "*Hydro_Wire_Purple_State_Definitions_Stubup",
+        "StubDown": "*Hydro_Wire_Purple_State_Definitions_Stubdown",
+        "StubSide": "*Hydro_Wire_Purple_State_Definitions_Stubside",
+        "IFlat": "*Hydro_Wire_Purple_State_Definitions_Iflat",
+        "IVert": "*Hydro_Wire_Purple_State_Definitions_Ivert",
+        "LUp": "*Hydro_Wire_Purple_State_Definitions_Lup",
+        "LDown": "*Hydro_Wire_Purple_State_Definitions_Ldown",
+        "LFlat": "*Hydro_Wire_Purple_State_Definitions_Lflat",
+        "TUp": "*Hydro_Wire_Purple_State_Definitions_Tup",
+        "TDown": "*Hydro_Wire_Purple_State_Definitions_Tdown",
+        "TFlat": "*Hydro_Wire_Purple_State_Definitions_Tflat",
+        "TSide": "*Hydro_Wire_Purple_State_Definitions_Tside",
+        "TCurvedUp": "*Hydro_Wire_Purple_State_Definitions_Tcurvedup",
+        "TCurvedDown": "*Hydro_Wire_Purple_State_Definitions_Tcurveddown",
+        "XUp": "*Hydro_Wire_Purple_State_Definitions_Xup",
+        "XDown": "*Hydro_Wire_Purple_State_Definitions_Xdown",
+        "XCurved": "*Hydro_Wire_Purple_State_Definitions_Xcurved",
+        "XFlat": "*Hydro_Wire_Purple_State_Definitions_Xflat",
+        "XSide": "*Hydro_Wire_Purple_State_Definitions_Xside",
+        "XTUp": "*Hydro_Wire_Purple_State_Definitions_XTup",
+        "XTDown": "*Hydro_Wire_Purple_State_Definitions_XTdown",
+        "XTSide": "*Hydro_Wire_Purple_State_Definitions_XTside",
+        "FullyConnected": "*Hydro_Wire_Purple_State_Definitions_Fullyconnected"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Stubup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_StubUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Stubdown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_StubDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Stubside": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_StubSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Iflat": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_IFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Ivert": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_IVert.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Lup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_LUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Ldown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_LDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Lflat": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_LFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tdown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tflat": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tside": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tcurvedup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TCurvedUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Tcurveddown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_TCurvedDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Xup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Xdown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Xcurved": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XCurved.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Xflat": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Xside": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "XTup": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XTUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "XTdown": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XTDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "XTside": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_XTSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fullyconnected": {
+          "CustomModel": "Blocks/Hydrodynamics/Wire/Wire_Insulated_FullyConnected.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/Hydrodynamics/Wire/Wire_Purple.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#875ea0"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "Hydrodynamics"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

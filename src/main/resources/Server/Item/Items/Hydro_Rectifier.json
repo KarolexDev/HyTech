@@ -4,7 +4,7 @@
     "Description": "server.items.Hydro_Rectifier.description"
   },
   "ItemLevel": 10,
-  "MaxStack": 100,
+  "MaxStack": 64,
   "Icon": "Icons/ItemsGenerated/Hydro_Rectifier.png",
   "Categories": [
     "Blocks.Metal",
@@ -25,6 +25,10 @@
       {
         "ItemId": "Ingredient_Bar_Iron",
         "Quantity": 2
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -48,21 +52,26 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Rectifier",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
     "Gathering": {
-      "Soft": {
+      "Breaking": {
+        "GatherType": "Rocks",
         "ItemId": "Hydro_Rectifier"
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#6f6f80",
+    "ParticleColor": "#463e3e",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "Hydro_Use"
+    },
+    "Light": {
+      "Color": "#314",
+      "Radius": 0
     },
     "BlockEntity": {
       "Components": {
@@ -73,12 +82,12 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Cable_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Rectifier",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Rectifier"
       }
     },
-    "TextureComputedColor": "#6f6f80"
+    "TextureComputedColor": "#463e3e"
   },
   "Tags": {
     "Type": [

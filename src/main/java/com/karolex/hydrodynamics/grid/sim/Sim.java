@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
+import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
 import com.karolex.hydrodynamics.grid.api.EngineStats;
 import com.karolex.hydrodynamics.grid.api.GridEdit;
@@ -87,10 +88,16 @@ final class Sim {
                     case GridEdit.Change c -> change(c, t, dirty);
                     case GridEdit.SetParam s -> {
                         Part p = parts.get(s.element());
-                        if (p == null || p.isl == null) break;
+                        if (p == null || p.isl == null || !matters(p, s.key(), s.value())) break;
                         open(p.isl, t, dirty);
                         p.setParam(s.key(), s.value());
                         p.isl.seg = null;
+                    }
+                    case GridEdit.AddFuel f -> {
+                        Part p = parts.get(f.element());
+                        if (p == null || p.isl == null || p.burnt || !(f.seconds() > 0)) break;
+                        open(p.isl, t, dirty);
+                        if (p.addFuel(f.seconds(), t)) p.isl.seg = null;
                     }
                     case GridEdit.Touch k -> {
                         Part p = parts.get(k.element());
@@ -110,6 +117,17 @@ final class Sim {
         }
         for (Island i : dirty) if (islands.contains(i)) i.plan(t);
         for (Object[] s : shocks) shock((Part) s[0], (Part.Touch) s[1]);
+    }
+
+    /** Smallest change of a source's drive worth a new solution. */
+    static final double DRIVE_STEP = 1e-3;
+
+    /** Whether a parameter edit changes anything: the world repeats values, and sends drives all the time. */
+    private static boolean matters(Part p, String key, double value) {
+        if (!Double.isFinite(value)) return false;
+        Double old = p.params.getOrDefault(key, p.kind.defaults().get(key));
+        if (old == null) return true;
+        return key.equals("drive") ? Math.abs(value - old) >= DRIVE_STEP : value != old;
     }
 
     private static void open(Island i, double t, Set<Island> dirty) {
@@ -144,9 +162,11 @@ final class Sim {
         }
         for (Island i : hit) i.rebase(t);
         Map<BlockPos, Part.Content> content = new HashMap<>();
+        Map<BlockPos, Part> devices = new HashMap<>();
         for (long id : c.removed()) {
             Part p = parts.remove(id);
             if (p == null) continue;
+            if (p.kind.shape == ElementKind.Shape.DEVICE && !p.blocks.isEmpty()) devices.put(p.blocks.get(0), p);
             if (!p.burnt) p.spread(content);
             List<LinkObj> ls = linksOf.remove(id);
             if (ls != null) for (LinkObj l : new ArrayList<>(ls)) removeLink(l);
@@ -163,6 +183,8 @@ final class Sim {
             }
             Part p = Parts.create(s);
             p.collect(content);
+            Part before = p.blocks.isEmpty() ? null : devices.get(p.blocks.get(0));
+            if (before != null && before.kind == p.kind) p.inherit(before);
             parts.put(p.id, p);
             added.add(p);
         }

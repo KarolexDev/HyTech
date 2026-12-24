@@ -28,7 +28,7 @@
       },
       {
         "ResourceTypeId": "Wood_Planks",
-        "Quantity": 1
+        "Quantity": 2
       }
     ],
     "BenchRequirement": [
@@ -52,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Voltage_Source",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -62,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#6f6f80",
+    "ParticleColor": "#4a2f22",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,7 +78,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Wire_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_VoltageSource",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Voltage_Source,*Hydro_Voltage_Source_State_Definitions_V24,*Hydro_Voltage_Source_State_Definitions_V120,*Hydro_Voltage_Source_State_Definitions_V230,*Hydro_Voltage_Source_State_Definitions_V12"
       }
@@ -123,7 +123,7 @@
         }
       }
     },
-    "TextureComputedColor": "#6f6f80"
+    "TextureComputedColor": "#4a2f22"
   },
   "Tags": {
     "Type": [

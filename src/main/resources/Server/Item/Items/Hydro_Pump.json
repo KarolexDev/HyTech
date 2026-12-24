@@ -52,7 +52,7 @@
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Pump",
     "VariantRotation": "NESW",
     "Group": "Metal",
     "Flags": {},
@@ -63,7 +63,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#6f6f4f",
+    "ParticleColor": "#442c24",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -79,7 +79,7 @@
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "Hydro_Ports_Water_WE",
+      "TemplateShapeAssetId": "Hydro_Ports_Pump",
       "TemplateShapeBlockPatterns": {
         "Ports": "Hydro_Pump,*Hydro_Pump_State_Definitions_Off,*Hydro_Pump_State_Definitions_On"
       }
@@ -103,14 +103,14 @@
               "Weight": 1
             }
           ],
-          "CustomModelAnimation": "Blocks/Hydrodynamics/Pump/Pump_Spin.blockyanim",
+          "CustomModelAnimation": "Blocks/Hydrodynamics/Pump/Pump_On.blockyanim",
           "CustomModelAnimationSpeed": 1.0,
           "Looping": true,
           "AmbientSoundEventId": "SFX_Hydro_Pump_Loop"
         }
       }
     },
-    "TextureComputedColor": "#6f6f4f"
+    "TextureComputedColor": "#442c24"
   },
   "Tags": {
     "Type": [
@@ -121,7 +121,7 @@
     ]
   },
   "IconProperties": {
-    "Scale": 0.8,
+    "Scale": 0.4,
     "Rotation": [
       22.5,
       45,

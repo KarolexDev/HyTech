@@ -23,6 +23,11 @@ public interface GridEngine extends AutoCloseable {
     /** Ask the engine to send SetLook for every element whose look differs from its base look. */
     void resendLooks();
 
+    /** False if the engine was started from a snapshot it could not read: it is empty then. */
+    default boolean restored() {
+        return true;
+    }
+
     /** Stops the thread; queued edits are applied first. */
     @Override
     void close();
