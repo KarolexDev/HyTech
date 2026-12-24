@@ -1,18 +1,26 @@
 {
-  "Group": "${plugin_group}",
-  "Name": "${plugin_name}",
-  "Version": "${plugin_version}",
-  "Description": "${plugin_description}",
-  "Authors": [
-    {
-      "Name": "${plugin_author}"
+    "Group": "Karolex",
+    "Name": "Hydrodynamics",
+    "Version": "0.4.0",
+    "Description": "Pipe hydrodynamics for fluid transfer, with realistic thermodynamics to come.",
+    "Authors": [
+        {
+            "Name": "Karolexdev"
+        }
+    ],
+    "Website": "https://github.com/KarolexDev/Hydrodynamics",
+    "ServerVersion": ">=0.8.3",
+    "Dependencies": {
+        "Hytale:AssetModule": "*",
+        "Hytale:EntityModule": "*"
+    },
+    "OptionalDependencies": {
+        
+    },
+    "DisabledByDefault": false,
+    "IncludesAssetPack": true,
+    "Main": "com.karolex.hydrodynamics.HydrodynamicsPlugin",
+    "UpdateChecker": {
+        "CurseForge": ""
     }
-  ],
-  "Website": "${plugin_website}",
-  "ServerVersion": "${server_version}",
-  "Dependencies": {},
-  "OptionalDependencies": {},
-  "DisabledByDefault": false,
-  "IncludesAssetPack": true,
-  "Main": "${plugin_main_entrypoint}"
 }

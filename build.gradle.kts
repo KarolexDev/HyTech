@@ -1,17 +1,16 @@
 plugins {
+    idea
+    java
     `maven-publish`
-    id("hytale-mod") version "0.+"
+    // Pinned on purpose: a new plugin version should not change the build unasked.
+    id("com.azuredoom.hytale-tools") version "1.0.54"
 }
 
 group = "com.karolex"
 version = property("mod_version") as String
-val javaVersion = 25
 
 repositories {
     mavenCentral()
-    maven("https://maven.hytale-modding.info/releases") {
-        name = "HytaleModdingReleases"
-    }
 }
 
 dependencies {
@@ -19,45 +18,40 @@ dependencies {
     compileOnly(libs.jspecify)
 }
 
-hytale {
-    // uncomment if you want to add the Assets.zip file to your external libraries;
-    // ⚠️ CAUTION, this file is very big and might make your IDE unresponsive for some time!
-    //
-    // addAssetsDependency = true
+hytaleTools {
+    javaVersion = property("java_version").toString().toInt()
+    hytaleVersion = property("hytale_version").toString()
+    patchline = property("patchline").toString()
 
-    // uncomment if you want to develop your mod against the pre-release version of the game.
-    //
-    // updateChannel = "pre-release"
+    manifestGroup = property("manifest_group").toString()
+    modId = property("mod_id").toString()
+    modDescription = property("mod_description").toString()
+    modUrl = property("mod_url").toString()
+    modCredits = property("mod_author").toString()
+    mainClass = property("main_class").toString()
+    includesPack = property("includes_pack").toString().toBoolean()
+    disabledByDefault = property("disabled_by_default").toString().toBoolean()
+
+    // Don't build the large hytale-assets.jar from Assets.zip for the IDE.
+    generateAssetsBinary = false
+    // Reload changed classes while the test server runs (best with JetBrains Runtime).
+    hotSwapEnabled = true
+
+    // Local Hytale install, set in the personal ~/.gradle/gradle.properties.
+    findProperty("hytaleHomeOverride")?.toString()?.let { hytaleHomeOverride = it }
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(javaVersion)
+        languageVersion = JavaLanguageVersion.of(property("java_version").toString().toInt())
     }
 
     withSourcesJar()
 }
 
-tasks.named<ProcessResources>("processResources") {
-    var replaceProperties = mapOf(
-        "plugin_group" to findProperty("plugin_group"),
-        "plugin_maven_group" to project.group,
-        "plugin_name" to project.name,
-        "plugin_version" to project.version,
-        "server_version" to findProperty("server_version"),
-
-        "plugin_description" to findProperty("plugin_description"),
-        "plugin_website" to findProperty("plugin_website"),
-
-        "plugin_main_entrypoint" to findProperty("plugin_main_entrypoint"),
-        "plugin_author" to findProperty("plugin_author")
-    )
-
-    filesMatching("manifest.json") {
-        expand(replaceProperties)
-    }
-
-    inputs.properties(replaceProperties)
+tasks.named<Jar>("jar") {
+    // project.property: inside a task block, property() would ask the task, not the project
+    archiveBaseName.set(project.property("mod_name").toString())
 }
 
 tasks.withType<Jar> {
@@ -90,41 +84,11 @@ idea {
     module {
         isDownloadSources = true
         isDownloadJavadoc = true
+        // Local research folder, not part of the mod (ignored by git as well)
+        excludeDirs.add(file("Playground"))
     }
 }
 
-val syncAssets = tasks.register<Copy>("syncAssets") {
-    group = "hytale"
-    description = "Automatically syncs assets from Build back to Source after server stops."
-
-    // Take from the temporary build folder (Where the game saved changes)
-    from(layout.buildDirectory.dir("resources/main"))
-
-    // Copy into your actual project source (Where your code lives)
-    into("src/main/resources")
-
-    // IMPORTANT: Protect the manifest template from being overwritten
-    exclude("manifest.json")
-
-    // If a file exists, overwrite it with the new version from the game
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-
-    doLast {
-        println("✅ Assets successfully synced from Game to Source Code!")
-    }
-}
-
-afterEvaluate {
-    // Now Gradle will find it, because the plugin has finished working
-    val targetTask = tasks.findByName("runServer") ?: tasks.findByName("server")
-
-    if (targetTask != null) {
-        targetTask.finalizedBy(syncAssets)
-        logger.lifecycle("✅ specific task '${targetTask.name}' hooked for auto-sync.")
-    } else {
-        logger.warn("⚠️ Could not find 'runServer' or 'server' task to hook auto-sync into.")
-    }
-}
 tasks.register("incrementPatch") {
     group = "versioning"
     description = "Increments the patch version: 0.1.0 → 0.1.1"
