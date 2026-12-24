@@ -90,6 +90,7 @@ final class WorldActions {
 
     private void explode(WorldAction.Explode e) {
         for (BlockPos p : e.blocks()) if (ours(p, e.element()) != null) destroy(p);
+        if (!grid.view.loaded(e.center())) return;
         Store<EntityStore> entities = entities();
         Vector3d center = new Vector3d(e.center().x() + 0.5, e.center().y() + 0.5, e.center().z() + 0.5);
         ExplosionConfig config = explosion(e.power());
@@ -139,7 +140,7 @@ final class WorldActions {
             if (!grid.view.loaded(p)) continue;
             BlockView.Info info = ours(p, element);
             if (info == null || Dispatch.lookName(info.kind(), info.look()).equals(look) || !setState(p, info.kind(), look)) continue;
-            grid.graph().update(p);
+            grid.core.update(List.of(p));
             if ("Tripped".equals(look)) sound(Ids.SFX_TRIP, p);
         }
     }

@@ -473,7 +473,10 @@ class BlockGraphTest {
         view.look(p(0, 0, 0), "Closed");
         Change c = graph.update(p(0, 0, 0));
         assertTrue(BlockGraph.isEmpty(c));
-        engine.submit(new GridEdit.SetParam(at(0, 0, 0).id(), "open", 0.0));
+        List<GridEdit.SetParam> edits = graph.takeParamEdits();
+        assertEquals(List.of(new GridEdit.SetParam(at(0, 0, 0).id(), "open", 0.0)), edits);
+        assertTrue(graph.takeParamEdits().isEmpty());
+        edits.forEach(engine::submit);
         assertMirrors();
         assertEquals(0.0, at(0, 0, 0).param("open"));
         assertEquals(1, graph.elementCount());

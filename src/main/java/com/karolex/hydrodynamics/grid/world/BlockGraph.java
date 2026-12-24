@@ -27,6 +27,7 @@ import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.grid.api.ElementKind.Shape;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
 import com.karolex.hydrodynamics.grid.api.Face;
+import com.karolex.hydrodynamics.grid.api.GridEdit;
 import com.karolex.hydrodynamics.grid.api.GridEdit.Change;
 import com.karolex.hydrodynamics.grid.api.Link;
 import com.karolex.hydrodynamics.grid.api.PortSpec;
@@ -86,6 +87,7 @@ public final class BlockGraph {
     private final Map<PortKey, PortRef> ports = new HashMap<>();
     private final Map<Long, Set<Link>> links = new HashMap<>();
     private final Map<Long, Set<BlockPos>> sections = new HashMap<>();
+    private final List<GridEdit.SetParam> paramEdits = new ArrayList<>();
     private long nextId = 1;
     private int linkCount;
 
@@ -345,6 +347,7 @@ public final class BlockGraph {
             kept.add(id);
             boolean reseal = !Arrays.equals(old.sealed(), g.sealed());
             if (reseal || !old.spec().params().equals(g.params())) {
+                paramEdits(id, old.spec().params(), g.params());
                 ElementSpec spec = new ElementSpec(id, g.kind(), g.params(), old.spec().blocks(), old.spec().ports());
                 elements.put(id, new Element(spec, g.sealed(), g.base()));
                 for (PortSpec p : spec.ports()) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
@@ -389,8 +392,25 @@ public final class BlockGraph {
         if (e == null || e.spec().kind().lookParam == null) return;
         Map<String, Double> params = withLook(e.spec().kind(), e.base(), blocks.get(e.spec().blocks().get(0)).info.look());
         if (params.equals(e.spec().params())) return;
+        paramEdits(id, e.spec().params(), params);
         ElementSpec s = e.spec();
         elements.put(id, new Element(new ElementSpec(id, s.kind(), params, s.blocks(), s.ports()), e.sealed(), e.base()));
+    }
+
+    private void paramEdits(long id, Map<String, Double> old, Map<String, Double> now) {
+        for (Map.Entry<String, Double> e : now.entrySet())
+            if (!e.getValue().equals(old.get(e.getKey()))) paramEdits.add(new GridEdit.SetParam(id, e.getKey(), e.getValue()));
+    }
+
+    /**
+     * The parameter changes of kept elements since the last call (a device's cycled look), which a
+     * {@link Change} cannot carry: send them after the change.
+     */
+    public List<GridEdit.SetParam> takeParamEdits() {
+        if (paramEdits.isEmpty()) return List.of();
+        List<GridEdit.SetParam> out = List.copyOf(paramEdits);
+        paramEdits.clear();
+        return out;
     }
 
     private static Map<String, Double> withLook(ElementKind kind, Map<String, Double> base, String look) {

@@ -101,6 +101,7 @@ public final class GridCore implements AutoCloseable {
 
     private Change push(Change c) {
         if (!BlockGraph.isEmpty(c)) submit(c);
+        for (GridEdit.SetParam p : graph.takeParamEdits()) submit(p);
         return c;
     }
 

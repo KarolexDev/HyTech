@@ -1,10 +1,12 @@
 package com.karolex.hydrodynamics.grid.world;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 import org.joml.Vector3i;
 
+import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -53,7 +55,7 @@ public final class HydroUseInteraction extends SimpleBlockInteraction {
         ElementSpec spec = grid.graph().elementAt(pos);
         ElementKind kind = info.kind();
         switch (Dispatch.use(kind)) {
-            case CYCLE -> cycle(grid, buffer, player, pos, kind, info.look(), spec);
+            case CYCLE -> cycle(grid, buffer, player, pos, kind, info.look());
             case TOUCH -> {
                 if (spec != null)
                     grid.core.submit(new GridEdit.Touch(spec.id(), Readouts.nearestPort(spec, pos), player.getUuid(),
@@ -66,15 +68,15 @@ public final class HydroUseInteraction extends SimpleBlockInteraction {
     }
 
     private static void cycle(WorldGrid grid, CommandBuffer<EntityStore> buffer, PlayerRef player, BlockPos pos, ElementKind kind,
-                              String state, ElementSpec spec) {
+                              String state) {
         String next = kind.nextLook(Dispatch.lookName(kind, state));
         if (!grid.actions().setState(pos, kind, next)) return;
-        grid.graph().update(pos);
-        if (spec != null) grid.core.submit(new GridEdit.SetParam(spec.id(), kind.lookParam, kind.lookValue(next)));
+        // the graph reads the new look and sends its parameter to the engine
+        grid.core.update(List.of(pos));
         // setting the state directly plays nothing: play the new state's sound as the vanilla state change does
         BlockType now = grid.view.blockType(pos);
         int sound = now == null ? 0 : now.getInteractionSoundEventIndex();
-        if (sound == 0) sound = WorldActions.soundIndex(kind == ElementKind.VALVE || kind == ElementKind.SPRING ? Ids.SFX_VALVE : Ids.SFX_CLICK);
+        if (sound == 0 || sound == AssetMapWithIndexes.NOT_FOUND) sound = WorldActions.soundIndex(kind == ElementKind.VALVE || kind == ElementKind.SPRING ? Ids.SFX_VALVE : Ids.SFX_CLICK);
         if (sound != 0) SoundUtil.playSoundEvent3d(sound, SoundCategory.SFX, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5, buffer);
         player.sendMessage(Message.raw(Readouts.cycled(kind, next)));
     }

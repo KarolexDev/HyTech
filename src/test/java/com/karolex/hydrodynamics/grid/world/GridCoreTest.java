@@ -123,6 +123,20 @@ class GridCoreTest {
     }
 
     @Test
+    void lookChangesSendTheirParameter() {
+        GridCore core = core(null, false);
+        core.start(factory, a -> { });
+        FakeEngine e = factory.started.get(0);
+        view.device(ElementKind.SWITCH, p(0, 0, 0), Orientation.NONE);
+        core.place(p(0, 0, 0));
+        assertEquals(0.0, e.elements.get(1L).param("on"));
+        view.look(p(0, 0, 0), "On");
+        assertTrue(BlockGraph.isEmpty(core.update(List.of(p(0, 0, 0)))));
+        assertEquals(new GridEdit.SetParam(1, "on", 1.0), e.edits.get(e.edits.size() - 1));
+        assertEquals(1.0, e.elements.get(1L).param("on"));
+    }
+
+    @Test
     void snapshotsRightAfterAChangeAreNotTrusted() {
         GridCore core = core(null, false);
         core.start(factory, a -> { });
