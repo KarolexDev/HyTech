@@ -53,7 +53,7 @@ Your job is to paint the final textures.
 
 The item icons in `src/main/resources/Common/Icons/ItemsGenerated/Hydro_*.png` (64 x 64) are placeholder renders of
 the models in the placeholder colours. After painting, run `python -I -B tools/gen_assets.py --icons` to re-render
-them with the painted textures (the pipe keeps its existing icon).
+them with the painted textures (the pipe icon is rendered from its existing model and texture).
 
 ## Textures
 

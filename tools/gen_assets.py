@@ -474,7 +474,10 @@ def uv_rect(lay, w, h):
 
 
 def json_quads(model_json):
-    """Faces of a blockymodel JSON as (corners TL, TR, BL in model units, layout dict, w, h)."""
+    """Faces of a blockymodel JSON as (corners TL, TR, BL in model units, layout dict, w, h, mirrored).
+    TL, TR, BL are the face's corners as seen from outside the box; `mirrored` is set when the shape's
+    stretch mirrors it (an odd number of negative stretch factors, used by vanilla models): the corners
+    then appear in mirrored order and the outward normal flips."""
     out = []
 
     def walk(n, R, T):
@@ -502,7 +505,7 @@ def json_quads(model_json):
                 if lay is None:
                     continue
                 pts = [Tl + Rl @ (off + np.array(p)) for p in (a, b, c)]
-                out.append((pts, lay, w, h))
+                out.append((pts, lay, w, h, st['x'] * st['y'] * st['z'] < 0))
         Tc = Tl + Rl @ off
         for c in n.get('children', []):
             walk(c, Rl, Tc)
@@ -534,13 +537,15 @@ def render(model_json, tex, size, ss=3, yaw=VIEW_YAW, pitch=VIEW_PITCH, fit=None
     ys, xs = np.mgrid[0:N, 0:N]
     px = (xs + 0.5) / scale + centre[0] - fit / 2
     py = -((ys + 0.5) / scale) + centre[1] + fit / 2
-    for pts, lay, w, h in quads:
+    for pts, lay, w, h, mirrored in quads:
         a, b, c = [V @ p for p in pts]
         e1, e2 = b - a, c - a
-        n = np.cross(e1, e2)
-        if n[2] <= 1e-9:  # back face (camera looks along -z in view space)
+        # corners are TL, TR, BL as seen from outside, so (BL - TL) x (TR - TL) = down x right is the
+        # outward normal; the camera sits at +z in view space and looks along -z
+        n = np.cross(e1, e2) if mirrored else np.cross(e2, e1)
+        if n[2] <= 1e-9:  # back face
             continue
-        nw = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+        nw = np.cross(pts[2] - pts[0], pts[1] - pts[0]) * (-1 if mirrored else 1)
         nw /= (np.linalg.norm(nw) + 1e-12)
         shade = 0.62 + 0.38 * max(0.0, float(nw @ light))
         corners = np.array([a, b, c, b + c - a])
@@ -1642,7 +1647,7 @@ Your job is to paint the final textures.
 
 The item icons in `src/main/resources/Common/Icons/ItemsGenerated/Hydro_*.png` (64 x 64) are placeholder renders of
 the models in the placeholder colours. After painting, run `python -I -B tools/gen_assets.py --icons` to re-render
-them with the painted textures (the pipe keeps its existing icon).
+them with the painted textures (the pipe icon is rendered from its existing model and texture).
 
 ## Textures
 """
@@ -1731,6 +1736,8 @@ def main(argv):
         if prev_dir:
             for look, mm in models.items():
                 preview(os.path.join(prev_dir, f'{mm.name}.png'), mm.to_json(), textures[at.name])
+    pipe_model = json.load(open(os.path.join(COMMON, 'Resources', 'Pipes', 'pipe_Iflat.blockymodel'), encoding='utf-8'))
+    write_icon(by_name['PIPE']['block'], pipe_model, read_png(os.path.join(COMMON, PIPE_TEXTURE)))
     if icons_only:
         return
 
