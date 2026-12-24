@@ -14,8 +14,8 @@ What it checks:
 - every lang key an item names exists in Server/Languages/en-US/server.lang, no duplicate keys;
 - every face of every model lies inside its texture (for every texture the model is used with);
 - animations only animate nodes that exist in the models they are used with;
-- every sound event id is one of the SFX ids in Ids.java; ambient sounds are loops, interaction
-  sounds are not;
+- every sound event id is one of the SFX ids in Ids.java and (when Server/Audio is in the tree) has a
+  sound event file; ambient sounds are loops, interaction sounds are not;
 - icons are 64 x 64 RGBA; textures have no half-transparent pixels; UV templates match their textures;
 - BlockType and item keys are ones the server knows; recipe ingredients are known items;
 - no __pycache__ / .pyc files in the tree.
@@ -412,9 +412,23 @@ def main():
             return False
         return True
 
+    sound_dir = os.path.join(SERVER, 'Audio', 'SoundEvents')
+    sound_events = {os.path.basename(p)[:-5]: d for p, d in data.items()
+                    if p.startswith(sound_dir + os.sep) and p.endswith('.json')}
+
     def check_sound(where, key, sid):
         if sid not in sfx:
             err(f'{where}: {key} {sid} is not one of the SFX ids in Ids.java')
+        if os.path.isdir(sound_dir):
+            ev = sound_events.get(sid)
+            if ev is None:
+                err(f'{where}: {key} {sid} has no sound event file in {rel(sound_dir)}')
+            else:
+                loops = any(layer.get('Looping') for layer in ev.get('Layers', []))
+                if key == 'AmbientSoundEventId' and not loops:
+                    err(f'{where}: AmbientSoundEventId {sid}: its sound event does not loop')
+                if key == 'InteractionSoundEventId' and loops:
+                    err(f'{where}: InteractionSoundEventId {sid}: its sound event loops')
         if key == 'AmbientSoundEventId' and not sid.endswith('_Loop'):
             err(f'{where}: AmbientSoundEventId {sid} must be a looping sound (*_Loop)')
         if key == 'InteractionSoundEventId' and sid.endswith('_Loop'):
@@ -721,9 +735,10 @@ def main():
                 err(f'{rel(os.path.join(base, f))}: remove it (run Python with -B)')
 
     # ---------------------------------------------------------------- report
-    audio = os.path.join(SERVER, 'Audio')
-    if not os.path.isdir(audio):
-        notes.append('Server/Audio is not in this tree: sound ids were checked against Ids.java only')
+    if not os.path.isdir(sound_dir):
+        notes.append('Server/Audio/SoundEvents is not in this tree: sound ids were checked against Ids.java only')
+    for sid in sorted(sfx - set(sound_events)) if os.path.isdir(sound_dir) else ():
+        warn(f'Ids.java names {sid}, but there is no sound event file for it')
     def unique(msgs):
         seen = {}
         for msg in msgs:
