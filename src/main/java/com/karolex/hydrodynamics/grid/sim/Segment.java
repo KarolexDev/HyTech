@@ -18,7 +18,8 @@ import com.karolex.hydrodynamics.solver.num.Expm;
  *
  * The watched solver variables are affine in x as well: w = c0 + C x. The event search samples the
  * margins of all guards on the ladder (steps of 2^K0 s at first, growing with tau) and bisects the
- * first step where a margin turns negative down to 2^K0 s, about 1 ms.
+ * first step where a margin turns negative down to 2^K0 s, about 1 ms. The watched values of a run
+ * of up to {@link #BATCH} samples at one step size come from one pass over C.
  */
 final class Segment {
     static final int KMIN = -16, K0 = -10, KMAX = 44;
@@ -26,6 +27,8 @@ final class Segment {
     static final double HORIZON = 3600;
     /** Below this rate (per s) of every stored quantity the island is at rest. */
     static final double REST = 1e-9;
+    /** Samples evaluated together, and the watched variables per block of that pass. */
+    private static final int BATCH = 8, BLOCK = 256;
 
     final int n, w;
     final double[] gen;
@@ -85,14 +88,7 @@ final class Segment {
 
         void set(double[] yy) {
             System.arraycopy(yy, 0, y, 0, w);
-            int m = mon.length;
-            System.arraycopy(c0, 0, val, 0, m);
-            for (int i = 0; i < n; i++) {
-                double xi = y[i];
-                if (xi == 0) continue;
-                int off = i * m;
-                for (int k = 0; k < m; k++) val[k] += cx[off + k] * xi;
-            }
+            values(new Sample[]{this}, 1);
         }
 
         @Override
@@ -105,6 +101,24 @@ final class Segment {
         @Override
         public double x(int slot) {
             return y[slot];
+        }
+    }
+
+    /** The watched values of samples b[0..cnt) from their states: val = c0 + C y, blockwise. */
+    private void values(Sample[] b, int cnt) {
+        int m = mon.length;
+        for (int s = 0; s < cnt; s++) System.arraycopy(c0, 0, b[s].val, 0, m);
+        for (int k0 = 0; k0 < m; k0 += BLOCK) {
+            int k1 = Math.min(m, k0 + BLOCK);
+            for (int i = 0; i < n; i++) {
+                int off = i * m;
+                for (int s = 0; s < cnt; s++) {
+                    double xi = b[s].y[i];
+                    if (xi == 0) continue;
+                    double[] v = b[s].val;
+                    for (int k = k0; k < k1; k++) v[k] += cx[off + k] * xi;
+                }
+            }
         }
     }
 
@@ -125,9 +139,10 @@ final class Segment {
      * rests.
      */
     Hit search(double[] x0, double horizon, double minTau, Island isl) {
-        double[] y = Arrays.copyOf(x0, w), yn = new double[w];
+        double[] y = Arrays.copyOf(x0, w);
         y[n] = 1;
-        Sample s = new Sample();
+        Sample[] b = new Sample[BATCH];
+        for (int j = 0; j < BATCH; j++) b[j] = new Sample();
         double tau = 0;
         int k = K0, steps = 0, calm = 0;
         while (true) {
@@ -137,19 +152,34 @@ final class Segment {
                 h = Math.scalb(1.0, k);
                 if (tau + h > horizon) return new Hit(tau, Arrays.copyOf(y, n), false, false);
             }
-            Expm.mulVec(phi(k), w, y, yn);
-            s.set(yn);
-            if (tau + h > minTau && isl.margin(s) < 0) return bisect(tau, y, k, minTau, isl, s);
-            tau += h;
-            double[] t = y;
-            y = yn;
-            yn = t;
-            if (rate(y) < REST) {
-                if (++calm >= 2) return new Hit(tau, Arrays.copyOf(y, n), false, true);
-            } else {
-                calm = 0;
+            // the run of steps of size h: up to BATCH, inside the horizon, ending where the step grows
+            int cnt = 0;
+            boolean grow = false;
+            double[] from = y;
+            while (cnt < BATCH) {
+                Expm.mulVec(phi(k), w, from, b[cnt].y);
+                from = b[cnt++].y;
+                double tj = tau + cnt * h;
+                if (steps + cnt >= 8 && Math.scalb(1.0, k + 1) <= Math.max(0.5, tj / 8)) {
+                    grow = true;
+                    break;
+                }
+                if (tj + h > horizon) break;
             }
-            if (++steps >= 8 && Math.scalb(1.0, k + 1) <= Math.max(0.5, tau / 8)) {
+            values(b, cnt);
+            for (int j = 0; j < cnt; j++) {
+                double[] before = j == 0 ? y : b[j - 1].y;
+                if (tau + h > minTau && isl.margin(b[j]) < 0) return bisect(tau, before, k, minTau, isl, new Sample());
+                tau += h;
+                if (rate(b[j].y) < REST) {
+                    if (++calm >= 2) return new Hit(tau, Arrays.copyOf(b[j].y, n), false, true);
+                } else {
+                    calm = 0;
+                }
+            }
+            y = b[cnt - 1].y.clone();
+            steps += cnt;
+            if (grow) {
                 k++;
                 steps = 0;
             }

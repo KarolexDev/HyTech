@@ -84,9 +84,15 @@ final class Rig {
 
     /** Applies the queued elements and links in one Change at time t. */
     void commit(double t) {
-        sim.apply(List.of(new GridEdit.Change(List.of(), List.copyOf(specs), List.of(), List.copyOf(links))), t);
+        sim.apply(List.of(take()), t);
+    }
+
+    /** The queued elements and links as one Change (the queue is emptied). */
+    GridEdit.Change take() {
+        GridEdit.Change c = new GridEdit.Change(List.of(), List.copyOf(specs), List.of(), List.copyOf(links));
         specs.clear();
         links.clear();
+        return c;
     }
 
     void set(long id, String key, double value, double t) {

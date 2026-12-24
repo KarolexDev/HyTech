@@ -57,6 +57,12 @@ final class Island {
     private int quick;
     private double minTauUntil = Double.NEGATIVE_INFINITY;
     private final Map<Integer, List<Part>> generators = new HashMap<>();
+    /** The right-hand side of the laws' own drives, for network version {@link #rhsVersion}. */
+    private double[] rhsBase;
+    private int rhsVersion = -1;
+    /** The last full solution handed out, at time {@link #cacheT} (NaN: none). */
+    private double cacheT = Double.NaN;
+    private double[] cacheZ, cacheX;
 
     Island(Sim sim) {
         this.sim = sim;
@@ -140,7 +146,11 @@ final class Island {
 
     /** The canonical right-hand side with the states' drives at x (null: at x = 0). */
     private double[] rhs(double[] x) {
-        double[] rhs = Assembly.rhs(net, 0, false);
+        if (rhsBase == null || rhsVersion != net.version()) {
+            rhsBase = Assembly.rhs(net, 0, false);
+            rhsVersion = net.version();
+        }
+        double[] rhs = rhsBase.clone();
         int[] rs = net.rowStart();
         for (int i = 0; i < states.size(); i++) {
             Part.StateDef s = states.get(i);
@@ -184,6 +194,7 @@ final class Island {
      * Returns true if a piece, a law or the network changed.
      */
     boolean settle(double t) {
+        cacheT = Double.NaN;
         boolean any = false;
         for (int round = 0; round < 80; round++) {
             double[] x = collect();
@@ -219,6 +230,11 @@ final class Island {
                 p.sendLook(t);
             }
             lastZ = z;
+            if (t == t0) {
+                cacheT = t;
+                cacheZ = z;
+                cacheX = x;
+            }
             return any;
         }
         LOG.log(System.Logger.Level.WARNING, "hydro grid {0}: pieces do not settle at t={1}", sim.world, t);
@@ -370,6 +386,7 @@ final class Island {
     /** Moves the base time to t: the stored quantities take their closed-form values. */
     void rebase(double t) {
         if (t == t0) return;
+        cacheT = Double.NaN;
         double[] x = stateAt(t);
         for (int i = 0; i < x.length && i < states.size(); i++) {
             Part.StateDef s = states.get(i);
@@ -448,14 +465,22 @@ final class Island {
                 + " elements stopped", e);
         frozen = true;
         seg = null;
+        cacheT = Double.NaN;
         next = Double.POSITIVE_INFINITY;
     }
 
-    /** The full solution at time t (no side effects). */
+    /** The full solution at time t (no side effects but a cache: queries of one tick solve once). */
     double[] solutionAt(double t, double[][] xOut) {
-        double[] x = stateAt(t);
-        xOut[0] = x;
-        if (frozen) return lastZ;
-        return solveAt(x);
+        if (frozen) {
+            xOut[0] = stateAt(t);
+            return lastZ;
+        }
+        if (t != cacheT) {
+            cacheX = stateAt(t);
+            cacheZ = solveAt(cacheX);
+            cacheT = t;
+        }
+        xOut[0] = cacheX;
+        return cacheZ;
     }
 }

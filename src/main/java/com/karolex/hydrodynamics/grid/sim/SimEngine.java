@@ -15,7 +15,8 @@ import com.karolex.hydrodynamics.grid.api.WorldSink;
  * The engine of one world on its own daemon thread "hydro-grid-&lt;world&gt;". Edits, queries and
  * the close request go through one queue. The thread waits until the next event (or a command),
  * drains the queue, applies all edits at the current time and settles once, then answers the
- * queries; after every batch with edits or events it builds a new snapshot. Nothing runs per tick.
+ * queries; after edits or events it builds a new snapshot as soon as the queue is empty (at least
+ * once a second under steady load). Nothing runs per tick.
  */
 final class SimEngine implements GridEngine {
     private static final System.Logger LOG = System.getLogger("hydro-grid");
@@ -35,6 +36,9 @@ final class SimEngine implements GridEngine {
     private final Thread thread;
     private final Snapshot.Saved saved;
     private volatile byte[] snap;
+    /** Edits or events since the last snapshot; when that was written (System.nanoTime). */
+    private boolean stale;
+    private long snapAt;
     private volatile boolean closed;
 
     SimEngine(String world, byte[] restore, WorldSink sink, Clock clock) {
@@ -133,7 +137,11 @@ final class SimEngine implements GridEngine {
         for (Object o : rest) if (o instanceof Ask<?> a) a.future().completeExceptionally(new IllegalStateException("engine closed"));
     }
 
-    /** One batch: edits, events, snapshot, answers. False once closed. */
+    /**
+     * One batch: edits, events, answers, then the snapshot. The snapshot is written once the queue is
+     * empty (or a second after the last one under steady load), so that queries never wait for it.
+     * False once closed.
+     */
     private boolean step(List<Object> batch) {
         double now = clock.now();
         long events = sim.events;
@@ -148,15 +156,18 @@ final class SimEngine implements GridEngine {
         }
         if (!edits.isEmpty()) sim.apply(edits, now);
         else sim.advance(now);
-        if (!edits.isEmpty() || sim.events != events) {
+        for (Ask<?> a : asks) answer(a, now);
+        if (resend) sim.resendLooks();
+        if (!edits.isEmpty() || sim.events != events) stale = true;
+        if (stale && (close || queue.isEmpty() || System.nanoTime() - snapAt > 1_000_000_000L)) {
             try {
                 snap = Snapshot.write(sim);
             } catch (RuntimeException e) {
                 LOG.log(System.Logger.Level.ERROR, "hydro grid " + sim.world + ": snapshot failed", e);
             }
+            stale = false;
+            snapAt = System.nanoTime();
         }
-        for (Ask<?> a : asks) answer(a, now);
-        if (resend) sim.resendLooks();
         return !close;
     }
 
