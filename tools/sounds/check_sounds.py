@@ -31,6 +31,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True  # no __pycache__ in the repo (python -I ignores PYTHONDONTWRITEBYTECODE)
 import make_sounds as ms  # noqa: E402  (shared loudness and seam measurements, the target table)
 
 ROOT = ms.ROOT
