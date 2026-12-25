@@ -54,6 +54,8 @@ hytaleTools {
     mainClass = property("main_class").toString()
     includesPack = property("includes_pack").toString().toBoolean()
     disabledByDefault = property("disabled_by_default").toString().toBoolean()
+    // The lines between poles are drawn with the beam plugin; it must load before this mod.
+    manifestOptionalDependencies = "Hytale:Beam=*"
 
     // Don't build the large hytale-assets.jar from Assets.zip for the IDE.
     generateAssetsBinary = false
