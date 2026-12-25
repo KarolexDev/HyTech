@@ -1,0 +1,164 @@
+"""Checks the written assets: every reference exists, every texture rectangle lies on its sheet, every kind has
+its block, and lists our files that nothing uses. python tools/hytech/check.py [Assets.zip list as text file]"""
+import glob
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hytech.base import read_png  # noqa: E402
+from hytech.emit import COMMON, IDS, JAVA_API, ROOT, SERVER, PORTS, DIRS, TAGS, ports_of  # noqa: E402
+from hytech.kit import face_px  # noqa: E402
+
+bad, used, sizes = [], set(), {}
+vanilla = set(l.strip() for l in open(sys.argv[1], encoding='utf-8')) if len(sys.argv) > 1 else None
+
+
+def load(p):
+    return json.load(open(p, encoding='utf-8'))
+
+
+def exists(path, by):
+    used.add(path)
+    if os.path.exists(os.path.join(COMMON, path)):
+        return True
+    if vanilla is not None and 'Common/' + path not in vanilla:
+        bad.append(f'{by}: missing {path}')
+    return False
+
+
+def server_ids(folder):
+    out = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(SERVER, folder, '**', '*.json'), recursive=True)}
+    return out | ({v.split('/')[-1][:-5] for v in vanilla if v.startswith('Server/' + folder) and v.endswith('.json')} if vanilla else set())
+
+
+items, sounds, hit = server_ids('Item/Items'), server_ids('Audio/SoundEvents'), server_ids('Item/Block/Hitboxes')
+hit.add('Full')  # built into the server
+resources = server_ids('Item/ResourceTypes')
+roots, templates = server_ids('Item/RootInteractions'), server_ids('Item/CustomConnectedBlockTemplates')
+lang = open(os.path.join(SERVER, 'Languages', 'en-US', 'server.lang'), encoding='utf-8').read()
+models = {}
+
+
+def pair(model, texture, by):
+    ok = exists(texture, by) and exists(model, by)
+    exists(model, by), exists(texture, by)
+    if not ok:
+        return
+    if texture not in sizes:
+        im = read_png(os.path.join(COMMON, texture))
+        sizes[texture] = im.shape[1], im.shape[0]
+        if im.shape[0] % 32 or im.shape[1] % 32:
+            bad.append(f'{texture}: size {im.shape[1]}x{im.shape[0]} is not a multiple of 32')
+    if (model, texture) in models:
+        return
+    W, H = sizes[texture]
+    count = 0
+
+    def walk(n):
+        nonlocal count
+        count += 1
+        s = n['shape']
+        if s['type'] == 'box':
+            z = s['settings']['size']
+            for f, l in s['textureLayout'].items():
+                w, h = face_px((z['x'], z['y'], z['z']), f)
+                x, y = l['offset']['x'], l['offset']['y']
+                if not l.get('angle') and not l['mirror']['x'] and not l['mirror']['y'] and (x < 0 or y < 0 or x + w > W or y + h > H):
+                    bad.append(f'{model}: {n["name"]} {f} leaves the texture')
+        for c in n.get('children', []):
+            walk(c)
+    for n in load(os.path.join(COMMON, model))['nodes']:
+        walk(n)
+    models[model, texture] = count
+    if count > 255:
+        bad.append(f'{model}: {count} nodes')
+
+
+def names(model):
+    out = set()
+
+    def walk(n):
+        out.add(n['name'])
+        for c in n.get('children', []):
+            walk(c)
+    for n in load(os.path.join(COMMON, model))['nodes']:
+        walk(n)
+    return out
+
+
+kinds = set()
+for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.json'))):
+    j = load(path)
+    bid = os.path.basename(path)[:-5]
+    for k in ('name', 'description'):
+        if f'items.{bid}.{k} = ' not in lang:
+            bad.append(f'{bid}: no {k}')
+    exists(j['Icon'], bid)
+    if 'Model' in j:
+        pair(j['Model'], j['Texture'], bid)
+    for i in j.get('Recipe', {}).get('Input', []):
+        if 'ItemId' in i and i['ItemId'] not in items:
+            bad.append(f'{bid}: recipe needs unknown {i["ItemId"]}')
+        if 'ResourceTypeId' in i and vanilla and i['ResourceTypeId'] not in resources:
+            bad.append(f'{bid}: recipe needs unknown resource {i["ResourceTypeId"]}')
+    for r in j.get('Interactions', {}).values():
+        if isinstance(r, str) and r not in roots and vanilla:
+            bad.append(f'{bid}: unknown interaction {r}')
+    bt = j.get('BlockType')
+    if not bt:
+        continue
+    kind = bt['BlockEntity']['Components'][IDS['COMPONENT']]['Kind']
+    kinds.add(kind)
+    if vanilla and bt['HitboxType'] not in hit:
+        bad.append(f'{bid}: unknown hitbox {bt["HitboxType"]}')
+    t = bt['ConnectedBlockRuleSet']['TemplateShapeAssetId']
+    if t not in templates:
+        bad.append(f'{bid}: unknown template {t}')
+    if t.startswith('HyTech_Ports_') and t in templates:
+        have = load(os.path.join(SERVER, 'Item', 'CustomConnectedBlockTemplates', t + '.json'))['Shapes']['Ports']['FaceTags']
+        want = ports_of(kind, bt['BlockEntity']['Components'][IDS['COMPONENT']].get('Params'), t.endswith('_Long'))
+        if have != {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in want.items()}:
+            bad.append(f'{bid}: template {t} does not fit its ports')
+    states = bt.get('State', {}).get('Definitions', {})
+    for look, s in [('', bt)] + list(states.items()):
+        by = f'{bid} {look}'
+        model = s.get('CustomModel', bt['CustomModel'])
+        pair(model, s.get('CustomModelTexture', bt['CustomModelTexture'])[0]['Texture'], by)
+        if s.get('CustomModelAnimation') and exists(s['CustomModelAnimation'], by):
+            for n in load(os.path.join(COMMON, s['CustomModelAnimation']))['nodeAnimations']:
+                if n not in names(model):
+                    bad.append(f'{by}: animation moves unknown node {n}')
+        if vanilla and s.get('HitboxType', 'Full') not in hit:
+            bad.append(f'{by}: unknown hitbox {s["HitboxType"]}')
+        for k in ('AmbientSoundEventId', 'InteractionSoundEventId'):
+            if s.get(k) and s[k] not in sounds:
+                bad.append(f'{by}: unknown sound {s[k]}')
+    for v in bt['ConnectedBlockRuleSet']['TemplateShapeBlockPatterns'].values():
+        for b in v.split(','):
+            m = re.fullmatch(r'\*' + bid + r'_State_Definitions_(\w+)', b)
+            if b != bid and not (m and m.group(1) in states):
+                bad.append(f'{bid}: template names unknown {b}')
+
+src = open(os.path.join(JAVA_API, 'ElementKind.java'), encoding='utf-8').read()
+for kid, block in re.findall(r'^ {4}[A-Z_]+\("(\w+)", Domain\.\w+, Ids\.(\w+)', src, re.M):
+    if IDS[block] not in items:
+        bad.append(f'kind {kid}: no block {IDS[block]}')
+for p in glob.glob(os.path.join(SERVER, 'BlockTypeList', 'HyTech_*.json')):
+    for b in load(p)['Blocks']:
+        if b.lstrip('*').split('_State_')[0] not in items:
+            bad.append(f'{os.path.basename(p)}: unknown {b}')
+
+unused = []
+for d in ('Blocks/HyTech', 'Items/HyTech', 'Icons/ItemsGenerated'):
+    for p in glob.glob(os.path.join(COMMON, d, '**', '*.*'), recursive=True):
+        r = os.path.relpath(p, COMMON).replace(os.sep, '/')
+        if r not in used and 'Debug_' not in r:
+            unused.append(r)
+have = {t for p in glob.glob(os.path.join(SERVER, 'Item', 'Items', '*.json')) for t in re.findall(r'"TemplateShapeAssetId": "(\w+)"', open(p, encoding='utf-8').read())}
+unused += ['template ' + t for t in templates if t.startswith('HyTech_') and t not in have]
+print('\n'.join(bad))
+print('\n'.join('unused ' + u for u in unused))
+print(f'{len(models)} models, {len(sizes)} textures, {len(kinds)} kinds, {len(bad)} problems, {len(unused)} unused files')
+sys.exit(bool(bad))

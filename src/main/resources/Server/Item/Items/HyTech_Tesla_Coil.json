@@ -1,0 +1,139 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Tesla_Coil.name",
+    "Description": "server.items.HyTech_Tesla_Coil.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Tesla_Coil.png",
+  "Categories": [
+    "HyTech.Devices"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "HyTech_Copper_Coil",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 5
+      },
+      {
+        "ItemId": "HyTech_Circuit",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Tesla_Coil",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Tesla_Coil"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#727480",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "TeslaCoil"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_TeslaCoil",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Tesla_Coil,*HyTech_Tesla_Coil_State_Definitions_Off,*HyTech_Tesla_Coil_State_Definitions_On"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        },
+        "On": {
+          "CustomModel": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_On.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Tesla_Coil/Tesla_Coil_On.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Tesla_Loop",
+          "Light": {
+            "Color": "#79e",
+            "Radius": 0
+          }
+        }
+      }
+    },
+    "TextureComputedColor": "#727480"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.267,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

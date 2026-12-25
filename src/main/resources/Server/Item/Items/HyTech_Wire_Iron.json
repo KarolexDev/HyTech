@@ -1,0 +1,360 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Wire_Iron.name",
+    "Description": "server.items.HyTech_Wire_Iron.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Wire_Iron.png",
+  "Categories": [
+    "HyTech.Cables"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 8
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_Disconnected.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Chain_5_Disconnected",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Wire_Iron"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#b8b6b8",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Wire",
+          "Params": {
+            "r": 0.06,
+            "maxCurrent": 25.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Wire_Iron_Template",
+      "TemplateShapeBlockPatterns": {
+        "Disconnected": "HyTech_Wire_Iron",
+        "StubUp": "*HyTech_Wire_Iron_State_Definitions_Stubup",
+        "StubDown": "*HyTech_Wire_Iron_State_Definitions_Stubdown",
+        "StubSide": "*HyTech_Wire_Iron_State_Definitions_Stubside",
+        "IFlat": "*HyTech_Wire_Iron_State_Definitions_Iflat",
+        "IVert": "*HyTech_Wire_Iron_State_Definitions_Ivert",
+        "LUp": "*HyTech_Wire_Iron_State_Definitions_Lup",
+        "LDown": "*HyTech_Wire_Iron_State_Definitions_Ldown",
+        "LFlat": "*HyTech_Wire_Iron_State_Definitions_Lflat",
+        "TUp": "*HyTech_Wire_Iron_State_Definitions_Tup",
+        "TDown": "*HyTech_Wire_Iron_State_Definitions_Tdown",
+        "TFlat": "*HyTech_Wire_Iron_State_Definitions_Tflat",
+        "TSide": "*HyTech_Wire_Iron_State_Definitions_Tside",
+        "TCurvedUp": "*HyTech_Wire_Iron_State_Definitions_Tcurvedup",
+        "TCurvedDown": "*HyTech_Wire_Iron_State_Definitions_Tcurveddown",
+        "XUp": "*HyTech_Wire_Iron_State_Definitions_Xup",
+        "XDown": "*HyTech_Wire_Iron_State_Definitions_Xdown",
+        "XCurved": "*HyTech_Wire_Iron_State_Definitions_Xcurved",
+        "XFlat": "*HyTech_Wire_Iron_State_Definitions_Xflat",
+        "XSide": "*HyTech_Wire_Iron_State_Definitions_Xside",
+        "XTUp": "*HyTech_Wire_Iron_State_Definitions_XTup",
+        "XTDown": "*HyTech_Wire_Iron_State_Definitions_XTdown",
+        "XTSide": "*HyTech_Wire_Iron_State_Definitions_XTside",
+        "FullyConnected": "*HyTech_Wire_Iron_State_Definitions_Fullyconnected"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Stubup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_StubUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_StubUp"
+        },
+        "Stubdown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_StubDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_StubDown"
+        },
+        "Stubside": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_StubSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_StubSide"
+        },
+        "Iflat": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_IFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_IFlat"
+        },
+        "Ivert": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_IVert.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_IVert"
+        },
+        "Lup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_LUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_LUp"
+        },
+        "Ldown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_LDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_LDown"
+        },
+        "Lflat": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_LFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_LFlat"
+        },
+        "Tup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TUp"
+        },
+        "Tdown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TDown"
+        },
+        "Tflat": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TFlat"
+        },
+        "Tside": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TSide"
+        },
+        "Tcurvedup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TCurvedUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TCurvedUp"
+        },
+        "Tcurveddown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_TCurvedDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_TCurvedDown"
+        },
+        "Xup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XUp"
+        },
+        "Xdown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XDown"
+        },
+        "Xcurved": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XCurved.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XCurved"
+        },
+        "Xflat": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XFlat"
+        },
+        "Xside": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XSide"
+        },
+        "XTup": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XTUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XTUp"
+        },
+        "XTdown": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XTDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XTDown"
+        },
+        "XTside": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_XTSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_XTSide"
+        },
+        "Fullyconnected": {
+          "CustomModel": "Blocks/HyTech/Wire/Wire_Bare_FullyConnected.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wire/Wire_Bare_Iron.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_5_FullyConnected"
+        }
+      }
+    },
+    "TextureComputedColor": "#b8b6b8"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

@@ -1,0 +1,109 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Pole_Large.name",
+    "Description": "server.items.HyTech_Pole_Large.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Pole_Large.png",
+  "Categories": [
+    "HyTech.Cables"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 6
+      },
+      {
+        "ResourceTypeId": "Rock",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Pole/Pole_Large.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Pole/Pole_Large_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Pole_Large",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Pole_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#506342",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Pole",
+          "Params": {
+            "phases": 3.0,
+            "lineHeight": 4.5625,
+            "lineSpread": 0.6875
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Pole",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Pole_Large"
+      }
+    },
+    "TextureComputedColor": "#506342"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.133,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

@@ -1,10 +1,10 @@
-"""Synthesize the Hydrodynamics sound effects.
+"""Synthesize the HyTech sound effects.
 
 Every sound is built from numpy noise, sinusoids and filters with fixed seeds, so a run always
 writes the same files. The script writes 32-bit float WAVs to a scratch folder, encodes them with
 ffmpeg (libvorbis, mono, 48 kHz, 96 kbit/s like the game's own sounds) into
-src/main/resources/Common/Sounds/Hydrodynamics/, and with --json also writes the SoundEvent JSON
-files into src/main/resources/Server/Audio/SoundEvents/Hydrodynamics/.
+src/main/resources/Common/Sounds/HyTech/, and with --json also writes the SoundEvent JSON
+files into src/main/resources/Server/Audio/SoundEvents/HyTech/.
 
 Loudness: each event has a target loudness (LUFS, ITU-R BS.1770 integrated, measured on the file
 plus the event's layer Volume), matched to comparable vanilla sounds. The file is normalized to
@@ -36,9 +36,9 @@ from scipy.signal import butter, lfilter, sosfilt
 
 SR = 48000
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-OGG_DIR = os.path.join(ROOT, "src", "main", "resources", "Common", "Sounds", "Hydrodynamics")
-JSON_DIR = os.path.join(ROOT, "src", "main", "resources", "Server", "Audio", "SoundEvents", "Hydrodynamics")
-ASSET_PREFIX = "Sounds/Hydrodynamics/"  # file paths in SoundEvent JSON are relative to Common/
+OGG_DIR = os.path.join(ROOT, "src", "main", "resources", "Common", "Sounds", "HyTech")
+JSON_DIR = os.path.join(ROOT, "src", "main", "resources", "Server", "Audio", "SoundEvents", "HyTech")
+ASSET_PREFIX = "Sounds/HyTech/"  # file paths in SoundEvent JSON are relative to Common/
 PEAK_CEILING_DB = -1.0
 
 
@@ -885,76 +885,76 @@ class Sfx:
 
 
 SOUNDS: list[Sfx] = [
-    Sfx("SFX_Hydro_Generator_Slow_Loop", ["Generator_Slow_Loop"], lambda r: make_generator("Slow", r), True,
+    Sfx("SFX_HyTech_Generator_Slow_Loop", ["Generator_Slow_Loop"], lambda r: make_generator("Slow", r), True,
         -45.0, 3, 16, 4, design="22.5 Hz rotor whir, 45 Hz hum with weak harmonics, quiet"),
-    Sfx("SFX_Hydro_Generator_Normal_Loop", ["Generator_Normal_Loop"], lambda r: make_generator("Normal", r), True,
+    Sfx("SFX_HyTech_Generator_Normal_Loop", ["Generator_Normal_Loop"], lambda r: make_generator("Normal", r), True,
         -41.0, 3, 16, 4, design="25 Hz rotor whir, clear 50/100 Hz hum, brush hiss"),
-    Sfx("SFX_Hydro_Generator_Fast_Loop", ["Generator_Fast_Loop"], lambda r: make_generator("Fast", r), True,
+    Sfx("SFX_HyTech_Generator_Fast_Loop", ["Generator_Fast_Loop"], lambda r: make_generator("Fast", r), True,
         -38.0, 3, 16, 4, design="35 Hz rotor whir, 70/140 Hz hum, faint 1050 Hz slot whine"),
-    Sfx("SFX_Hydro_Pump_Loop", ["Pump_Loop"], make_pump, True,
+    Sfx("SFX_HyTech_Pump_Loop", ["Pump_Loop"], make_pump, True,
         -40.0, 3, 14, 6, pitch=(-1.0, 1.0), min_volume=-1.0,
         design="3.5 Hz piston thumps with valve clacks, water surges and bubbles"),
-    Sfx("SFX_Hydro_Electric_Buzz_Loop", ["Electric_Buzz_Loop"], make_buzz, True,
+    Sfx("SFX_HyTech_Electric_Buzz_Loop", ["Electric_Buzz_Loop"], make_buzz, True,
         -41.0, 2, 12, 6, pitch=(-0.5, 0.5), min_volume=-1.0, loop_len=3.0,
         design="120 Hz harmonic buzz, arc sizzle gated at 120 Hz, flicker and crackles"),
-    Sfx("SFX_Hydro_Water_Flow_Low_Loop", ["Water_Flow_Low_Loop"], lambda r: make_water("Low", r), True,
+    Sfx("SFX_HyTech_Water_Flow_Low_Loop", ["Water_Flow_Low_Loop"], lambda r: make_water("Low", r), True,
         -48.0, 2, 12, 8, pitch=(-2.0, 2.0), min_volume=-1.5,
         design="dark pipe rush (110-1000 Hz) with gurgle modulation, ~6 bubbles/s"),
-    Sfx("SFX_Hydro_Water_Flow_High_Loop", ["Water_Flow_High_Loop"], lambda r: make_water("High", r), True,
+    Sfx("SFX_HyTech_Water_Flow_High_Loop", ["Water_Flow_High_Loop"], lambda r: make_water("High", r), True,
         -42.0, 3, 14, 8, pitch=(-2.0, 2.0), min_volume=-1.5,
         design="bright pipe rush (140-3800 Hz) with spray hiss, ~25 bubbles/s"),
-    Sfx("SFX_Hydro_Zap", ["Zap_01", "Zap_02", "Zap_03"], make_zap, False,
+    Sfx("SFX_HyTech_Zap", ["Zap_01", "Zap_02", "Zap_03"], make_zap, False,
         -23.0, 6, 28, 6, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=2.0,
         design="sharp crack, decaying spark train, short 120 Hz arc buzz"),
-    Sfx("SFX_Hydro_Burnout", ["Burnout_01", "Burnout_02"], make_burnout, False,
+    Sfx("SFX_HyTech_Burnout", ["Burnout_01", "Burnout_02"], make_burnout, False,
         -27.0, 5, 22, 6, pitch=(-1.5, 1.5), min_volume=-1.5,
         design="swelling filament sizzle, glass pop at ~0.7 s, cooling tick"),
-    Sfx("SFX_Hydro_Burst", ["Burst_01", "Burst_02", "Burst_03"], make_burst, False,
+    Sfx("SFX_HyTech_Burst", ["Burst_01", "Burst_02", "Burst_03"], make_burst, False,
         -21.0, 8, 36, 4, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=0.0,
         design="metal crack with pipe ringing and thud, water splash, spray and droplets"),
-    Sfx("SFX_Hydro_Valve_Turn", ["Valve_Turn_01", "Valve_Turn_02", "Valve_Turn_03"], make_valve, False,
+    Sfx("SFX_HyTech_Valve_Turn", ["Valve_Turn_01", "Valve_Turn_02", "Valve_Turn_03"], make_valve, False,
         -29.0, 4, 16, 4, pitch=(-1.5, 1.5), min_volume=-1.5,
         design="short stick-slip metal squeak over thread rumble, soft seating clunk"),
-    Sfx("SFX_Hydro_Switch_Click", ["Switch_Click_01", "Switch_Click_02", "Switch_Click_03"], make_click, False,
+    Sfx("SFX_HyTech_Switch_Click", ["Switch_Click_01", "Switch_Click_02", "Switch_Click_03"], make_click, False,
         -29.0, 3, 14, 6, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
         design="light tick, then the main clack ~28 ms later"),
-    Sfx("SFX_Hydro_Breaker_Trip", ["Breaker_Trip_01", "Breaker_Trip_02", "Breaker_Trip_03"], make_trip, False,
+    Sfx("SFX_HyTech_Breaker_Trip", ["Breaker_Trip_01", "Breaker_Trip_02", "Breaker_Trip_03"], make_trip, False,
         -25.0, 5, 20, 6, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
         design="spring snap with metallic ping, heavier clack ~60 ms later, small bounce"),
-    Sfx("SFX_Hydro_Multimeter_Beep", ["Multimeter_Beep"], make_beep, False,
+    Sfx("SFX_HyTech_Multimeter_Beep", ["Multimeter_Beep"], make_beep, False,
         -31.0, 2, 8, 2,
         design="soft 2 kHz sine, 80 ms, raised-cosine edges"),
-    Sfx("SFX_Hydro_Siren_Loop", ["Siren_Loop"], make_siren, True,
+    Sfx("SFX_HyTech_Siren_Loop", ["Siren_Loop"], make_siren, True,
         -31.0, 10, 48, 3, layer_volume=-6.0,
         design="mechanical siren, 410-710 Hz wail every 2 s, tin horn resonance, rotor breath"),
-    Sfx("SFX_Hydro_Wind_Turbine_Loop", ["Wind_Turbine_Loop"], make_wind_turbine, True,
+    Sfx("SFX_HyTech_Wind_Turbine_Loop", ["Wind_Turbine_Loop"], make_wind_turbine, True,
         -42.0, 6, 28, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
         design="one blade swish per second, 48/96 Hz gear hum, wind, two shaft creaks"),
-    Sfx("SFX_Hydro_Water_Wheel_Loop", ["Water_Wheel_Loop"], make_water_wheel, True,
+    Sfx("SFX_HyTech_Water_Wheel_Loop", ["Water_Wheel_Loop"], make_water_wheel, True,
         -40.0, 4, 20, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
         design="paddle splashes with wooden thuds (1.33 per second), run-off drops, axle creaks"),
-    Sfx("SFX_Hydro_Engine_Loop", ["Engine_Loop"], make_engine, True,
+    Sfx("SFX_HyTech_Engine_Loop", ["Engine_Loop"], make_engine, True,
         -36.0, 4, 24, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
         design="one-cylinder putter at 9 Hz, exhaust puffs, tappets, 54/108 Hz hum"),
-    Sfx("SFX_Hydro_Tesla_Loop", ["Tesla_Loop"], make_tesla, True,
+    Sfx("SFX_HyTech_Tesla_Loop", ["Tesla_Loop"], make_tesla, True,
         -35.0, 5, 28, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
         design="100 Hz spark gap, seven swelling arcs per loop with snaps and crackle"),
-    Sfx("SFX_Hydro_Crank_Loop", ["Crank_Loop"], make_crank, True,
+    Sfx("SFX_HyTech_Crank_Loop", ["Crank_Loop"], make_crank, True,
         -39.0, 3, 14, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
         design="ratchet at 10 clicks per turn, one turn per second, gear grind, handle creak"),
-    Sfx("SFX_Hydro_Wrench", ["Wrench_01", "Wrench_02", "Wrench_03"], make_wrench, False,
+    Sfx("SFX_HyTech_Wrench", ["Wrench_01", "Wrench_02", "Wrench_03"], make_wrench, False,
         -27.0, 4, 16, 4, pitch=(-1.5, 1.5), min_volume=-1.5,
         design="jaw bite, stick-slip nut, iron clank"),
-    Sfx("SFX_Hydro_Cut", ["Cut_01", "Cut_02", "Cut_03"], make_cut, False,
+    Sfx("SFX_HyTech_Cut", ["Cut_01", "Cut_02", "Cut_03"], make_cut, False,
         -27.0, 3, 14, 4, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
         design="blade slide, sharp snap, short wire twang"),
-    Sfx("SFX_Hydro_Refuel", ["Refuel_01", "Refuel_02"], make_refuel, False,
+    Sfx("SFX_HyTech_Refuel", ["Refuel_01", "Refuel_02"], make_refuel, False,
         -27.0, 4, 16, 4, pitch=(-1.0, 1.0), min_volume=-1.5,
         design="lumps of fuel tumbling into an iron box, hatch clank, fire flaring up"),
-    Sfx("SFX_Hydro_Leak", ["Leak_01", "Leak_02"], make_leak, False,  # one-shot: the world repeats it while the pipe leaks
+    Sfx("SFX_HyTech_Leak", ["Leak_01", "Leak_02"], make_leak, False,  # one-shot: the world repeats it while the pipe leaks
         -38.0, 3, 18, 6, pitch=(-1.0, 1.0), min_volume=-1.5,
         design="steady spray hiss over a soft rush, drops on the floor, soft ends"),
-    Sfx("SFX_Hydro_Pipe_Creak", ["Pipe_Creak_01", "Pipe_Creak_02", "Pipe_Creak_03"], make_pipe_creak, False,
+    Sfx("SFX_HyTech_Pipe_Creak", ["Pipe_Creak_01", "Pipe_Creak_02", "Pipe_Creak_03"], make_pipe_creak, False,
         -32.0, 4, 20, 4, pitch=(-2.0, 2.0), min_volume=-2.0,
         design="low stick-slip groans of strained steel, dull knock"),
 ]

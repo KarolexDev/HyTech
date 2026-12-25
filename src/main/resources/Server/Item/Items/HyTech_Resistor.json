@@ -1,0 +1,148 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Resistor.name",
+    "Description": "server.items.HyTech_Resistor.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Resistor.png",
+  "Categories": [
+    "HyTech.Devices"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Charcoal",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Resistor/Resistor_R10.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Resistor/Resistor_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Resistor",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Resistor"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#435864",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Switch_Click",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Resistor"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Resistor",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Resistor,*HyTech_Resistor_State_Definitions_R10,*HyTech_Resistor_State_Definitions_R100,*HyTech_Resistor_State_Definitions_R1000,*HyTech_Resistor_State_Definitions_R1"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "R10": {
+          "CustomModel": "Blocks/HyTech/Resistor/Resistor_R10.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Resistor/Resistor_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "R100": {
+          "CustomModel": "Blocks/HyTech/Resistor/Resistor_R100.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Resistor/Resistor_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "R1000": {
+          "CustomModel": "Blocks/HyTech/Resistor/Resistor_R1000.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Resistor/Resistor_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "R1": {
+          "CustomModel": "Blocks/HyTech/Resistor/Resistor_R1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Resistor/Resistor_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#435864"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

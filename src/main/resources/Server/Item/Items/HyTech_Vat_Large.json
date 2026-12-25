@@ -1,0 +1,156 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Vat_Large.name",
+    "Description": "server.items.HyTech_Vat_Large.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Vat_Large.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 30
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 3
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill0.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Vat_Large",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Vat_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#495f62",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Vat",
+          "Params": {
+            "burstHead": 40.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Vat",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Vat_Large,*HyTech_Vat_Large_State_Definitions_Fill0,*HyTech_Vat_Large_State_Definitions_Fill1,*HyTech_Vat_Large_State_Definitions_Fill2,*HyTech_Vat_Large_State_Definitions_Fill3,*HyTech_Vat_Large_State_Definitions_Fill4"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Fill0": {
+          "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill1": {
+          "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill2": {
+          "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill3": {
+          "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Fill4": {
+          "CustomModel": "Blocks/HyTech/Vat/Vat_Large_Fill4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Vat/Vat_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#495f62"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.267,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

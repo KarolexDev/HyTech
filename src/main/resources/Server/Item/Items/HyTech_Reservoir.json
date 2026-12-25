@@ -1,0 +1,136 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Reservoir.name",
+    "Description": "server.items.HyTech_Reservoir.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Reservoir.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 12
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Reservoir/Reservoir_Full.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Reservoir/Reservoir_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Reservoir",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Reservoir"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#425661",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Valve_Turn",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Reservoir"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Reservoir",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Reservoir,*HyTech_Reservoir_State_Definitions_Full,*HyTech_Reservoir_State_Definitions_Half,*HyTech_Reservoir_State_Definitions_Low"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Full": {
+          "CustomModel": "Blocks/HyTech/Reservoir/Reservoir_Full.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Reservoir/Reservoir_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Half": {
+          "CustomModel": "Blocks/HyTech/Reservoir/Reservoir_Half.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Reservoir/Reservoir_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Low": {
+          "CustomModel": "Blocks/HyTech/Reservoir/Reservoir_Low.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Reservoir/Reservoir_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#425661"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.4,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

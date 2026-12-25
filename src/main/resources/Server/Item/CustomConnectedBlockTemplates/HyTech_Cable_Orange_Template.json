@@ -1,0 +1,3051 @@
+{
+  "ConnectsToOtherMaterials": true,
+  "DefaultShape": "Disconnected",
+  "Shapes": {
+    "Disconnected": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "North": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": []
+    },
+    "StubUp": {
+      "FaceTags": {
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubDown": {
+      "FaceTags": {
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IVert": {
+      "FaceTags": {
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LUp": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LDown": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LFlat": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedUp": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedDown": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XCurved": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "North": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "North": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "North": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTSide": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FullyConnected": {
+      "FaceTags": {
+        "East": [
+          "HyTechCableOrange"
+        ],
+        "West": [
+          "HyTechCableOrange"
+        ],
+        "South": [
+          "HyTechCableOrange"
+        ],
+        "North": [
+          "HyTechCableOrange"
+        ],
+        "Up": [
+          "HyTechCableOrange"
+        ],
+        "Down": [
+          "HyTechCableOrange"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "CableConnection",
+                  "HyTechCablePlain",
+                  "HyTechCableOrange"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Cable_Orange_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

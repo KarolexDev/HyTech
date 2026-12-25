@@ -1,0 +1,330 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Bulb.name",
+    "Description": "server.items.HyTech_Bulb.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Bulb.png",
+  "Categories": [
+    "HyTech.Devices"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Charcoal",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 2
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Bulb/Bulb_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Bulb",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Bulb"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#c2a859",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Bulb"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Bulb",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Bulb,*HyTech_Bulb_State_Definitions_Off,*HyTech_Bulb_State_Definitions_L1,*HyTech_Bulb_State_Definitions_L2,*HyTech_Bulb_State_Definitions_L3,*HyTech_Bulb_State_Definitions_L4,*HyTech_Bulb_State_Definitions_L5,*HyTech_Bulb_State_Definitions_L6,*HyTech_Bulb_State_Definitions_L7,*HyTech_Bulb_State_Definitions_L8,*HyTech_Bulb_State_Definitions_L9,*HyTech_Bulb_State_Definitions_L10,*HyTech_Bulb_State_Definitions_L11,*HyTech_Bulb_State_Definitions_L12,*HyTech_Bulb_State_Definitions_L13,*HyTech_Bulb_State_Definitions_L14,*HyTech_Bulb_State_Definitions_L15,*HyTech_Bulb_State_Definitions_Burnt"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        },
+        "L1": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#111",
+            "Radius": 0
+          }
+        },
+        "L2": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#222",
+            "Radius": 0
+          }
+        },
+        "L3": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#333",
+            "Radius": 0
+          }
+        },
+        "L4": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#443",
+            "Radius": 0
+          }
+        },
+        "L5": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#554",
+            "Radius": 0
+          }
+        },
+        "L6": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#665",
+            "Radius": 0
+          }
+        },
+        "L7": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#776",
+            "Radius": 0
+          }
+        },
+        "L8": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#887",
+            "Radius": 0
+          }
+        },
+        "L9": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#998",
+            "Radius": 0
+          }
+        },
+        "L10": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#aa9",
+            "Radius": 0
+          }
+        },
+        "L11": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#bba",
+            "Radius": 0
+          }
+        },
+        "L12": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#cca",
+            "Radius": 0
+          }
+        },
+        "L13": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_HyTech_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#ddb",
+            "Radius": 0
+          }
+        },
+        "L14": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_HyTech_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#eec",
+            "Radius": 0
+          }
+        },
+        "L15": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Glow5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "AmbientSoundEventId": "SFX_HyTech_Electric_Buzz_Loop",
+          "Light": {
+            "Color": "#ffd",
+            "Radius": 0
+          }
+        },
+        "Burnt": {
+          "CustomModel": "Blocks/HyTech/Bulb/Bulb_Burnt.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Bulb/Bulb_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        }
+      }
+    },
+    "TextureComputedColor": "#c2a859"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

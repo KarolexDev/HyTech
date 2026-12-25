@@ -1,0 +1,167 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Wind_Turbine.name",
+    "Description": "server.items.HyTech_Wind_Turbine.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Wind_Turbine.png",
+  "Categories": [
+    "HyTech.Generators"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 12
+      },
+      {
+        "ItemId": "HyTech_Copper_Coil",
+        "Quantity": 3
+      },
+      {
+        "ItemId": "HyTech_Magnet",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Wind_Turbine",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Wind_Turbine"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#b6b4b6",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "WindTurbine",
+          "Params": {
+            "phases": 3.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_WindTurbine",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Wind_Turbine,*HyTech_Wind_Turbine_State_Definitions_Off,*HyTech_Wind_Turbine_State_Definitions_Slow,*HyTech_Wind_Turbine_State_Definitions_Normal,*HyTech_Wind_Turbine_State_Definitions_Fast"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Slow": {
+          "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 0.35,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Wind_Turbine_Loop"
+        },
+        "Normal": {
+          "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Wind_Turbine_Loop"
+        },
+        "Fast": {
+          "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 2.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Wind_Turbine_Loop"
+        }
+      }
+    },
+    "TextureComputedColor": "#b6b4b6"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.16,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

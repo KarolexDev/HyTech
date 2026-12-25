@@ -1,0 +1,175 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Generator_Large.name",
+    "Description": "server.items.HyTech_Generator_Large.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Generator_Large.png",
+  "Categories": [
+    "HyTech.Generators"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 40
+      },
+      {
+        "ItemId": "HyTech_Copper_Coil",
+        "Quantity": 16
+      },
+      {
+        "ItemId": "HyTech_Magnet",
+        "Quantity": 8
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 8
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Generator_Large",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Generator_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#42575e",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Generator",
+          "Params": {
+            "phases": 3.0,
+            "inertia": 15.0,
+            "emfPerFlow": 0.97,
+            "freqPerFlow": 0.2,
+            "r": 0.22,
+            "friction": 0.065,
+            "rInternal": 0.006,
+            "maxPower": 500000.0,
+            "burstHead": 400.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Generator_Long",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Generator_Large,*HyTech_Generator_Large_State_Definitions_Off,*HyTech_Generator_Large_State_Definitions_Slow,*HyTech_Generator_Large_State_Definitions_Normal,*HyTech_Generator_Large_State_Definitions_Fast"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Slow": {
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Slow.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 0.5,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Generator_Slow_Loop"
+        },
+        "Normal": {
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Normal.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 1.2,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Generator_Normal_Loop"
+        },
+        "Fast": {
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Fast.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 2.5,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Generator_Fast_Loop"
+        }
+      }
+    },
+    "TextureComputedColor": "#42575e"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.114,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

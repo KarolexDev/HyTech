@@ -1,0 +1,149 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Flow_Source.name",
+    "Description": "server.items.HyTech_Flow_Source.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Flow_Source.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Flow_Source/Flow_Source_Q5.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Flow_Source/Flow_Source_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Flow_Source"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#3b4e37",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Switch_Click",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "FlowSource"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_FlowSource",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Flow_Source,*HyTech_Flow_Source_State_Definitions_Q5,*HyTech_Flow_Source_State_Definitions_Q20,*HyTech_Flow_Source_State_Definitions_Q50,*HyTech_Flow_Source_State_Definitions_Q1"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Q5": {
+          "CustomModel": "Blocks/HyTech/Flow_Source/Flow_Source_Q5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Flow_Source/Flow_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Q20": {
+          "CustomModel": "Blocks/HyTech/Flow_Source/Flow_Source_Q20.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Flow_Source/Flow_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Q50": {
+          "CustomModel": "Blocks/HyTech/Flow_Source/Flow_Source_Q50.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Flow_Source/Flow_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Q1": {
+          "CustomModel": "Blocks/HyTech/Flow_Source/Flow_Source_Q1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Flow_Source/Flow_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#3b4e37"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

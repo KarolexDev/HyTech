@@ -1,0 +1,93 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Rubber_Gloves.name",
+    "Description": "server.items.HyTech_Rubber_Gloves.description"
+  },
+  "Categories": [
+    "HyTech.Tools"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/HyTech_Rubber_Gloves.png",
+  "Model": "Items/HyTech/Rubber_Gloves/Rubber_Gloves.blockymodel",
+  "Texture": "Items/HyTech/Rubber_Gloves/Rubber_Gloves_Texture.png",
+  "PlayerAnimationsId": "Block",
+  "MaxStack": 1,
+  "Tags": {
+    "Type": [
+      "Armor"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Armor_Leather",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Leather_Light",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Fibre",
+        "Quantity": 4
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  },
+  "Interactions": {
+    "Primary": {
+      "Interactions": [
+        {
+          "Type": "EquipItem"
+        }
+      ]
+    },
+    "Secondary": {
+      "Interactions": [
+        {
+          "Type": "EquipItem"
+        }
+      ]
+    }
+  },
+  "Armor": {
+    "ArmorSlot": "Hands",
+    "BaseDamageResistance": 0,
+    "CosmeticsToHide": [
+      "Gloves"
+    ],
+    "DamageResistance": {
+      "Physical": [
+        {
+          "Amount": 0.01,
+          "CalculationType": "Percent"
+        }
+      ]
+    }
+  }
+}

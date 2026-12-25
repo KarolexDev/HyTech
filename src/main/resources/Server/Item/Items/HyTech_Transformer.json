@@ -1,0 +1,136 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Transformer.name",
+    "Description": "server.items.HyTech_Transformer.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Transformer.png",
+  "Categories": [
+    "HyTech.Devices"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "HyTech_Copper_Coil",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Transformer/Transformer_N10.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Transformer/Transformer_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Transformer",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Transformer"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#414341",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Switch_Click",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Transformer"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Transformer",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Transformer,*HyTech_Transformer_State_Definitions_N10,*HyTech_Transformer_State_Definitions_N5,*HyTech_Transformer_State_Definitions_N2"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "N10": {
+          "CustomModel": "Blocks/HyTech/Transformer/Transformer_N10.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Transformer/Transformer_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "N5": {
+          "CustomModel": "Blocks/HyTech/Transformer/Transformer_N5.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Transformer/Transformer_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "N2": {
+          "CustomModel": "Blocks/HyTech/Transformer/Transformer_N2.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Transformer/Transformer_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#414341"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.4,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

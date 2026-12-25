@@ -1,0 +1,2775 @@
+{
+  "ConnectsToOtherMaterials": true,
+  "DefaultShape": "Disconnected",
+  "Shapes": {
+    "Disconnected": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "North": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": []
+    },
+    "StubUp": {
+      "FaceTags": {
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubDown": {
+      "FaceTags": {
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubSide": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IFlat": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IVert": {
+      "FaceTags": {
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LUp": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LDown": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LFlat": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TUp": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TDown": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TFlat": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TSide": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedUp": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedDown": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XUp": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XDown": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XCurved": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XFlat": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "North": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XSide": {
+      "FaceTags": {
+        "West": [
+          "PipeConnection"
+        ],
+        "East": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTUp": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "North": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTDown": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "North": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTSide": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FullyConnected": {
+      "FaceTags": {
+        "East": [
+          "PipeConnection"
+        ],
+        "West": [
+          "PipeConnection"
+        ],
+        "South": [
+          "PipeConnection"
+        ],
+        "North": [
+          "PipeConnection"
+        ],
+        "Up": [
+          "PipeConnection"
+        ],
+        "Down": [
+          "PipeConnection"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "PipeConnection"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Pipe_Bronze_Ruptured_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

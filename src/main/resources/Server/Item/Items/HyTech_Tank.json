@@ -1,0 +1,333 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Tank.name",
+    "Description": "server.items.HyTech_Tank.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Tank.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH0.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Tank"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#3b3940",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Tank"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Tank_Template",
+      "TemplateShapeBlockPatterns": {
+        "SingleH0": "HyTech_Tank",
+        "SingleH1": "*HyTech_Tank_State_Definitions_SingleH1",
+        "SingleH2o": "*HyTech_Tank_State_Definitions_SingleH2o",
+        "SingleH2a": "*HyTech_Tank_State_Definitions_SingleH2a",
+        "SingleH3": "*HyTech_Tank_State_Definitions_SingleH3",
+        "SingleH4": "*HyTech_Tank_State_Definitions_SingleH4",
+        "BottomH0": "*HyTech_Tank_State_Definitions_BottomH0",
+        "BottomH1": "*HyTech_Tank_State_Definitions_BottomH1",
+        "BottomH2o": "*HyTech_Tank_State_Definitions_BottomH2o",
+        "BottomH2a": "*HyTech_Tank_State_Definitions_BottomH2a",
+        "BottomH3": "*HyTech_Tank_State_Definitions_BottomH3",
+        "BottomH4": "*HyTech_Tank_State_Definitions_BottomH4",
+        "MiddleH0": "*HyTech_Tank_State_Definitions_MiddleH0",
+        "MiddleH1": "*HyTech_Tank_State_Definitions_MiddleH1",
+        "MiddleH2o": "*HyTech_Tank_State_Definitions_MiddleH2o",
+        "MiddleH2a": "*HyTech_Tank_State_Definitions_MiddleH2a",
+        "MiddleH3": "*HyTech_Tank_State_Definitions_MiddleH3",
+        "MiddleH4": "*HyTech_Tank_State_Definitions_MiddleH4",
+        "TopH0": "*HyTech_Tank_State_Definitions_TopH0",
+        "TopH1": "*HyTech_Tank_State_Definitions_TopH1",
+        "TopH2o": "*HyTech_Tank_State_Definitions_TopH2o",
+        "TopH2a": "*HyTech_Tank_State_Definitions_TopH2a",
+        "TopH3": "*HyTech_Tank_State_Definitions_TopH3",
+        "TopH4": "*HyTech_Tank_State_Definitions_TopH4"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "SingleH1": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH2o": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH2a": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH3": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "SingleH4": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_SingleH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH0": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH1": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH2o": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH2a": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH3": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "BottomH4": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_BottomH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH0": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH1": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH2o": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH2a": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH3": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "MiddleH4": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_MiddleH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH0": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH0.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH1": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH2o": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH2o.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH2a": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH2a.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH3": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "TopH4": {
+          "CustomModel": "Blocks/HyTech/Tank/Tank_TopH4.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Tank/Tank_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#3b3940"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

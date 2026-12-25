@@ -1,0 +1,3051 @@
+{
+  "ConnectsToOtherMaterials": true,
+  "DefaultShape": "Disconnected",
+  "Shapes": {
+    "Disconnected": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "North": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": []
+    },
+    "StubUp": {
+      "FaceTags": {
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubDown": {
+      "FaceTags": {
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "StubSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "IVert": {
+      "FaceTags": {
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LUp": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LDown": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LFlat": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedUp": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "TCurvedDown": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XCurved": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XFlat": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "North": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XSide": {
+      "FaceTags": {
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTUp": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "North": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTDown": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "North": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "XTSide": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": true
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Exclude",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "FullyConnected": {
+      "FaceTags": {
+        "East": [
+          "HyTechWireWhite"
+        ],
+        "West": [
+          "HyTechWireWhite"
+        ],
+        "South": [
+          "HyTechWireWhite"
+        ],
+        "North": [
+          "HyTechWireWhite"
+        ],
+        "Up": [
+          "HyTechWireWhite"
+        ],
+        "Down": [
+          "HyTechWireWhite"
+        ]
+      },
+      "PatternsToMatchAnyOf": [
+        {
+          "Type": "Custom",
+          "AllowedPatternTransformations": {
+            "IsCardinallyRotatable": false
+          },
+          "RulesToMatch": [
+            {
+              "Position": {
+                "X": -1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "East": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 1,
+                "Y": 0,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "West": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": -1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Up": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 1,
+                "Z": 0
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "Down": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": -1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "South": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            },
+            {
+              "Position": {
+                "X": 0,
+                "Y": 0,
+                "Z": 1
+              },
+              "IncludeOrExclude": "Include",
+              "FaceTags": {
+                "North": [
+                  "WireConnection",
+                  "HyTechWireBare",
+                  "HyTechWireWhite"
+                ]
+              },
+              "BlockTypeLists": [
+                "HyTech_Wire_White_Joins"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

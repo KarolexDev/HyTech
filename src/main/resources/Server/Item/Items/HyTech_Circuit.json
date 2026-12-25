@@ -1,0 +1,60 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Circuit.name",
+    "Description": "server.items.HyTech_Circuit.description"
+  },
+  "Categories": [
+    "HyTech.Parts"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/HyTech_Circuit.png",
+  "Model": "Items/HyTech/Circuit/Circuit.blockymodel",
+  "Texture": "Items/HyTech/Circuit/Circuit_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 100,
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Fibre",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 2
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  }
+}

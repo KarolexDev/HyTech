@@ -1,0 +1,138 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Pump_Large.name",
+    "Description": "server.items.HyTech_Pump_Large.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Pump_Large.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 10
+      },
+      {
+        "ItemId": "HyTech_Copper_Coil",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 3
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Pump_Large/Pump_Large_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Pump_Large/Pump_Large_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Pump_Large",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Pump_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#43585c",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Pump",
+          "Params": {
+            "head": 240.0,
+            "r": 0.005
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Pump",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Pump_Large,*HyTech_Pump_Large_State_Definitions_Off,*HyTech_Pump_Large_State_Definitions_On"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Pump_Large/Pump_Large_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pump_Large/Pump_Large_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "On": {
+          "CustomModel": "Blocks/HyTech/Pump_Large/Pump_Large_On.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pump_Large/Pump_Large_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Pump_Large/Pump_Large_On.blockyanim",
+          "CustomModelAnimationSpeed": 2.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Pump_Loop"
+        }
+      }
+    },
+    "TextureComputedColor": "#43585c"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.267,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

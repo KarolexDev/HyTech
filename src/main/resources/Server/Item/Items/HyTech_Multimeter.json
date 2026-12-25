@@ -1,0 +1,62 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Multimeter.name",
+    "Description": "server.items.HyTech_Multimeter.description"
+  },
+  "Categories": [
+    "HyTech.Tools"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/HyTech_Multimeter.png",
+  "Model": "Items/HyTech/Multimeter/Multimeter.blockymodel",
+  "Texture": "Items/HyTech/Multimeter/Multimeter_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 1,
+  "Tags": {
+    "Type": [
+      "Tool"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  },
+  "Interactions": {
+    "Secondary": "HyTech_Probe"
+  }
+}

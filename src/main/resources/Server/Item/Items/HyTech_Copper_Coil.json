@@ -1,0 +1,56 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Copper_Coil.name",
+    "Description": "server.items.HyTech_Copper_Coil.description"
+  },
+  "Categories": [
+    "HyTech.Parts"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/HyTech_Copper_Coil.png",
+  "Model": "Items/HyTech/Copper_Coil/Copper_Coil.blockymodel",
+  "Texture": "Items/HyTech/Copper_Coil/Copper_Coil_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 100,
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Tree_Sap",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 2
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  }
+}

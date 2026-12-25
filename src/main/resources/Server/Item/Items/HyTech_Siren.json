@@ -1,0 +1,138 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Siren.name",
+    "Description": "server.items.HyTech_Siren.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Siren.png",
+  "Categories": [
+    "HyTech.Devices"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "HyTech_Magnet",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Siren/Siren_Off.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Siren/Siren_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Siren",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Siren"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#423a3f",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Siren"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Siren",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Siren,*HyTech_Siren_State_Definitions_Off,*HyTech_Siren_State_Definitions_On"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Siren/Siren_Off.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Siren/Siren_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        },
+        "On": {
+          "CustomModel": "Blocks/HyTech/Siren/Siren_On.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Siren/Siren_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Siren/Siren_On.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true,
+          "AmbientSoundEventId": "SFX_HyTech_Siren_Loop",
+          "Light": {
+            "Color": "#d32",
+            "Radius": 0
+          }
+        }
+      }
+    },
+    "TextureComputedColor": "#423a3f"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

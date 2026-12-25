@@ -1,0 +1,139 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Thermal_Generator.name",
+    "Description": "server.items.HyTech_Thermal_Generator.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Thermal_Generator.png",
+  "Categories": [
+    "HyTech.Generators"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 3
+      },
+      {
+        "ItemId": "Ingredient_Bar_Silver",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "HyTech_Circuit",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Thermal_Generator/Thermal_Generator.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Thermal_Generator/Thermal_Generator_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Thermal_Generator"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#3b3c38",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "ThermalGenerator"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_ThermalGenerator",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Thermal_Generator,*HyTech_Thermal_Generator_State_Definitions_Off,*HyTech_Thermal_Generator_State_Definitions_On"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Off": {
+          "CustomModel": "Blocks/HyTech/Thermal_Generator/Thermal_Generator.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Thermal_Generator/Thermal_Generator_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": null
+        },
+        "On": {
+          "CustomModel": "Blocks/HyTech/Thermal_Generator/Thermal_Generator_On.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Thermal_Generator/Thermal_Generator_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "Light": {
+            "Color": "#a51",
+            "Radius": 0
+          }
+        }
+      }
+    },
+    "TextureComputedColor": "#3b3c38"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

@@ -7,7 +7,7 @@ Each one is easy to undo; tell me the number if you want it changed.
 3. **Strong pipes:** reinforced pipe bursts at 180 m, high-pressure pipe at 500 m, so that the medium (120 m) and large (400 m) turbine can be fed with a margin.
 4. **Pipe metals are muted**, so that they sit next to the blue-grey steel; gold is ochre, not shiny.
 5. **Valve wheel:** your friend's square wheel, with spokes added (they could not be seen from the front) and kept inside its own block.
-6. **Upright valve** is a block of its own (Hydro_Valve_Vertical).
+6. **Upright valve** is a block of its own (HyTech_Valve_Vertical).
 7. **Hanging lines** are drawn as beams with a sag of 4.5 %. One reel per line; it drops again when you take the line down, but not when the line burns.
 8. **Wrench and phases:** the wrench changes the phase only where a cable with fewer phases touches a three-phase device (or on that cable). Elsewhere it turns the device.
 9. **Cables with different numbers of phases never join.** A one-phase device on a three-phase cable uses L1 (red).

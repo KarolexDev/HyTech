@@ -1,0 +1,369 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Cable_3P_Large.name",
+    "Description": "server.items.HyTech_Cable_3P_Large.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Cable_3P_Large.png",
+  "Categories": [
+    "HyTech.Cables"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "HyTech_Cable_3P_Heavy",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 6
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 2
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ],
+    "OutputQuantity": 4
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_Disconnected.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Chain_7_Disconnected",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Cable_3P_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#36343b",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Cable",
+          "Params": {
+            "r": 0.0004,
+            "maxCurrent": 1000.0,
+            "phases": 3.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Cable_3P_Large_Template",
+      "TemplateShapeBlockPatterns": {
+        "Disconnected": "HyTech_Cable_3P_Large",
+        "StubUp": "*HyTech_Cable_3P_Large_State_Definitions_Stubup",
+        "StubDown": "*HyTech_Cable_3P_Large_State_Definitions_Stubdown",
+        "StubSide": "*HyTech_Cable_3P_Large_State_Definitions_Stubside",
+        "IFlat": "*HyTech_Cable_3P_Large_State_Definitions_Iflat",
+        "IVert": "*HyTech_Cable_3P_Large_State_Definitions_Ivert",
+        "LUp": "*HyTech_Cable_3P_Large_State_Definitions_Lup",
+        "LDown": "*HyTech_Cable_3P_Large_State_Definitions_Ldown",
+        "LFlat": "*HyTech_Cable_3P_Large_State_Definitions_Lflat",
+        "TUp": "*HyTech_Cable_3P_Large_State_Definitions_Tup",
+        "TDown": "*HyTech_Cable_3P_Large_State_Definitions_Tdown",
+        "TFlat": "*HyTech_Cable_3P_Large_State_Definitions_Tflat",
+        "TSide": "*HyTech_Cable_3P_Large_State_Definitions_Tside",
+        "TCurvedUp": "*HyTech_Cable_3P_Large_State_Definitions_Tcurvedup",
+        "TCurvedDown": "*HyTech_Cable_3P_Large_State_Definitions_Tcurveddown",
+        "XUp": "*HyTech_Cable_3P_Large_State_Definitions_Xup",
+        "XDown": "*HyTech_Cable_3P_Large_State_Definitions_Xdown",
+        "XCurved": "*HyTech_Cable_3P_Large_State_Definitions_Xcurved",
+        "XFlat": "*HyTech_Cable_3P_Large_State_Definitions_Xflat",
+        "XSide": "*HyTech_Cable_3P_Large_State_Definitions_Xside",
+        "XTUp": "*HyTech_Cable_3P_Large_State_Definitions_XTup",
+        "XTDown": "*HyTech_Cable_3P_Large_State_Definitions_XTdown",
+        "XTSide": "*HyTech_Cable_3P_Large_State_Definitions_XTside",
+        "FullyConnected": "*HyTech_Cable_3P_Large_State_Definitions_Fullyconnected"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Stubup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_StubUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_StubUp"
+        },
+        "Stubdown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_StubDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_StubDown"
+        },
+        "Stubside": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_StubSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_StubSide"
+        },
+        "Iflat": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_IFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_IFlat"
+        },
+        "Ivert": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_IVert.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_IVert"
+        },
+        "Lup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_LUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_LUp"
+        },
+        "Ldown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_LDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_LDown"
+        },
+        "Lflat": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_LFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_LFlat"
+        },
+        "Tup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TUp"
+        },
+        "Tdown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TDown"
+        },
+        "Tflat": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TFlat"
+        },
+        "Tside": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TSide"
+        },
+        "Tcurvedup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TCurvedUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TCurvedUp"
+        },
+        "Tcurveddown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_TCurvedDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_TCurvedDown"
+        },
+        "Xup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XUp"
+        },
+        "Xdown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XDown"
+        },
+        "Xcurved": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XCurved.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XCurved"
+        },
+        "Xflat": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XFlat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XFlat"
+        },
+        "Xside": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XSide"
+        },
+        "XTup": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XTUp.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XTUp"
+        },
+        "XTdown": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XTDown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XTDown"
+        },
+        "XTside": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_XTSide.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_XTSide"
+        },
+        "Fullyconnected": {
+          "CustomModel": "Blocks/HyTech/Cable/Cable_3P_Large_FullyConnected.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Cable/Cable_3P_Large.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_7_FullyConnected"
+        }
+      }
+    },
+    "TextureComputedColor": "#36343b"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

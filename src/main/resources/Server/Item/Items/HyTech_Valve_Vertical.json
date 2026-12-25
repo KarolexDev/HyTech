@@ -1,0 +1,134 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Valve_Vertical.name",
+    "Description": "server.items.HyTech_Valve_Vertical.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Valve_Vertical.png",
+  "Categories": [
+    "HyTech.Pipes"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "HyTech_Valve",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Valve/Valve_Vertical_Open.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Valve/Valve_Vertical_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Valve_Vertical",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Valve_Vertical"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#40464c",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Valve_Turn",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Valve",
+          "Params": {
+            "vertical": 1.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Valve_Vertical",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Valve_Vertical,*HyTech_Valve_Vertical_State_Definitions_Open,*HyTech_Valve_Vertical_State_Definitions_Half,*HyTech_Valve_Vertical_State_Definitions_Closed"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Open": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Vertical_Open.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Half": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Vertical_Half.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Closed": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Vertical_Closed.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#40464c"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

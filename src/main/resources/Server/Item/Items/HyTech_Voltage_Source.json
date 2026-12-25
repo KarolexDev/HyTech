@@ -1,0 +1,144 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Voltage_Source.name",
+    "Description": "server.items.HyTech_Voltage_Source.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Voltage_Source.png",
+  "Categories": [
+    "HyTech.Generators"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 3
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 3
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Voltage_Source/Voltage_Source_V24.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Voltage_Source/Voltage_Source_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Voltage_Source",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Voltage_Source"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#3b393f",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "InteractionSoundEventId": "SFX_HyTech_Switch_Click",
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "VoltageSource"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_VoltageSource",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Voltage_Source,*HyTech_Voltage_Source_State_Definitions_V24,*HyTech_Voltage_Source_State_Definitions_V120,*HyTech_Voltage_Source_State_Definitions_V230,*HyTech_Voltage_Source_State_Definitions_V12"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "V24": {
+          "CustomModel": "Blocks/HyTech/Voltage_Source/Voltage_Source_V24.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Voltage_Source/Voltage_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "V120": {
+          "CustomModel": "Blocks/HyTech/Voltage_Source/Voltage_Source_V120.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Voltage_Source/Voltage_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "V230": {
+          "CustomModel": "Blocks/HyTech/Voltage_Source/Voltage_Source_V230.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Voltage_Source/Voltage_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "V12": {
+          "CustomModel": "Blocks/HyTech/Voltage_Source/Voltage_Source_V12.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Voltage_Source/Voltage_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#3b393f"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

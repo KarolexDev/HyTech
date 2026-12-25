@@ -3,7 +3,7 @@
 - **Pipes, wheel valve and solar panels:** the original models and textures were made by a friend of the
   author and are used with permission. This covers the original files and everything in this repository
   that is derived from them, in particular:
-  - `tools/hydro/source/`
+  - `tools/hytech/source/`
   - the pipe, valve and ruptured pipe models, textures and icons under `src/main/resources/Common/`
   - the solar panel models, textures and icons under `src/main/resources/Common/`
 

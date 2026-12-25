@@ -1,6 +1,6 @@
-"""Check the Hydrodynamics sound assets.
+"""Check the HyTech sound assets.
 
-- every SFX_* id in Ids.java has Server/Audio/SoundEvents/Hydrodynamics/<id>.json;
+- every SFX_* id in Ids.java has Server/Audio/SoundEvents/HyTech/<id>.json;
 - every JSON there parses, uses only fields the server's SoundEvent codec knows, keeps values in
   the codec's ranges, and follows the block validators: ids ending in _Loop (AmbientSoundEventId)
   need a looping layer, the others (InteractionSoundEventId, code) must have none;
@@ -36,7 +36,7 @@ import make_sounds as ms  # noqa: E402  (shared loudness and seam measurements, 
 
 ROOT = ms.ROOT
 RES = os.path.join(ROOT, "src", "main", "resources")
-IDS_JAVA = os.path.join(ROOT, "src", "main", "java", "com", "karolex", "hydrodynamics", "grid", "api", "Ids.java")
+IDS_JAVA = os.path.join(ROOT, "src", "main", "java", "com", "karolex", "hytech", "grid", "api", "Ids.java")
 DEFAULT_ZIP = r"D:\Hytale Game Files\install\release\package\game\latest\Assets.zip"
 
 EVENT_KEYS = {"$Comment", "Parent", "AudioCategory", "Layers", "Volume", "Pitch", "StartAttenuationDistance",
