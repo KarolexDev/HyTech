@@ -91,6 +91,8 @@ final class WorldActions {
             }
             case WorldAction.BurnOut b -> whenLoaded(b.blocks(), () -> burnOut(b));
             case WorldAction.Burst b -> whenLoaded(b.blocks(), () -> burst(b));
+            case WorldAction.Rupture r -> { }
+            case WorldAction.Leak l -> { }
             case WorldAction.SetLook s -> setLook(s.element(), s.blocks(), s.look());
             case WorldAction.Shock s -> shock(s);
             case WorldAction.Notify n -> notify(n.player(), n.at(), n.text());

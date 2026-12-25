@@ -22,6 +22,20 @@ public sealed interface WorldAction {
     record Burst(long element, List<BlockPos> blocks, String reason) implements WorldAction {
     }
 
+    /**
+     * Too much pressure in a pipe: the one block `at` tears open. The world swaps it for its ruptured block
+     * (id + {@link Ids#RUPTURED}), whose element (parameter ruptured = 1) lets the water out until it is mended.
+     */
+    record Rupture(long element, BlockPos at, String reason) implements WorldAction {
+    }
+
+    /**
+     * A pipe near its burst pressure, sent when the level changes: 0 = tight again, 1 = drips (from 80 %), 2 = a
+     * spraying leak that loses water (from 92 %), 3 = a torn block pouring out. `at` is where to show it.
+     */
+    record Leak(long element, BlockPos at, int level) implements WorldAction {
+    }
+
     /** Set the block state (look) of all the element's blocks, e.g. a bulb's brightness or a tripped breaker. */
     record SetLook(long element, List<BlockPos> blocks, String look) implements WorldAction {
     }

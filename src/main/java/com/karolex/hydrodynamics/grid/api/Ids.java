@@ -54,7 +54,23 @@ public final class Ids {
     public static final String TRANSFORMER = "Hydro_Transformer";
     public static final String INVERTER = "Hydro_Inverter";
 
+    /** Kinds of the redesign. Variants (tiers, metals, colours) have ids of their own and share a kind. */
+    public static final String OSCILLOSCOPE = "Hydro_Oscilloscope";
+    public static final String DISTRIBUTOR = "Hydro_Distributor";
+    public static final String POLE = "Hydro_Pole_Small";
+    /** Cables with more phases: kind Cable with the parameter phases = 2 or 3. */
+    public static final String CABLE_2P = "Hydro_Cable_2P";
+    public static final String CABLE_3P = "Hydro_Cable_3P";
+    /** Water turbine tiers (kind Generator); the small one is {@link #GENERATOR}. */
+    public static final String GENERATOR_MEDIUM = "Hydro_Generator_Medium";
+    public static final String GENERATOR_LARGE = "Hydro_Generator_Large";
+    /** A torn pipe has the id of the whole one with this ending, the same shapes, and the parameter ruptured = 1. */
+    public static final String RUPTURED = "_Ruptured";
+
     // ------------------------------------------------------------------ items
+    /** Handheld reels: use on a pole, then on the next one, to hang a line (1 phase + N, or 3 phases + N). */
+    public static final String LINE_REEL = "Hydro_Line_Reel";
+    public static final String LINE_REEL_3P = "Hydro_Line_Reel_3P";
     /** Handheld multimeter; its Secondary interaction is {@link #PROBE}. */
     public static final String MULTIMETER = "Hydro_Multimeter";
     /** Handheld tools; their Secondary interactions are {@link #WRENCH_USE}, {@link #CUT} and {@link #ANALYZE}. */
@@ -80,6 +96,8 @@ public final class Ids {
     public static final String WRENCH_USE = "Hydro_Wrench_Use";
     public static final String CUT = "Hydro_Cut";
     public static final String ANALYZE = "Hydro_Analyze";
+    /** Root interaction of the line reels (their Secondary). */
+    public static final String HANG_LINE = "Hydro_Hang_Line";
     /** The debug command: /hydro inspect, /hydro stats. */
     public static final String COMMAND = "hydro";
 
@@ -102,6 +120,8 @@ public final class Ids {
     public static final String SFX_ZAP = "SFX_Hydro_Zap";
     public static final String SFX_BURNOUT = "SFX_Hydro_Burnout";
     public static final String SFX_BURST = "SFX_Hydro_Burst";
+    public static final String SFX_LEAK = "SFX_Hydro_Leak_Loop";
+    public static final String SFX_CREAK = "SFX_Hydro_Pipe_Creak";
     public static final String SFX_VALVE = "SFX_Hydro_Valve_Turn";
     public static final String SFX_CLICK = "SFX_Hydro_Switch_Click";
     public static final String SFX_TRIP = "SFX_Hydro_Breaker_Trip";

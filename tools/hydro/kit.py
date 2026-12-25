@@ -29,7 +29,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RES = os.path.join(ROOT, 'src', 'main', 'resources')
 COMMON = os.path.join(RES, 'Common')
 SERVER = os.path.join(RES, 'Server')
-AO_RAYS, AO_DIST = 40, 13.0
+AO_RAYS, AO_DIST = 48, 9.0
+AO_FLOOR = 0.42   # the darkest a visible texel gets
+SKY = 0.17        # how much brighter a face looking up is than one looking sideways
 
 
 def rotation(rot):
@@ -270,29 +272,60 @@ def _bake(todo, boxes):
         count.append(len(p))
     P, D, owner = np.concatenate(P), np.concatenate(D), np.concatenate(owner)
     near = np.full(len(P), AO_DIST)
+    texel, own = P[::AO_RAYS], owner[::AO_RAYS]
     for i, (n, R, T) in enumerate(boxes):
         if n.shade == 'fullbright':
             continue
         hs = np.array(n.size) / 2
         reach = np.linalg.norm(hs) + AO_DIST
-        sel = np.nonzero((owner != i) & (((P - T) ** 2).sum(1) < reach * reach))[0]
-        if not len(sel):
+        t = np.nonzero((own != i) & (((texel - T) ** 2).sum(1) < reach * reach))[0]
+        if not len(t):
             continue
+        sel = (t[:, None] * AO_RAYS + np.arange(AO_RAYS)).ravel()
         p, d = (P[sel] - T) @ R, D[sel] @ R
         d = np.where(np.abs(d) < 1e-9, 1e-9, d)
         t0, t1 = (-hs - p) / d, (hs - p) / d
         lo, hi = np.minimum(t0, t1).max(1), np.maximum(t0, t1).min(1)
         hit = (hi > np.maximum(lo, 0)) & (lo < near[sel])
         near[sel[hit]] = np.maximum(lo[hit], 0)
-    occ = (1 - near / AO_DIST) ** 0.8
+    # Texels covered by another box (or touching it) say nothing about light: they take the value of the nearest
+    # free ones, else their darkness would show as a dark rim along slanted and touching parts.
+    covered = np.zeros(len(texel), bool)
+    for i, (n, R, T) in enumerate(boxes):
+        q = np.abs((texel - T) @ R) - np.array(n.size) / 2
+        covered |= (q.max(1) < 0.35) & (own != i)
+    occ = (1 - near / AO_DIST) ** 1.3
     with np.errstate(divide='ignore', invalid='ignore'):
         tf = np.where(D[:, 1] < -1e-6, P[:, 1] / -D[:, 1], 1e9)
-    occ = np.maximum(occ, 0.55 * np.clip(1 - np.maximum(tf, 0) / AO_DIST, 0, 1))
-    k = 0
-    for (reg, *_), c in zip(todo, count):
+    occ = np.maximum(occ, 0.4 * np.clip(1 - np.maximum(tf, 0) / AO_DIST, 0, 1))
+    k = t = 0
+    for (reg, n, R, T, f), c in zip(todo, count):
         a = 1 - occ[k:k + c * AO_RAYS].reshape(c, AO_RAYS).mean(1)
-        reg.ao = np.clip(a * 1.12, 0, 1).reshape(reg.h, reg.w)
+        a = np.clip(a * 1.06, AO_FLOOR, 1).reshape(reg.h, reg.w)
+        a = _spread(a, covered[t:t + c].reshape(reg.h, reg.w))
+        up = float((R @ _frame(n.size, f)[3])[1])
+        reg.ao = np.clip(a * (1 - SKY + SKY * up), 0, 1)
         k += c * AO_RAYS
+        t += c
+
+
+def _spread(a, bad):
+    """Fills the bad texels from their neighbours, then softens the whole."""
+    if bad.all():
+        return np.full_like(a, 0.75)
+    a = np.where(bad, 0.0, a)
+    good = (~bad).astype(float)
+    pad = lambda x: np.pad(x, 1, mode='edge')
+
+    def around(x):
+        p = pad(x)
+        return sum(p[1 + i:p.shape[0] - 1 + i, 1 + j:p.shape[1] - 1 + j] for i in (-1, 0, 1) for j in (-1, 0, 1))
+    while (good == 0).any():
+        w, s = around(good), around(a * good)
+        new = (good == 0) & (w > 0)
+        a[new] = s[new] / w[new]
+        good[new] = 1
+    return 0.5 * a + 0.5 * around(a) / 9
 
 
 # ==================================================================== renderer

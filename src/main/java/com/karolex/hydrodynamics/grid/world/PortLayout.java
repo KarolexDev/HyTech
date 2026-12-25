@@ -2,6 +2,8 @@ package com.karolex.hydrodynamics.grid.world;
 
 import static com.karolex.hydrodynamics.grid.api.Conductor.CABLE_A;
 import static com.karolex.hydrodynamics.grid.api.Conductor.CABLE_B;
+import static com.karolex.hydrodynamics.grid.api.Conductor.CABLE_L2;
+import static com.karolex.hydrodynamics.grid.api.Conductor.CABLE_L3;
 import static com.karolex.hydrodynamics.grid.api.Conductor.WATER;
 import static com.karolex.hydrodynamics.grid.api.Conductor.WIRE;
 import static com.karolex.hydrodynamics.grid.api.Face.DOWN;
@@ -56,6 +58,11 @@ public final class PortLayout {
             case RCD -> List.of(p(WEST, CABLE_A, "inA"), p(WEST, CABLE_B, "inB"),
                     p(EAST, CABLE_A, "outA"), p(EAST, CABLE_B, "outB"));
             case GROUND -> all(WIRE, true);
+            case OSCILLOSCOPE -> cat(threePhase(WEST, "in"), threePhase(EAST, "out"));
+            case DISTRIBUTOR -> cat(cat(threePhase(WEST, ""), threePhase(EAST, "")), List.of(
+                    p(NORTH, CABLE_A, "L1"), p(NORTH, CABLE_B, "N"), p(UP, CABLE_A, "L2"), p(UP, CABLE_B, "N"),
+                    p(SOUTH, CABLE_A, "L3"), p(SOUTH, CABLE_B, "N")));
+            case POLE -> cat(cat(threePhase(WEST, ""), threePhase(EAST, "")), cat(threePhase(NORTH, ""), threePhase(SOUTH, "")));
             default -> List.of();
         };
     }
@@ -63,6 +70,11 @@ public final class PortLayout {
     /** Whether the kind has a water port on all six sides, wherever a water port or pipe faces it (like a tank). */
     public static boolean everyCell(ElementKind kind) {
         return kind == ElementKind.VAT || kind == ElementKind.RESERVOIR;
+    }
+
+    /** The four conductors of a 3-phase cable on one face, with roles like "inL1". */
+    private static List<LocalPort> threePhase(Face f, String prefix) {
+        return List.of(p(f, CABLE_A, prefix + "L1"), p(f, CABLE_L2, prefix + "L2"), p(f, CABLE_L3, prefix + "L3"), p(f, CABLE_B, prefix + "N"));
     }
 
     private static List<LocalPort> cables(Face... faces) {

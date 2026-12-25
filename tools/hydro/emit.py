@@ -16,15 +16,19 @@ DIRS = {'W': ('West', (-1, 0, 0)), 'E': ('East', (1, 0, 0)), 'N': ('North', (0, 
 OPPOSITE = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N', 'U': 'D', 'D': 'U'}
 TAGS = {'water': 'PipeConnection', 'wire': 'WireConnection', 'cable': 'CableConnection'}
 # kind id -> ports in the model's frame, as in PortLayout.java: 'side letters:conductor' (check.py compares them)
+_LOAD = 'WE:wire N:cable'              # two poles: a wire on each, or one cable with both on the back
+_SERIES = 'WE:wire+cable'              # in the line: wire or cable on both ends
 PORTS = {
     'Valve': 'WE:water', 'Pump': 'WE:water', 'CheckValve': 'WE:water', 'Gauge': 'WE:water',
     'Spring': 'WENSUD:water', 'Vat': 'WENSUD:water', 'Reservoir': 'WENSUD:water',
     'Drain': 'WENSU:water', 'FlowSource': 'WENSU:water',
     'Generator': 'WE:water NSU:cable', 'ElectricPump': 'WE:water NSU:cable',
+    'Switch': _SERIES, 'Breaker': _SERIES, 'Fuse': _SERIES, 'Diode': 'WE:wire',
     'FloatSwitch': 'WE:wire D:water', 'Splitter': 'W:cable NS:wire', 'Rectifier': 'WE:cable', 'Rcd': 'WE:cable',
     'Transformer': 'WE:cable', 'Inverter': 'WE:cable', 'WindTurbine': 'WENS:cable', 'CombustionGenerator': 'WENS:cable',
     'WaterWheel': 'NS:cable', 'Ground': 'WENSU:wire', 'Relay': 'WENS:wire',
-}  # every other device: 'WE:wire'
+    'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
+}  # every other device: _LOAD
 SPECS = []
 
 # recipe inputs
@@ -37,6 +41,8 @@ COIL, MAGNET, CELL, PARTS, CIRCUIT = ('Hydro_Copper_Coil', 'Hydro_Magnet', 'Hydr
 
 
 def recipe(inputs, out=1):
+    if not inputs:
+        return None
     r = {'TimeSeconds': 1,
          'Input': [{'ResourceTypeId' if i in (PLANKS, ROCK) else 'ItemId': i, 'Quantity': q} for i, q in inputs],
          'BenchRequirement': [{'Id': 'Workbench', 'Type': 'Crafting', 'Categories': ['Workbench_Tinkering']}]}
@@ -66,14 +72,33 @@ def device(id, kind, name, desc, models, recipe, out=1, size=(1, 1, 1), boxes=No
 
 
 def chain(id, kind, name, desc, shapes, texture, recipe, out=1, params=None, tag=None, joins=None, family=None, box=None,
-          heavy=False, category=None, icon='IFlat', group='Metal'):
+          heavy=False, category=None, icon='IFlat', group='Metal', torn=None):
     """A pipe, wire or cable: `shapes` maps each connected shape (SHAPES) to a Model or a model path (relative to
     Common); texture is a Sheet or a path. tag: the face tag this block offers; joins: the face tags it joins
-    (devices offer TAGS[...]); family: ids of all chain blocks it joins, itself included. box: hitbox (lo, hi) in
-    model units."""
+    (devices offer TAGS[...]); family: ids of all chain blocks it joins, itself included. box: half the
+    thickness of the hitbox in model units: every shape gets boxes along its open directions. torn: a texture (Sheet
+    or path) for the same shapes, torn open: also makes the ruptured block (id + '_Ruptured', no recipe). Put the
+    ruptured ids into `family` too."""
     SPECS.append(dict(type='chain', id=id, kind=kind, name=name, desc=desc, shapes=shapes, texture=texture, recipe=recipe,
                       out=out, params=params or {}, tag=tag, joins=joins, family=family, box=box, heavy=heavy,
                       category=category, icon=icon, group=group))
+    if torn:
+        SPECS.append({**SPECS[-1], 'id': id + '_Ruptured', 'name': 'Ruptured ' + name, 'texture': torn, 'recipe': None,
+                      'desc': 'Torn open by too much pressure: water pours out. Use a wrench to mend it.',
+                      'params': {**(params or {}), 'ruptured': 1.0}, 'drop': id})
+
+
+def shape_boxes(shape, h):
+    """The hitboxes of a connected shape: one box per axis with an opening, else a cube; h = half the thickness."""
+    lo, hi = {a: -h for a in 'xyz'}, {a: h for a in 'xyz'}
+    out, op = [], OPEN[shape]
+    for a, (neg, pos) in {'x': 'WE', 'y': 'DU', 'z': 'NS'}.items():
+        if neg in op or pos in op:
+            l, u = dict(lo), dict(hi)
+            l[a], u[a] = (-16 if neg in op else -h), (16 if pos in op else h)
+            out.append((l, u))
+    out = out or [(lo, hi)]
+    return [((l['x'], l['y'] + 16, l['z']), (u['x'], u['y'] + 16, u['z'])) for l, u in out]
 
 
 def item(id, name, desc, model, recipe, out=1, secondary=None, stack=100, tool=False, extra=None):
@@ -122,9 +147,10 @@ def chain_template(offer, joins, blocklist):
 
 def ports_of(kind):
     out = {}
-    for part in PORTS.get(kind, 'WE:wire').split():
+    for part in PORTS.get(kind, _LOAD).split():
         sides, c = part.split(':')
-        out.update({s: c for s in sides})
+        for s in sides:
+            out.setdefault(s, []).extend(c.split('+'))
     return out
 
 
@@ -151,7 +177,7 @@ def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
         bt['VariantRotation'] = rotation
     g = s['group']
     bt.update({'Group': g, 'Flags': {},
-               'Gathering': {'Breaking': {'GatherType': 'Rocks', 'ItemId': bid}} if s['heavy'] else {'Soft': {'ItemId': bid}},
+               'Gathering': {'Breaking': {'GatherType': 'Rocks', 'ItemId': s.get('drop', bid)}} if s['heavy'] else {'Soft': {'ItemId': s.get('drop', bid)}},
                'BlockParticleSetId': g, 'ParticleColor': colour, 'BlockSoundSetId': g, 'PhysicalMaterialId': g,
                'Interactions': {'Use': IDS['USE']}})
     bt.update(extra)
@@ -167,7 +193,7 @@ def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
             'ItemLevel': 10, 'MaxStack': 64 if s['heavy'] else 100, 'Icon': f'Icons/ItemsGenerated/{bid}.png',
             'Categories': s['category'] or ['Blocks.Metal', 'Blocks.Deco'], 'PlayerAnimationsId': 'Block',
             'Interactions': {'Primary': 'Block_Primary', 'Secondary': 'Block_Secondary'},
-            'Recipe': recipe(s['recipe'], s['out']), 'BlockType': bt,
+            **({'Recipe': recipe(s['recipe'], s['out'])} if s['recipe'] else {}), 'BlockType': bt,
             'Tags': {'Type': ['Metal'], 'Family': ['Hydrodynamics']},
             'IconProperties': {'Scale': round(0.8 / max(s.get('size', (1,))), 3), 'Rotation': [22.5, 45, 22.5], 'Translation': [0, -13.5]},
             'ItemSoundSetId': 'ISS_Items_Metal'}
@@ -218,7 +244,7 @@ def emit(specs):
             faces = ports_of(s['kind'])
             tid = 'Hydro_Ports_' + s['kind']
             write_json(os.path.join(templates, tid + '.json'), {'ConnectsToOtherMaterials': True, 'Shapes': {'Ports': {
-                'FaceTags': {DIRS[f][0]: [TAGS[c]] for f, c in faces.items()}, 'PatternsToMatchAnyOf': []}}})
+                'FaceTags': {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in faces.items()}, 'PatternsToMatchAnyOf': []}}})
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid, 'TemplateShapeBlockPatterns': {
                 'Ports': ','.join([bid] + [f'*{bid}_State_Definitions_{k}' for k in looks])}}
             x, y, z = s['size']
@@ -233,12 +259,15 @@ def emit(specs):
             tid = bid + '_Template'
             write_json(os.path.join(templates, tid + '.json'), chain_template(s['tag'], s['joins'], bid + '_Joins'))
             tex = [{'Texture': _path(s['texture']), 'Weight': 1}]
-            states = {shape_state(k): {'CustomModel': _path(s['shapes'][k]), 'CustomModelTexture': tex}
+            states = {shape_state(k): {'CustomModel': _path(s['shapes'][k]), 'CustomModelTexture': tex,
+                                       **({'HitboxType': f'{bid}_{shape_state(k)}'} if s['box'] else {})}
                       for k in SHAPES if k != 'Disconnected'}
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid,
                     'TemplateShapeBlockPatterns': dict(zip(SHAPES, [bid if k == 'Disconnected' else f'*{bid}_State_Definitions_{shape_state(k)}' for k in SHAPES]))}
             if s['box']:
-                write_json(os.path.join(hit, bid + '.json'), _hitbox([s['box']]))
+                for k in SHAPES:
+                    name = bid if k == 'Disconnected' else f'{bid}_{shape_state(k)}'
+                    write_json(os.path.join(hit, name + '.json'), _hitbox(shape_boxes(k, s['box'])))
             write_json(os.path.join(items, bid + '.json'),
                        _block_item(s, s['shapes']['Disconnected'], s['texture'], bid if s['box'] else 'Full', None, {}, states, rule))
         elif s['type'] == 'item':

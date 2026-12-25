@@ -54,16 +54,16 @@ public enum ElementKind {
     // ------------------------------------------------------------------ water
     /** Horizontal pipe chain: a resistor n r between its two end ports. Bursts above burstHead of pressure (H - y). */
     PIPE("Pipe", Domain.WATER, Ids.PIPE, Shape.CHAIN, "chain ends",
-            Map.of("r", 0.01, "burstHead", 60.0), List.of()),
+            Map.of("r", 0.01, "burstHead", 60.0, "ruptured", 0.0), List.of()),
     /**
      * Vertical pipe run (with its end bends): a small tank from its lowest to its highest block,
      * level L = y_low + V / area, plus resistance n r. Pressurizes when full.
      */
     PIPE_COLUMN("PipeColumn", Domain.WATER, null, Shape.CHAIN, "chain ends",
-            Map.of("r", 0.01, "area", 0.25, "burstHead", 60.0), List.of()),
+            Map.of("r", 0.01, "area", 0.25, "burstHead", 60.0, "ruptured", 0.0), List.of()),
     /** Pipe block with three or more connections: Kirchhoff's law, plus resistance r / 2 per leg. */
     PIPE_JUNCTION("PipeJunction", Domain.WATER, null, Shape.CHAIN, "one per connection",
-            Map.of("r", 0.01, "burstHead", 60.0), List.of()),
+            Map.of("r", 0.01, "burstHead", 60.0, "ruptured", 0.0), List.of()),
     /**
      * Tank region: storage whose level follows the cross-section per block layer (area per block).
      * Closed: pressurizes when full; bursts when the pressure at its lowest layer exceeds burstHead.
@@ -134,11 +134,11 @@ public enum ElementKind {
     WIRE_JUNCTION("WireJunction", Domain.ELECTRIC, null, Shape.CHAIN, "one per connection",
             Map.of("r", 0.01, "maxCurrent", 40.0), List.of()),
     /** Insulated cable chain: two conductors a and b, each resistance n r. */
-    CABLE("Cable", Domain.ELECTRIC, Ids.CABLE, Shape.CHAIN, "chain ends, each \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("r", 0.01, "maxCurrent", 40.0), List.of()),
+    CABLE("Cable", Domain.ELECTRIC, Ids.CABLE, Shape.CHAIN, "chain ends, each \"a\" (CABLE_A) and \"b\" (CABLE_B); phases 2, 3: also \"l2\", \"l3\"",
+            Map.of("r", 0.01, "maxCurrent", 40.0, "phases", 1.0), List.of()),
     /** Cable block with three or more connections: the a's join, the b's join. */
-    CABLE_JUNCTION("CableJunction", Domain.ELECTRIC, null, Shape.CHAIN, "a and b per connection",
-            Map.of("r", 0.01, "maxCurrent", 40.0), List.of()),
+    CABLE_JUNCTION("CableJunction", Domain.ELECTRIC, null, Shape.CHAIN, "a and b (l2, l3) per connection",
+            Map.of("r", 0.01, "maxCurrent", 40.0, "phases", 1.0), List.of()),
     /** Splits a cable into two wires: cable a to wire "a", cable b to wire "b". */
     SPLITTER("Splitter", Domain.ELECTRIC, Ids.SPLITTER, Shape.DEVICE,
             "WEST: cable \"a\" (CABLE_A) and \"b\" (CABLE_B), NORTH: wire \"a\", SOUTH: wire \"b\"",
@@ -270,7 +270,26 @@ public enum ElementKind {
             Map.of("on", 0.0), List.of("Off", "On"), "on", 0.0, 1.0),
     /** Grounding rod: every port goes to earth (potential 0) through r. */
     GROUND("Ground", Domain.ELECTRIC, Ids.GROUND, Shape.DEVICE, "all faces but DOWN: wire",
-            Map.of("r", 1.0), List.of());
+            Map.of("r", 1.0), List.of()),
+
+    // ------------------------------------------------------------------ redesign
+    /**
+     * Oscilloscope: sits in a cable (WEST in, EAST out, resistance r per conductor) and shows voltage and current of
+     * every conductor; its values carry what the screen draws.
+     */
+    OSCILLOSCOPE("Oscilloscope", Domain.ELECTRIC, Ids.OSCILLOSCOPE, Shape.DEVICE,
+            "WEST: cable \"inL1\", \"inL2\", \"inL3\", \"inN\", EAST: \"outL1\" ... \"outN\"",
+            Map.of("r", 0.001, "maxCurrent", 400.0, "phases", 3.0), List.of()),
+    /** Distribution box: a 3-phase cable (WEST, EAST) and one 1-phase cable per phase: NORTH L1, UP L2, SOUTH L3. */
+    DISTRIBUTOR("Distributor", Domain.ELECTRIC, Ids.DISTRIBUTOR, Shape.DEVICE,
+            "WEST, EAST: 3-phase cable, NORTH: L1 and N, UP: L2 and N, SOUTH: L3 and N",
+            Map.of("r", 0.001, "maxCurrent", 400.0, "phases", 3.0), List.of()),
+    /** Electricity pole: cable ports at its foot, line ports at its top (one terminal per conductor). phases 1 or 3. */
+    POLE("Pole", Domain.ELECTRIC, Ids.POLE, Shape.DEVICE, "WEST, EAST, NORTH, SOUTH of its lowest cell: cable; its lines",
+            Map.of("phases", 1.0), List.of()),
+    /** A line hung between two poles: resistance r per m and conductor. It has no blocks; its ports are its ends. */
+    LINE("Line", Domain.ELECTRIC, null, Shape.CHAIN, "both ends: \"1L1\" ... \"1N\", \"2L1\" ... \"2N\"",
+            Map.of("r", 0.002, "length", 1.0, "phases", 1.0, "maxCurrent", 400.0), List.of());
 
     /** How blocks of this kind group into elements. */
     public enum Shape { CHAIN, REGION, DEVICE }

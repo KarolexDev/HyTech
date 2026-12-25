@@ -11,6 +11,9 @@ from .base import hexc
 # dark .. light. Never pure black or white; shadows lean blue-purple, lights lean warm.
 RAMPS = {
     'iron':     ['#1c2430', '#28343f', '#354652', '#445965', '#566d79', '#6c858f', '#8aa3aa', '#afc4c6'],  # the pipes' blue-grey
+    'char':     ['#151418', '#201f24', '#2b2a30', '#38363d', '#47454c', '#5a585f', '#737177', '#97959a'],  # charcoal housings
+    'safety':   ['#4f2a12', '#85491a', '#b86d22', '#dc922c', '#f0b03a', '#f9c650', '#ffdc78', '#ffefb0'],  # safety yellow, the accent
+    'valve':    ['#33131a', '#551e25', '#772b30', '#93383b', '#a94648', '#bd5f5e', '#d28380', '#e8b3ae'],  # valves and emergency parts
     'steel':    ['#2a2c37', '#3c404d', '#525764', '#6a707c', '#858c96', '#a2a9b0', '#c0c6ca', '#dee2e0'],
     'dark':     ['#121219', '#1b1b25', '#262733', '#333542', '#434654', '#565a69', '#6f7483', '#9095a1'],  # blackened iron
     'copper':   ['#3a1520', '#5a2222', '#7e3322', '#a34a27', '#c2652f', '#d98442', '#eda862', '#f9d192'],
@@ -51,7 +54,6 @@ RAMPS = {
 RAMP_RGB = {k: np.array([hexc(c) for c in v], float) for k, v in RAMPS.items()}
 RAMP_IDS = {k: i for i, k in enumerate(RAMPS)}
 RAMP_TABLE = np.stack([RAMP_RGB[k] for k in RAMPS])
-STEPS = 14  # brightness steps per ramp: visible brush steps, no smooth gradients
 
 GLYPHS = {
     'plus': ['..#..', '..#..', '#####', '..#..', '..#..'],
@@ -68,6 +70,19 @@ GLYPHS = {
     'skull': ['.###.', '#####', '#.#.#', '.###.', '.#.#.'],
     'note': ['..##', '..#.', '..#.', '###.', '##..'],
 }
+
+
+def _soft(rng, h, w, cx, cy):
+    """Smooth noise in -1..1 with patches about cx by cy pixels: no visible grid, no single pixels."""
+    gh, gw = int(math.ceil(h / cy)) + 3, int(math.ceil(w / cx)) + 3
+    g = rng.random((gh, gw)) * 2 - 1
+    y, x = np.arange(h) / cy + rng.random(), np.arange(w) / cx + rng.random()
+    y0, x0 = y.astype(int), x.astype(int)
+    fy, fx = (y - y0)[:, None], (x - x0)[None, :]
+    fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+    a = g[y0][:, x0] * (1 - fx) + g[y0][:, x0 + 1] * fx
+    b = g[y0 + 1][:, x0] * (1 - fx) + g[y0 + 1][:, x0 + 1] * fx
+    return a * (1 - fy) + b * fy
 
 
 def _smooth_noise(rng, h, w, cell):
@@ -132,6 +147,72 @@ class Canvas:
         return self
 
     # ------------------------------------------------------------ surface
+    def brush(self, amp=0.05, size=9, slant=0.8, box=None):
+        """Broad diagonal brush strokes, soft at the edges. slant: 0 = level, 1 = 45 degrees."""
+        s = self._box(box)
+        n = max(self.h, self.w) * 2 + 8
+        big = _soft(self.rng, n, n, size * 1.9, size * 0.55)
+        yy, xx = np.mgrid[0:self.h, 0:self.w]
+        t = (yy + slant * xx)
+        y0 = np.clip(t.astype(int), 0, n - 2)
+        f = t - y0
+        st = big[y0, xx] * (1 - f) + big[y0 + 1, xx] * f
+        self.v[s] += (amp * (0.7 * st + 0.5 * _soft(self.rng, self.h, self.w, size * 1.4, size * 1.4)))[s]
+        return self
+
+    def glaze(self, amp=0.05, cx=0.42, cy=0.34, box=None):
+        """A soft bright area towards the upper left, darker to the edges."""
+        ys, xs = self._box(box)
+        h, w = ys.stop - ys.start, xs.stop - xs.start
+        if h > 0 and w > 0:
+            y, x = (np.arange(h) + 0.5) / h - cy, (np.arange(w) + 0.5) / w - cx
+            self.v[ys, xs] += amp * (1 - 2.6 * (x[None, :] ** 2 + y[:, None] ** 2))
+        return self
+
+    def edge(self, light=0.09, dark=0.07, box=None):
+        """A thin soft edge: lit on top, a little on the left, darker below. The only outline a part needs."""
+        ys, xs = self._box(box)
+        if ys.stop - ys.start < 3 or xs.stop - xs.start < 3:
+            return self
+        self.v[ys.start, xs] += light
+        self.v[ys.start + 1:ys.stop - 1, xs.start] += light * 0.45
+        self.v[ys.start + 1:ys.stop - 1, xs.stop - 1] -= dark * 0.35
+        self.v[ys.stop - 1, xs] -= dark
+        return self
+
+    def inset(self, margin=2, dark=0.12, light=0.06, box=None):
+        """One thin line around a panel, `margin` pixels inside, with a faint lit lip below it."""
+        ys, xs = self._box(box)
+        x0, x1, y0, y1 = xs.start + margin, xs.stop - 1 - margin, ys.start + margin, ys.stop - 1 - margin
+        if x1 - x0 < 4 or y1 - y0 < 4:
+            return self
+        self.v[y0, x0:x1 + 1] -= dark
+        self.v[y1, x0:x1 + 1] -= dark * 0.75
+        self.v[y0 + 1:y1, x0] -= dark * 0.9
+        self.v[y0 + 1:y1, x1] -= dark * 0.75
+        self.v[y0 + 1, x0 + 1:x1] += light
+        self.v[y1 + 1 if y1 + 1 < self.h else y1, x0:x1 + 1] += light * 0.5
+        return self
+
+    def bolts(self, margin=3, dv=0.12, only=None):
+        """One quiet pixel per corner, with its shadow. only: a list of (x, y) instead."""
+        a, b = self.w - 1 - margin, self.h - 1 - margin
+        if only is None and (a - margin < 4 or b - margin < 4):
+            return self
+        for x, y in only or ((margin, margin), (a, margin), (margin, b), (a, b)):
+            self.px(x, y, dv=dv).px(x, y + 1, dv=-dv * 0.7)
+        return self
+
+    def slots(self, box, n=3, vertical=False, depth=0.05):
+        """Cooling slots: dark, soft, one lit lip."""
+        x, y, w, h = box
+        for i in range(n):
+            b = (round(x + (i + 0.25) * w / n), y, max(1, round(w / n * 0.45)), h) if vertical else \
+                (x, round(y + (i + 0.25) * h / n), w, max(1, round(h / n * 0.45)))
+            self.fill('char', depth, b)
+            self.add(0.07, (b[0] + b[2], b[1], 1, b[3]) if vertical else (b[0], b[1] + b[3], b[2], 1))
+        return self
+
     def blotch(self, amp=0.07, cell=5, box=None):
         """Soft hand-painted patches."""
         s = self._box(box)
@@ -393,8 +474,7 @@ class Canvas:
         lit = np.maximum(self.lit, 0)
         v = np.clip(self.v, 0.0, 1.0)
         k = ao * (1 - lit) + lit
-        v = v * (0.30 + 0.70 * k) - 0.10 * (1 - k)
-        v = np.clip(np.round(np.clip(v, 0, 1) * STEPS) / STEPS, 0, 1)
+        v = np.clip(v * (0.52 + 0.48 * k), 0, 1)
         t = v * (RAMP_TABLE.shape[1] - 1)
         i = np.minimum(t.astype(int), RAMP_TABLE.shape[1] - 2)
         f = (t - i)[..., None]
@@ -557,4 +637,68 @@ def over(base, *details):
         base(c)
         for d in details:
             d(c)
+    return f
+
+
+# ==================================================================== the style of the mod: smooth, calm, industrial
+# See STYLE.md. Use these for every new block; the materials above remain for special cases.
+def plate(ramp='iron', v=0.5, frame=True, bolts=False, margin=2, brush=0.05):
+    """A painted steel plate: soft strokes, one thin edge, optionally one inset line and four quiet bolts."""
+    def f(c):
+        c.fill(ramp, v)
+        c.brush(brush).glaze(0.055)
+        c.edge()
+        if frame and min(c.w, c.h) >= 10:
+            c.add(0.035).add(-0.035, (margin, margin, c.w - 2 * margin, c.h - 2 * margin)).inset(margin)
+        if bolts:
+            c.bolts(margin + 2 if frame else 2)
+    return f
+
+
+def smooth(ramp='iron', v=0.5, brush=0.035):
+    """A plain part: no lines at all, only soft strokes and an edge."""
+    def f(c):
+        c.fill(ramp, v).brush(brush).glaze(0.04).edge(0.06, 0.05)
+    return f
+
+
+def shell(ramp='iron', v=0.5, vertical=False, ends=0.05):
+    """One facet of a cylinder: no edge along the seams to its neighbours, only at its two ends."""
+    def f(c):
+        c.fill(ramp, v).brush(0.03)
+        n = c.h if vertical else c.w
+        if n >= 6:
+            for i, k in ((0, 1.0), (n - 1, -1.0)):
+                c.add(ends * k, (0, i, c.w, 1) if vertical else (i, 0, 1, c.h))
+    return f
+
+
+def fins(ramp='char', v=0.42, pitch=3, vertical=True, depth=0.13):
+    """Cooling fins as soft ribs. vertical: the ribs run up-down."""
+    def f(c):
+        c.fill(ramp, v).brush(0.025)
+        i = np.arange(c.w if vertical else c.h)
+        band = np.where(i % pitch == pitch - 1, -depth, np.where(i % pitch == 0, depth * 0.45, 0))
+        c.v += band[None, :] if vertical else band[:, None]
+    return f
+
+
+def mouth(ramp='iron', v=0.5, rad=5.0):
+    """The face of a pipe flange like the friend's: opening in the middle, one bolt per corner."""
+    def f(c):
+        plate(ramp, v, frame=False)(c)
+        c.bolts(2, 0.14)
+        yy, xx = np.mgrid[0:c.h, 0:c.w]
+        dx, dy = np.abs(xx + 0.5 - c.w / 2), np.abs(yy + 0.5 - c.h / 2)
+        d = np.maximum(np.maximum(dx, dy), (dx + dy) * 0.70)
+        k = np.clip((rad + 0.6 - d) / 1.8, 0, 1)
+        c.v = c.v * (1 - k) + 0.03 * k
+        c.r[k > 0.8] = RAMP_IDS['char']
+    return f
+
+
+def screen(ramp='lime', v=0.10):
+    """A dark display; draw on it with glyph() or px() in `ramp`, then light()."""
+    def f(c):
+        c.fill('char', v).glaze(0.03).light()
     return f
