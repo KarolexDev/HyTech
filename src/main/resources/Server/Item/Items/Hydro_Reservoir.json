@@ -19,16 +19,12 @@
     "TimeSeconds": 1,
     "Input": [
       {
-        "ResourceTypeId": "Rock",
+        "ItemId": "Ingredient_Bar_Iron",
         "Quantity": 12
       },
       {
-        "ResourceTypeId": "Wood_Planks",
-        "Quantity": 6
-      },
-      {
-        "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 4
+        "ItemId": "Hydro_Machine_Parts",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -54,7 +50,7 @@
     ],
     "HitboxType": "Hydro_Reservoir",
     "VariantRotation": "NESW",
-    "Group": "Stone",
+    "Group": "Metal",
     "Flags": {},
     "Gathering": {
       "Breaking": {
@@ -62,10 +58,10 @@
         "ItemId": "Hydro_Reservoir"
       }
     },
-    "BlockParticleSetId": "Stone",
-    "ParticleColor": "#2f3541",
-    "BlockSoundSetId": "Stone",
-    "PhysicalMaterialId": "Stone",
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#425661",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "Hydro_Use"
     },
@@ -115,7 +111,7 @@
         }
       }
     },
-    "TextureComputedColor": "#2f3541"
+    "TextureComputedColor": "#425661"
   },
   "Tags": {
     "Type": [

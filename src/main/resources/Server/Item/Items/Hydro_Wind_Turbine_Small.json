@@ -20,11 +20,7 @@
     "Input": [
       {
         "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 3
-      },
-      {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 2
+        "Quantity": 5
       },
       {
         "ItemId": "Hydro_Copper_Coil",
@@ -33,10 +29,6 @@
       {
         "ItemId": "Hydro_Magnet",
         "Quantity": 1
-      },
-      {
-        "ResourceTypeId": "Wood_Planks",
-        "Quantity": 6
       }
     ],
     "BenchRequirement": [
@@ -71,7 +63,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#4a302b",
+    "ParticleColor": "#475d66",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -83,7 +75,8 @@
           "Kind": "WindTurbine",
           "Params": {
             "volts": 24.0,
-            "rInternal": 0.5
+            "rInternal": 0.5,
+            "phases": 3.0
           }
         }
       }
@@ -147,7 +140,7 @@
         }
       }
     },
-    "TextureComputedColor": "#4a302b"
+    "TextureComputedColor": "#475d66"
   },
   "Tags": {
     "Type": [

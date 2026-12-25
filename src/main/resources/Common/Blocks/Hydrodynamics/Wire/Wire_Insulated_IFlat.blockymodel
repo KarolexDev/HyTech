@@ -38,7 +38,7 @@
       "children": [
         {
           "id": "2",
-          "name": "Run_W_m16_16",
+          "name": "Run",
           "position": {
             "x": 0,
             "y": 16,
@@ -60,65 +60,21 @@
             "stretch": {
               "x": 1,
               "y": 1,
-              "z": 1
+              "z": 0.82843
             },
             "settings": {
               "isPiece": false,
               "size": {
                 "x": 32,
                 "y": 4,
-                "z": 4
+                "z": 2
               }
             },
             "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 0,
-                  "y": 82
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 32,
-                  "y": 82
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 34,
-                  "y": 110
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 38,
-                  "y": 110
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "top": {
                 "offset": {
-                  "x": 64,
-                  "y": 82
+                  "x": 0,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -128,8 +84,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 0,
-                  "y": 86
+                  "x": 32,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -140,7 +96,199 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "3",
+          "name": "Run_2",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.99875,
+              "y": 1,
+              "z": 0.82843
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 32,
+                "y": 4,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 123
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 32,
+                  "y": 123
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "4",
+          "name": "Run_3",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.9975,
+              "y": 1,
+              "z": 0.82843
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 32,
+                "y": 4,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 125
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 32,
+                  "y": 125
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Run_4",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.99625,
+              "y": 1,
+              "z": 0.82843
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 32,
+                "y": 4,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 127
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 32,
+                  "y": 127
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         }

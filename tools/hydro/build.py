@@ -1,6 +1,6 @@
 """Builds the assets: python tools/hydro/build.py [module ...] [--preview DIR] [--dry]
 
-Without modules: everything, and the language file. With modules (water, power, electric, chains, items): only
+Without modules: everything, and the language file. With modules (pipes, water, power, poles, electric, cables, items): only
 those, for quick looks. --preview DIR writes DIR/<module>.png contact sheets (every spec from two sides, then its
 other looks); --dry writes no resources; --lang paints nothing and writes only the language file (after building single
 modules)."""
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hydro import emit, kit  # noqa: E402
 from hydro.base import write_text  # noqa: E402
 
-MODULES = ['water', 'power', 'electric', 'chains', 'items']
+MODULES = ['pipes', 'water', 'power', 'poles', 'electric', 'cables', 'items']
 
 
 def main(argv):

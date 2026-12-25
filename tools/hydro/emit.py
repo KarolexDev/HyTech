@@ -91,7 +91,7 @@ def chain(id, kind, name, desc, shapes, texture, recipe, out=1, params=None, tag
 def shape_boxes(shape, h):
     """The hitboxes of a connected shape: one box per axis with an opening, else a cube; h = half the thickness."""
     lo, hi = {a: -h for a in 'xyz'}, {a: h for a in 'xyz'}
-    out, op = [], OPEN[shape]
+    out, op = [], '' if shape == 'Disconnected' else OPEN[shape]  # a lone block offers all sides, but reaches to none
     for a, (neg, pos) in {'x': 'WE', 'y': 'DU', 'z': 'NS'}.items():
         if neg in op or pos in op:
             l, u = dict(lo), dict(hi)
@@ -99,6 +99,11 @@ def shape_boxes(shape, h):
             out.append((l, u))
     out = out or [(lo, hi)]
     return [((l['x'], l['y'] + 16, l['z']), (u['x'], u['y'] + 16, u['z'])) for l, u in out]
+
+
+def chain_hitbox(shape, h):
+    """The hitbox asset of a connected shape: all chains of the same thickness share one set."""
+    return f'Hydro_Chain_{h:g}_{shape}'.replace('.', 'p')
 
 
 def item(id, name, desc, model, recipe, out=1, secondary=None, stack=100, tool=False, extra=None):
@@ -145,12 +150,15 @@ def chain_template(offer, joins, blocklist):
     return t
 
 
-def ports_of(kind):
+def ports_of(kind, params=None, long=False):
+    """side letter -> conductors. long: a machine of more than two cells has no cable port on top."""
     out = {}
-    for part in PORTS.get(kind, _LOAD).split():
+    layout = 'DU:water' if (params or {}).get('vertical') else PORTS.get(kind, _LOAD)
+    for part in layout.split():
         sides, c = part.split(':')
         for s in sides:
-            out.setdefault(s, []).extend(c.split('+'))
+            if not (long and s == 'U' and c == 'cable'):
+                out.setdefault(s, []).extend(c.split('+'))
     return out
 
 
@@ -241,8 +249,9 @@ def emit(specs):
                 extra['InteractionSoundEventId'] = s['sound']
             states = {k: {'CustomModel': models[k].path, 'CustomModelTexture': [{'Texture': models[k].sheet.path, 'Weight': 1}], **fields(k)}
                       for k in looks} or None
-            faces = ports_of(s['kind'])
-            tid = 'Hydro_Ports_' + s['kind']
+            long = s['size'][0] > 2 and s['kind'] in ('Generator', 'ElectricPump')
+            faces = ports_of(s['kind'], s['params'], long)
+            tid = 'Hydro_Ports_' + s['kind'] + ('_Vertical' if s['params'].get('vertical') else '_Long' if long else '')
             write_json(os.path.join(templates, tid + '.json'), {'ConnectsToOtherMaterials': True, 'Shapes': {'Ports': {
                 'FaceTags': {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in faces.items()}, 'PatternsToMatchAnyOf': []}}})
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid, 'TemplateShapeBlockPatterns': {
@@ -260,16 +269,15 @@ def emit(specs):
             write_json(os.path.join(templates, tid + '.json'), chain_template(s['tag'], s['joins'], bid + '_Joins'))
             tex = [{'Texture': _path(s['texture']), 'Weight': 1}]
             states = {shape_state(k): {'CustomModel': _path(s['shapes'][k]), 'CustomModelTexture': tex,
-                                       **({'HitboxType': f'{bid}_{shape_state(k)}'} if s['box'] else {})}
+                                       **({'HitboxType': chain_hitbox(k, s['box'])} if s['box'] else {})}
                       for k in SHAPES if k != 'Disconnected'}
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid,
                     'TemplateShapeBlockPatterns': dict(zip(SHAPES, [bid if k == 'Disconnected' else f'*{bid}_State_Definitions_{shape_state(k)}' for k in SHAPES]))}
             if s['box']:
                 for k in SHAPES:
-                    name = bid if k == 'Disconnected' else f'{bid}_{shape_state(k)}'
-                    write_json(os.path.join(hit, name + '.json'), _hitbox(shape_boxes(k, s['box'])))
+                    write_json(os.path.join(hit, chain_hitbox(k, s['box']) + '.json'), _hitbox(shape_boxes(k, s['box'])))
             write_json(os.path.join(items, bid + '.json'),
-                       _block_item(s, s['shapes']['Disconnected'], s['texture'], bid if s['box'] else 'Full', None, {}, states, rule))
+                       _block_item(s, s['shapes']['Disconnected'], s['texture'], chain_hitbox('Disconnected', s['box']) if s['box'] else 'Full', None, {}, states, rule))
         elif s['type'] == 'item':
             j = {'TranslationProperties': {'Name': f'server.items.{bid}.name', 'Description': f'server.items.{bid}.description'},
                  'Categories': ['Items.Tools' if s['tool'] else 'Items.Ingredients'], 'ItemLevel': 10,

@@ -42,14 +42,14 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_Disconnected.blockymodel",
+    "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_Disconnected.blockymodel",
     "CustomModelTexture": [
       {
         "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
         "Weight": 1
       }
     ],
-    "HitboxType": "Hydro_Cable_White",
+    "HitboxType": "Hydro_Chain_6_Disconnected",
     "Group": "Metal",
     "Flags": {},
     "Gathering": {
@@ -58,7 +58,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#4c4a4b",
+    "ParticleColor": "#39373e",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -104,215 +104,238 @@
     "State": {
       "Definitions": {
         "Stubup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_StubUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_StubUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_StubUp"
         },
         "Stubdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_StubDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_StubDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_StubDown"
         },
         "Stubside": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_StubSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_StubSide.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_StubSide"
         },
         "Iflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_IFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_IFlat.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_IFlat"
         },
         "Ivert": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_IVert.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_IVert.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_IVert"
         },
         "Lup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_LUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_LUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_LUp"
         },
         "Ldown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_LDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_LDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_LDown"
         },
         "Lflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_LFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_LFlat.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_LFlat"
         },
         "Tup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TUp"
         },
         "Tdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TDown"
         },
         "Tflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TFlat.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TFlat"
         },
         "Tside": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TSide.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TSide"
         },
         "Tcurvedup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TCurvedUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TCurvedUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TCurvedUp"
         },
         "Tcurveddown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_TCurvedDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_TCurvedDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_TCurvedDown"
         },
         "Xup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XUp"
         },
         "Xdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XDown"
         },
         "Xcurved": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XCurved.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XCurved.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XCurved"
         },
         "Xflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XFlat.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XFlat"
         },
         "Xside": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XSide.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XSide"
         },
         "XTup": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XTUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XTUp.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XTUp"
         },
         "XTdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XTDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XTDown.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XTDown"
         },
         "XTside": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_XTSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_XTSide.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_XTSide"
         },
         "Fullyconnected": {
-          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_Twin_FullyConnected.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Cable/Cable_1P_FullyConnected.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/Hydrodynamics/Cable/Cable_White.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_6_FullyConnected"
         }
       }
     },
-    "TextureComputedColor": "#4c4a4b"
+    "TextureComputedColor": "#39373e"
   },
   "Tags": {
     "Type": [

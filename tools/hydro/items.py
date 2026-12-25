@@ -1,4 +1,4 @@
-"""Held tools, the rubber gloves and the ingredients.
+"""Held tools, the line reels, the rubber gloves and the ingredients, in the style of the machines (STYLE.md).
 
 Held things hang on the hand by a piece node called R-Attachment (the player's bone of that name): the origin is
 the middle of the fist, +y points up, -z back at the player, +x to the player's left. So faces to read (dials,
@@ -6,10 +6,11 @@ screens) are 'back' faces, and flat tools (wrench, cutters) lie in the y-z plane
 position of the piece only counts when the item lies on the ground. 64 units per block."""
 import math
 
-from .emit import (item, IRON, COPPER, PLANKS, ROCK, SAP, FIBRE, CHARCOAL, LEATHER, COIL, MAGNET, CELL, PARTS,
-                   CIRCUIT)
-from .kit import Sheet, Model, rotation
-from .paint import metal, wood, log_end, rubber, ceramic, leather, light, over, rod
+from .cables import tube, skin
+from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, FIBRE, IDS, IRON, LEATHER, MAGNET, PARTS, ROCK, SAP, item
+from .kit import Model, Sheet, rotation
+from .paint import fins, over, plate, screen, shell, smooth
+from .parts import WIRE, cylinder
 
 HAND = 'R-Attachment'
 
@@ -74,145 +75,108 @@ def sheet(name):
 
 
 # ==================================================================== small painters
-def eight(m, name, x, y, z, paint, parent=None, axis='z', cut=0.3, step=0.12, **kw):
-    """An eight-sided disc: two crossed boxes, painted from their common centre so the picture runs on over both.
-    x, y, z: (lo, hi) pairs; cut: how much of the corners is missing."""
-    r = {'x': x, 'y': y, 'z': z}
-    a, b = [k for k in 'xyz' if k != axis]
-    for i, (short, long) in enumerate(((a, b), (b, a))):
-        q = dict(r)
-        lo, hi = r[short]
-        d = round((hi - lo) * cut / 2)
-        q[short] = (lo + d, hi - d)
-        if i:
-            q[axis] = (r[axis][0] - step, r[axis][1] + step)
-        m.box(name, [q[k][0] for k in 'xyz'], [q[k][1] for k in 'xyz'], paint, parent=parent, key=f'{name}{i}', **kw)
+def dot(ramp, v, r):
+    """A round spot in the middle (a hole, a screw head)."""
+    return lambda c: c.disc(c.w / 2, c.h / 2, r, ramp, v)
 
 
-def wheel(m, name, x, y, z, paint, parent=None, axis='y', step=0.1, **kw):
-    """A rounder disc than eight(): three crossed boxes."""
-    r = {'x': x, 'y': y, 'z': z}
-    a, b = [k for k in 'xyz' if k != axis]
-    for i, (ka, kb) in enumerate(((1, 0.5), (0.84, 0.84), (0.5, 1))):
-        q = {axis: (r[axis][0] - step * i, r[axis][1] + step * i)}
-        for k, f in ((a, ka), (b, kb)):
-            c, d = sum(r[k]) / 2, round((r[k][1] - r[k][0]) * f / 2)
-            q[k] = (c - d, c + d)
-        m.box(name, [q[k][0] for k in 'xyz'], [q[k][1] for k in 'xyz'], paint, parent=parent, key=f'{name}{i}', **kw)
-
-
-def rings(ramp='wood', v=0.54):
-    """Turned wood: rings around the centre."""
-    def f(c):
-        c.fill(ramp, v).blotch(0.05, 5)
-        for y in range(c.h):
-            for x in range(c.w):
-                d = math.hypot(x + 0.5 - c.w / 2, y + 0.5 - c.h / 2)
-                c.v[y, x] += 0.05 if int(d) % 3 == 0 else -0.05 if int(d) % 3 == 1 else 0
-        c.bevel(0.13, 0.13)
-    return f
-
-
-def wrap(ramp='leather', v=0.46, pitch=4):
-    """Leather strap wound around a handle: slanted turns."""
-    def f(c):
-        c.fill(ramp, v).round_(0.13).blotch(0.05, 3)
-        for y in range(c.h):
-            for x in range(c.w):
-                k = (y + x // 2) % pitch
-                c.v[y, x] += 0.13 if k == 0 else -0.19 if k == pitch - 1 else 0
-        c.gradient(0.04, -0.06)
-    return f
-
-
-def knurl(ramp='brass', v=0.52):
-    """Milled nut."""
-    def f(c):
-        c.fill(ramp, v).round_(0.1)
-        for x in range(c.w):
-            c.v[:, x] += 0.14 if x % 2 == 0 else -0.13
-        c.bevel(0.12, 0.16)
-    return f
-
-
-def screw(ramp='brass', v=0.62):
-    def f(c):
-        c.fill(ramp, v).blotch(0.04, 3).bevel(0.15, 0.17)
-        n = min(c.w, c.h)
-        for i in range(1, n - 1):
-            c.px(c.w // 2 - n // 2 + i, c.h // 2 - n // 2 + i, dv=-0.33)
-    return f
-
-
-def studs(ramp='brass', margin=1, **kw):
-    return lambda c: c.rivets(margin, ramp, **kw)
+def hexagon(m, name, axis, centre, r, d0, d1, paint, cap, parent=None):
+    """A nut or a bolt head: six sides, r to the flats."""
+    w, k = r * math.tan(math.pi / 6), 'xyz'.index(axis)
+    half = {'x': (0, r, w), 'y': (w, 0, r), 'z': (w, r, 0)}[axis]
+    long = {'x': ('top', 'bottom'), 'y': ('front', 'back'), 'z': ('top', 'bottom')}[axis]
+    ends = {'x': 'ends', 'y': ('top', 'bottom'), 'z': ('front', 'back')}[axis]
+    ends = ('left', 'right') if ends == 'ends' else ends
+    for i in range(3):
+        lo, hi = [c - h for c, h in zip(centre, half)], [c + h for c, h in zip(centre, half)]
+        lo[k], hi[k] = d0 + 0.03 * i, d1 - 0.03 * i
+        m.box(name, lo, hi, {**{f: paint for f in long}, **{f: cap for f in ends}, 'all': None}, rot=(axis, 60 * i), parent=parent, key=f'{name}{i}').double = True
 
 
 # ==================================================================== tools
 def multimeter():
     s = sheet('Multimeter')
     m = Held('Multimeter', s)
-    h = m.piece(HAND, (0, 14, 0))
-    brass = metal('brass', 0.52)
-    m.box('Pommel', (-4.5, -14, -4.5), (4.5, -10, 4.5), over(brass, lambda c: c.seam(y=2, amp=0.1)), h)
-    m.box('Grip', (-3.5, -10, -3.5), (3.5, 7, 3.5), wrap(), h)
-    m.box('Collar', (-6, 5, -4.5), (6, 9, 4.5), brass, h)
-    case = over(leather('leather', 0.48), lambda c: c.rivets(3, 'brass'))
-    m.box('Case', (-12, 9, -5), (12, 31, 5), case, h)
-    band = over(brass, lambda c: c.rivets(1, size=1, every=7))
-    m.box('BandLow', (-13, 8, -6), (13, 12, 6), band, h)
-    m.box('BandTop', (-13, 28, -6), (13, 32, 6), band, h)
+    h = m.group('Body', (0, 7, 0), None, m.piece(HAND, (0, 4, 0)))   # the fist holds its lower end, the dial stays free
+    yellow = smooth('safety', 0.5)
+    m.box('Holster', (-11, -9, -4), (11, 33, 5), yellow, h)
+    m.box('Stand', (-7, 2, 5), (7, 28, 6), plate('char', 0.42, False), h)
 
-    def face(c):
-        brass(c)
-        c.disc(c.w / 2, c.h / 2, 10.6, 'brass', 0.55, rim=0.34)
-        c.dial(c.w / 2, c.h / 2, 9.4, -38, ticks=9, zone=1)
-        c.disc(c.w / 2, c.h / 2, 1.5, 'brass', 0.62)
-        for x in range(-3, 4):   # small printed window under the needle
-            c.px(c.w / 2 + x, c.h / 2 + 4, v=0.36, ramp='blue')
-            c.px(c.w / 2 + x, c.h / 2 + 5, v=0.5, ramp='blue')
-    eight(m, 'Dial', (-11, 11), (9, 31), (-8.5, -4.5), {'all': brass, 'back': face}, h, step=0.15)
-    m.box('Knob', (-3, 32, -3), (3, 36, 3), {'all': knurl('red', 0.52), 'top': over(metal('red', 0.6), lambda c: c.fill('ceramic', 0.8, (2, 0, 2, 3)))}, h)
-    for sx, ramp, sign in ((1, 'red', 'plus'), (-1, 'blue', 'minus')):
-        g = m.group('Probe' + sign.title(), (sx * 16, 12, 0), ('z', -sx * 12), h)
-        m.box('Handle' + sign, (-3, -3, -3), (3, 14, 3), over(rubber(ramp, 0.52, amp=0.16), lambda c: c.seam(y=4, amp=0.16), lambda c: c.seam(y=7, amp=0.16)), g)
-        m.box('Guard' + sign, (-4, 13, -4), (4, 16, 4), metal('brass', 0.56), g)
-        m.box('Tip' + sign, (-1.5, 16, -1.5), (1.5, 25, 1.5), {'all': over(rod('copper', 0.6), lambda c: c.fill('copper', 0.92, (0, 0, c.w, 2)))}, g)
-        x = sorted((sx * 5, sx * 16))
-        m.box('Lead' + sign, (x[0], 5, -1.5), (x[1], 8, 1.5), rubber(ramp, 0.36, False), h)
-        x = sorted((sx * 14, sx * 17))
-        m.box('Bend' + sign, (x[0], 5.2, -1.4), (x[1], 10, 1.4), rubber(ramp, 0.36), h)
-        x = sorted((sx * 11, sx * 20.4))
-        m.box('Loop' + sign, (x[0], 18, -4), (x[1], 22, 4), leather('leather', 0.4, False), h)
-    item('Hydro_Multimeter', 'Multimeter', 'Use it on a block to read its voltage, current, pressure or flow.',
-         Icon(m, 155, 18, -10), [(COPPER, 1), (LEATHER, 1), (PLANKS, 1)], secondary='Hydro_Probe', tool=True)
+    def front(c):
+        plate('char', 0.42, False)(c)
+        for i in range(9):                                      # the scale around the dial
+            a = math.radians(-120 + 30 * i)
+            c.px(round(9 + 7.6 * math.sin(a) - 0.5), round(22.5 - 7.6 * math.cos(a) - 0.5), v=0.72, ramp='safety' if i == 4 else 'white')
+    m.box('Front', (-9, -7, -5), (9, 31, -4), {'back': front, 'all': smooth('char', 0.4)}, h)
+    for x in (-11.6, 8.8):                                      # rubber corners
+        for y in (-9.6, 27):
+            m.box('Corner', (x, y, -5.8), (x + 2.8, y + 6.6, 5.6), smooth('safety', 0.56), h, key=f'corner{x > 0}{y > 0}')
+
+    m.box('Bezel', (-8, 18.5, -5.6), (8, 30, -4.8), smooth('char', 0.26), h)
+    m.box('Display', (-7, 19.5, -6), (7, 29.5, -5.4), {'back': lambda c: lcd(c, '230'), 'all': smooth('char', 0.2)}, h, shade='fullbright', ao=False)
+    cylinder(m, 'Dial', 'z', (0, 8, 0), 6, -7.2, -4.8, paint=shell('iron', 0.42), cap=smooth('iron', 0.4), parent=h)
+    m.box('Knob', (-1.6, 2.6, -8.6), (1.6, 13.4, -7), smooth('iron', 0.54), h, rot=('z', -30))
+    g = m.group('MarkTurn', (0, 8, 0), ('z', -30), h)
+    m.box('Mark', (-0.6, 1.5, -8.9), (0.6, 5, -8.4), smooth('white', 0.8), g)
+    for sx, ramp in ((-1, 'valve'), (1, 'black')):
+        ramp, v = ('valve', 0.55) if ramp == 'valve' else ('char', 0.12)
+        cylinder(m, 'Ring', 'z', (sx * 5.5, -3, 0), 2.6, -5.8, -4.8, paint=smooth('steel', 0.5), cap=smooth('steel', 0.55), parent=h)
+        rubber = smooth(ramp, v)
+        x = lambda a, b: sorted((sx * a, sx * b))
+        m.box('Plug', (sx * 5.5 - 1.6, -4.6, -9), (sx * 5.5 + 1.6, -1.4, -5.4), rubber, h, key=f'plug{ramp}')
+        a, b = x(5.5, 14.6)
+        m.box('Lead', (a, -4.0, -8.8), (b, -2.0, -6.8), rubber, h, key=f'lead{ramp}')     # out to the side,
+        a, b = x(12.8, 14.8)
+        m.box('Turn', (a + 0.1, -4.15, -8.9), (b + 0.1, -2.15, 1.6), rubber, h, key=f'turn{ramp}')        # back,
+        m.box('Rise', (a, -4.0, -0.4), (b, 6, 1.5), rubber, h, key=f'rise{ramp}')           # and up to the probe
+        at = (sx * 13.8, 0, 0.5)
+        cylinder(m, f'Probe{ramp}', 'y', at, 2.2, 5, 20, paint=shell(ramp, v + 0.05, vertical=True), cap=rubber, parent=h)
+        cylinder(m, f'Guard{ramp}', 'y', at, 3, 19, 20.6, paint=rubber, cap=rubber, parent=h)
+        m.box('Tip', (at[0] - 0.7, 20, -0.2), (at[0] + 0.7, 27, 1.2), smooth('steel', 0.7), h, key='tip')
+        a, b = x(10.5, 16.6)
+        m.box('Clip', (a, 11, -2.4), (b, 14, 3.4), yellow, h, key=f'clip{sx}')
+    item(IDS['MULTIMETER'], 'Multimeter', 'Use it on a block to read its voltage, current, pressure or flow.',
+         Icon(m, 155, 18, -8), [(COPPER, 1), (SAP, 1), (IRON, 1)], secondary=IDS['PROBE'], tool=True)
+
+
+def lcd(c, number):
+    """A liquid crystal display: dark digits, 3 x 6 pixels, on pale green."""
+    c.fill('patina', 0.86).glaze(0.04)
+    segments = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'gfabcd'}
+    x0, y0 = (c.w - 4 * len(number) + 1) // 2, (c.h - 7) // 2
+    for i, d in enumerate(number):
+        x = x0 + 4 * i
+        for k, b in {'a': (0, 0, 3, 1), 'g': (0, 3, 3, 1), 'd': (0, 6, 3, 1), 'f': (0, 0, 1, 4), 'b': (2, 0, 1, 4), 'e': (0, 3, 1, 4), 'c': (2, 3, 1, 4)}.items():
+            if k in segments[d]:
+                c.fill('char', 0.12, (x + b[0], y0 + b[1], b[2], b[3]))
+    c.light()
+
+
+def grip(m, h, y0, y1, r=4.2):
+    """The rubber handle of a tool, with one yellow band."""
+    cylinder(m, 'Grip', 'y', (0, 0, 0), r, y0, y1, paint=smooth('char', 0.4), cap=smooth('char', 0.34), parent=h)
+    cylinder(m, 'GripEnd', 'y', (0, 0, 0), r + 0.7, y0 - 2, y0 + 1, paint=smooth('char', 0.34), cap=smooth('char', 0.3), parent=h)
+    cylinder(m, 'GripBand', 'y', (0, 0, 0), r + 0.5, y1 - 3, y1 + 0.5, paint=smooth('safety', 0.52), cap=smooth('safety', 0.5), parent=h)
 
 
 def wrench():
     s = sheet('Wrench')
     m = Held('Wrench', s)
     h = m.piece(HAND, (0, 20, 0))
-    iron, steel, brass = metal('iron', 0.5), metal('steel', 0.56, worn=0.5), metal('brass', 0.52)
     h = m.group('Turn', (0, 0, 0), ('y', 28), h)    # the jaws look past the fist, not straight ahead
-    m.box('Pommel', (-4, -20, -5.5), (4, -14, 5.5), over(iron, lambda c: c.disc(c.w / 2, c.h / 2, 1.8, 'dark', 0.1) if c.face in ('left', 'right') else None), h)
-    m.box('Grip', (-3.5, -14, -4.5), (3.5, 9, 4.5), wrap('leather', 0.46, 5), h)
-    m.box('GripRing', (-4, 8, -5), (4, 11, 5), brass, h)
-    m.box('Shaft', (-2.5, 11, -4), (2.5, 41, 4), over(iron, lambda c: [c.px(1 if c.w > 5 else 0, y, dv=-0.2) for y in range(2, c.h - 12, 2)]), h)
-    eight(m, 'Nut', (-6, 6), (14, 20), (-7, 7), knurl(), h, axis='y', cut=0.34)
-    head = m.group('Head', (0, 27, 0), None, h)
-    red = metal('red', 0.52, worn=0.45)
-    m.box('Slider', (-4.5, -7, -6.5), (4.5, 2, 7), over(red, lambda c: c.rivet(c.w // 2 - 1, c.h // 2 - 1, 'brass', 3) if c.face in ('left', 'right') else None), head)
-    m.box('LowJaw', (-4, -4, 7), (4, 3, 17), red, head)
-    teeth = {'all': steel, 'top': over(steel, lambda c: [c.add(-0.25, (0, y, c.w, 1)) for y in range(1, c.h, 3)]),
-             'bottom': over(steel, lambda c: [c.add(-0.25, (0, y, c.w, 1)) for y in range(1, c.h, 3)])}
-    m.box('LowTeeth', (-3.5, 3, 4), (3.5, 5, 16.5), teeth, head)
-    m.box('TopTeeth', (-3.5, 11, 4), (3.5, 13, 16.5), teeth, head)
-    big = metal('iron', 0.54, worn=0.5)
-    m.box('TopJaw', (-5, 13, -7), (5, 22, 12), over(big, lambda c: c.panel((3, 3, c.w - 6, c.h - 6), depth=0.12) if c.face in ('left', 'right') else None), head)
-    m.box('Beak', (-4.5, 13.2, 12), (4.5, 19, 18.5), big, head)
-    m.box('Crown', (-4, 22, -5), (4, 24.5, 7), big, head)
-    item('Hydro_Wrench', 'Wrench', 'Use it to turn a block. Crouch and use it to pick the block up.',
-         Icon(m, 68, 16, -42), [(IRON, 2), (LEATHER, 1)], secondary='Hydro_Wrench_Use', tool=True,
+    steel, bright = smooth('steel', 0.5), smooth('steel', 0.62)
+    grip(m, h, -16, 9)
+    m.box('Shaft', (-2, 8, -3.5), (2, 28, 3.5), over(steel, lambda c: c.inset(2, 0.1, 0.05) if c.w > 5 else None), h)
+    head = m.group('Head', (0, 30, 0), ('x', 20), h)              # the jaws open aslant, as on every adjustable wrench
+    m.box('Body', (-3, -5, -9), (3, 6, 8), steel, head)
+    m.box('Shoulder', (-2.8, -3, -11), (2.8, 9, -3), steel, head)
+    m.box('Jaw', (-3.2, 5, -11.5), (3.2, 20, -4.5), bright, head)
+    m.box('JawTip', (-3, 18, -9.5), (3, 22, -4.7), bright, head)
+    m.box('Slide', (-2.6, 3, 2), (2.6, 9, 8.8), bright, head)
+    m.box('Moving', (-3.1, 7, 3.4), (3.1, 18, 9), bright, head)
+    cylinder(m, 'Worm', 'z', (0, 1.5, 0), 3.8, 0, 6, paint=fins('char', 0.5, 2, False, 0.16), cap=smooth('char', 0.4), parent=head)
+    item(IDS['WRENCH'], 'Wrench', 'Use it to turn a block, to pick the phase of a cable face or to mend a torn pipe. Crouch and use it to pick the block up.',
+         Icon(m, 68, 16, -42), [(IRON, 2), (SAP, 1)], secondary=IDS['WRENCH_USE'], tool=True,
          extra={'DroppedItemAnimation': 'Items/Animations/Dropped/Dropped_Diagonal_Left.blockyanim'})
 
 
@@ -221,29 +185,30 @@ def cutters():
     m = Held('Wire_Cutters', s)
     h = m.piece(HAND, (0, 15, 0))
     h = m.group('Turn', (0, 0, 0), ('y', 28), h)
-    steel = metal('steel', 0.56, worn=0.5)
+    steel = smooth('steel', 0.5)
     for i, sz in enumerate((1, -1)):
         g = m.group(f'Half{i}', (0, 16, 0), ('x', -sz * 13), h)   # turns the lower end towards sz * z
         z = lambda a, b: tuple(sorted((sz * a, sz * b)))
-        a, b = z(-3.5, 4)
-        m.box(f'Handle{i}', (-3.5, -26, a), (3.5, -4, b), over(rubber('red', 0.54, amp=0.17), lambda c: c.streaks(0.03), lambda c: [c.seam(y=y, amp=0.13) for y in (13, 16, 19)], lambda c: c.gradient(0.05, -0.1)), g)
-        a, b = z(-3.5, 6.5)
-        m.box(f'Stop{i}', (-4.2, -7, a), (4.2, -3, b), over(metal('red', 0.6), lambda c: c.bevel(0.06, 0.08)), g)
-        a, b = z(-4, 5)
-        m.box(f'End{i}', (-4, -30, a), (4, -26, b), over(rubber('red', 0.42), lambda c: c.bevel(0.12, 0.14)), g)
-        a, b = z(-4, 4)
-        x = (-3, 3) if i else (-3.3, 3.3)
-        m.box(f'Neck{i}', (x[0], -4, a), (x[1], 5, b), steel, g)
-        j = m.group(f'Jaw{i}', (0, 2, 0), ('x', sz * 6), g)      # a little open: the two edges make a V
-        a, b = z(-0.2, -9)
-        m.box(f'Cheek{i}', (x[0] - 1, 0, a), (x[1] + 1, 11, b), over(steel, lambda c: c.seam(y=c.h - 2, amp=0.1) if c.face in ('left', 'right') else None), j)
-        a, b = z(-1, -7)
-        m.box(f'Blade{i}', (x[0], 11, a), (x[1], 21, b), over(steel, lambda c: c.gradient(0.1, 0)), j)
-        a, b = z(0.6, -2)
-        m.box(f'Edge{i}', (-1.5, 4, a), (1.5, 20, b), over(metal('steel', 0.8, worn=0.6), lambda c: c.add(0.1)), j)
-    eight(m, 'Pivot', (-5.5, 5.5), (12, 21), (-4.5, 4.5), {'all': metal('brass', 0.5), 'ends': screw()}, h, axis='x', cut=0.4)
-    item('Hydro_Wire_Cutters', 'Wire Cutters', 'Use them on a wire or cable to cut it.',
-         Icon(m, 68, 16, -42), [(IRON, 1), (SAP, 1)], secondary='Hydro_Cut', tool=True,
+        x = 2.6 if i else 2.9
+        a, b = z(-3, 3.4)
+        m.box(f'Handle{i}', (-3, -27, a), (3, -5, b), smooth('safety', 0.5), g)
+        a, b = z(-3.4, 3.8)
+        m.box(f'End{i}', (-3.4, -30, a), (3.4, -25, b), smooth('char', 0.36), g)
+        a, b = z(-3.2, 5.6)
+        m.box(f'Stop{i}', (-3.6, -8, a), (3.6, -4.8, b), smooth('char', 0.4), g)
+        a, b = z(-3.1, 3.0)
+        m.box(f'Neck{i}', (-x, -6, a), (x, 5, b), steel, g)
+        j = m.group(f'Jaw{i}', (0, 2, 0), ('x', sz * 6), g)       # a little open: the two edges make a V
+        a, b = z(-0.4, -8)
+        m.box(f'Cheek{i}', (-x - 0.5, 0, a), (x + 0.5, 11, b), steel, j)
+        a, b = z(-1, -6)
+        m.box(f'Blade{i}', (-x, 10, a), (x, 20, b), smooth('steel', 0.54), j)
+        a, b = z(0.5, -1.6)
+        m.box(f'Edge{i}', (-1.3, 4, a), (1.3, 19, b), smooth('steel', 0.8), j)
+    cylinder(m, 'Pivot', 'x', (0, 16, 0), 4, -4.4, 4.4, paint=smooth('char', 0.4), cap=smooth('char', 0.44), parent=h)
+    cylinder(m, 'Bolt', 'x', (0, 16, 0), 2, -4.9, 4.9, paint=smooth('steel', 0.6), cap=smooth('steel', 0.66), parent=h)
+    item(IDS['WIRE_CUTTERS'], 'Wire Cutters', 'Use them on a wire or cable to cut it.',
+         Icon(m, 68, 16, -42), [(IRON, 1), (SAP, 1)], secondary=IDS['CUT'], tool=True,
          extra={'DroppedItemAnimation': 'Items/Animations/Dropped/Dropped_Diagonal_Left.blockyanim'})
 
 
@@ -252,91 +217,86 @@ def analyzer():
     m = Held('Analyzer', s)
     h = m.piece(HAND, (0, 1, 0))
     h = m.group('Lift', (0, 3, 0), None, h)
-    hide, brass = leather('leather', 0.46), metal('brass', 0.52)
-    board = wood('darkwood', 0.52, plank=30)
-    m.box('Case', (-17, 0, -6), (17, 25, 8), {'all': hide, 'back': board}, h)
-    corner = over(brass, lambda c: c.rivet(c.w // 2 - 1, c.h // 2 - 1, size=2))
-    for x in (-18, 13):
-        for y in (-1, 21):
-            m.box('Corner', (x, y, -7), (x + 5, y + 5, 9), corner, h, key='corner')
-    m.box('Belt', (-17.6, 10, -5), (17.6, 14, 8.7), {'all': leather('leather', 0.34), 'back': None}, h)
-    m.box('Buckle', (-4, 8.5, 8), (4, 15.5, 10), over(brass, lambda c: c.panel((2, 2, 4, 3), 'dark', 0.15) if c.w > 4 and c.h > 4 else None), h)
+    m.box('Case', (-18, 0, -4), (18, 25, 5), {'back': plate('iron', 0.42, False), 'front': plate('iron', 0.44), 'all': smooth('iron', 0.46)}, h)
+    for x in (-19, 14):                                          # rubber ends
+        m.box('End', (x, -1, -5), (x + 5, 26, 6), smooth('char', 0.38), h, key=f'end{x > 0}')
 
-    def screen(c):
-        c.fill('lime', 0.1).blotch(0.02, 5)
-        for x in range(1, c.w, 4):
-            c.add(0.07, (x, 0, 1, c.h))
-        for y in range(1, c.h, 4):
-            c.add(0.07, (0, y, c.w, 1))
-        prev = None
-        for x in range(c.w):
-            y = round(c.h / 2 - 0.5 - (c.h / 2 - 2.5) * math.sin(2 * math.pi * x / c.w * 1.5 + 0.3))
-            for q in range(min(y, prev if prev is not None else y), max(y, prev if prev is not None else y) + 1):
-                c.px(x, q, v=0.92)
-                for d in (-1, 1):
-                    if 0 <= q + d < c.h and c.v[q + d, x] < 0.4:
-                        c.v[q + d, x] = 0.36
-            prev = y
+    def waves(c):
+        screen()(c)
+        for x in range(4, c.w, 5):
+            c.add(0.05, (x, 0, 1, c.h))
+        c.add(0.05, (0, c.h // 2, c.w, 1))
+        for p, ramp in ((2, 'green'), (1, 'yellow'), (0, 'valve')):
+            ys = [round(c.h / 2 - 0.5 - (c.h / 2 - 3) * math.sin(2 * math.pi * (x / 19 - p / 3))) for x in range(-1, c.w)]
+            for x, (a, b) in enumerate(zip(ys, ys[1:])):         # a line without gaps
+                step = 1 if b > a else -1
+                for y in range(a + step, b, step) if a != b else ():
+                    c.px(x, y, v=0.72, ramp=ramp)
+                c.px(x, b, v=0.72, ramp=ramp)
         c.light()
     # the screen sits on the player's left, the hand covers the other side
-    m.box('Bezel', (-6, 4, -8), (15, 23, -5.5), {'all': brass, 'back': over(brass, lambda c: c.panel((2, 2, c.w - 4, c.h - 4), 'dark', 0.12), studs('brass', 0, size=1))}, h)
-    m.box('Screen', (-3.5, 6.5, -8.6), (12.5, 20.5, -7), screen, h, shade='fullbright', ao=False)
-    m.box('Hood', (-7, 22, -12), (16, 24.5, -6), brass, h)
-    m.box('HoodL', (15, 13, -11), (17, 24, -6), brass, h)
-    m.box('HoodR', (-8, 13, -11), (-6, 24, -6), brass, h)
-    for i, y in enumerate((5, 12)):
-        eight(m, f'Knob{i}', (-15, -9), (y - 1, y + 5), (-9.5, -6), {'all': knurl('brass' if i else 'red'), 'back': over(metal('brass' if i else 'red', 0.62), lambda c: c.fill('dark', 0.2, (c.w // 2, 0, 1, c.h // 2)))}, h, cut=0.36)
-    m.box('Lamp', (-14, 19, -8), (-10, 22, -6), light('alarm', 0.8), h, shade='fullbright', ao=False)
-    # terminals and the sensing coil on top
-    m.box('PostA', (8, 25, -2), (13, 28, 3), brass, h)
-    m.box('PostB', (-13, 25, -2), (-8, 28, 3), brass, h)
-    m.box('Core', (-9, 28, -1), (9, 32, 3), {'all': over(ceramic('ceramic', 0.62), lambda c: c.windings(box=(3, 0, 12, c.h), pitch=3) if c.w > 8 else None)}, h)
-    m.box('CapA', (8, 27, -2.5), (12, 34, 4.5), brass, h)
-    m.box('CapB', (-12, 27, -2.5), (-8, 34, 4.5), brass, h)
-    item('Hydro_Analyzer', 'Grid Analyzer', 'Use it on any block to see a report of its whole network.',
-         Icon(m, 150, 28), [(CIRCUIT, 1), (COIL, 1), (LEATHER, 2), (PLANKS, 2)], secondary='Hydro_Analyze', tool=True)
+    m.box('Bezel', (-8, 4, -5), (13, 23, -3.8), smooth('char', 0.28), h)
+    m.box('Screen', (-7, 5, -5.4), (12, 22, -4.4), {'back': waves, 'all': smooth('char', 0.2)}, h, shade='fullbright', ao=False)
+    for i, y in enumerate((18, 12.5, 7)):
+        m.box('Key', (-13, y, -5.6), (-9.6, y + 3.4, -3.8), smooth('safety' if i == 0 else 'steel', 0.54 if i == 0 else 0.46), h, key=f'key{i}')
+    for i, k in enumerate(('N', 'L3', 'L2', 'L1')):               # the test sockets on top
+        cylinder(m, f'Socket{i}', 'y', (-9.6 + 6.4 * i, 0, 0.5), 2.2, 24.5, 28, paint=smooth(WIRE[k], 0.55), cap=over(smooth(WIRE[k], 0.58), dot('char', 0.1, 1.2)), parent=h)
+    item(IDS['ANALYZER'], 'Grid Analyzer', 'Use it on any block to see a report of its whole network.',
+         Icon(m, 150, 28), [(CIRCUIT, 1), (COIL, 1), (IRON, 1), (SAP, 2)], secondary=IDS['ANALYZE'], tool=True)
+
+
+def reels():
+    """A steel drum of line in a fork with a handle, one coil per conductor."""
+    for id, name, phases, what in ((IDS['LINE_REEL'], 'Line_Reel', ('L1', 'N'), 'one phase and neutral'),
+                                   (IDS['LINE_REEL_3P'], 'Line_Reel_3P', ('L1', 'L2', 'L3', 'N'), 'three phases and neutral')):
+        s = sheet(name)
+        m = Held(name, s)
+        h = m.piece(HAND, (0, 16, 0))
+        w = 5.0 * len(phases) / 2 + 2                             # half the width inside the drum
+        at = (0, 27, 0)
+        grip(m, h, -13, 7)
+        m.box('Yoke', (-w - 5, 8, -3), (w + 5, 11.5, 3), smooth('iron', 0.5), h)
+        for x in (-w - 5, w + 2.5):
+            m.box('Arm', (x - (0.12 if x < 0 else 0), 8.2, -2.8), (x + 2.5 + (0.12 if x > 0 else 0), 30, 2.8), smooth('iron', 0.52), h, key=f'arm{x > 0}')
+        cylinder(m, 'Axle', 'x', at, 2, -w - 6, w + 6, paint=smooth('steel', 0.5), cap=smooth('steel', 0.62), parent=h)
+        disc = lambda c: c.fill('iron', 0.54)
+        for x in (-w - 2, w):
+            cylinder(m, 'Flange', 'x', at, 14, x, x + 2, ramp='iron', v=0.58, cap=disc, parent=h)
+        for i, k in enumerate(phases):
+            x = -w + 2 + 5 * i
+            if len(phases) == 2:
+                x = -w + 7 * i
+            b = x + (7 if len(phases) == 2 else 5)
+            tube(m, f'Coil{k}', 'E', x, b, 10.5, skin('steel', 0.5, 'E', x, b, ribs=2), None, h, at=at)
+            tube(m, f'Mark{k}', 'E', b - 1.6 if k == 'N' else x, b if k == 'N' else x + 1.6, 11.2, smooth(WIRE[k], 0.6), smooth(WIRE[k], 0.55), h, at=at)
+        item(id, 'Line Reel' if len(phases) == 2 else '3-Phase Line Reel',
+             f'Overhead line for {what}. Use it on a pole, then on the next one, at most 32 blocks away. Crouch and use it to take the lines of a pole down.',
+             Icon(m, 160, 16), [(IDS['CABLE'] if len(phases) == 2 else IDS['CABLE_3P'], 8), (IRON, 1)], secondary=IDS['HANG_LINE'], stack=20,
+             extra={'Categories': ['Items.Tools'], 'Tags': {'Type': ['Tool']}})
 
 
 def gloves():
     s = sheet('Rubber_Gloves')
     m = Held('Rubber_Gloves', s)
-
-    def gum(v=0.5):
-        return lambda c: c.fill('orange', v + 0.07).blotch(0.05, 6).round_(0.1, True, 0.4).gradient(0.07, -0.12).bevel(0.1, 0.14)
-
-    def palm(c):
-        gum(0.5)(c)
-        c.px(2, 5, dv=0.26).px(3, 5, dv=0.26).px(2, 6, dv=0.2)   # wet rubber shine
-
-    def finger(c):
-        gum(0.52)(c)
-        if c.face in ('left', 'right'):
-            c.seam(y=1, amp=0.12).px(1, 3, dv=0.2)
-
-    def cuff(c):
-        gum(0.44)(c)
-        for y in range(3, c.h - 1, 3):
-            c.seam(y=y, amp=0.12)
-        c.px(2, 1, dv=0.2).px(3, 1, dv=0.2)
-    rim = over(gum(0.62), lambda c: c.seam(y=c.h - 1, amp=0.14) if c.face in ('front', 'back', 'left', 'right') else c.fill('orange', 0.12, (2, 2, c.w - 4, c.h - 4)) if c.face == 'top' else None)
+    gum, dark = lambda v: smooth('orange', v), smooth('char', 0.4)
+    rim = over(dark, lambda c: c.fill('char', 0.08, (2, 2, c.w - 4, c.h - 4)) if c.face == 'top' else None)
     for side, sx in (('R', -1), ('L', 1)):
         arm = m.piece(f'{side}-Forearm', (sx * 11, 20, 0))
         hand = m.piece(f'{side}-Hand', (sx * 11, 12, 0), (0, -5, 0))
         # hand box of the player: 10 x 12 x 14, forearm 8 x 16 x 12
-        m.box('Palm', (-6, -7, -8), (6, 1, 8), palm, hand, key=f'palm{side}')
+        m.box('Palm', (-6, -7, -8), (6, 2, 8), gum(0.5), hand, key=f'palm{side}')
         for i, (za, zb, y, w) in enumerate(((-8.4, -3, -12.4, 5.7), (-2.8, 2.8, -13.6, 6.3), (3, 8.4, -12.8, 5.9))):
-            m.box('Finger', (-w, y, za), (w, -6.5, zb), finger, hand, key=f'finger{side}{i}')
+            m.box('Finger', (-w, y, za), (w, -6.5, zb), gum(0.53), hand, key=f'finger{side}{i}')
         t = m.group('Thumb', (-sx * 2, -2, 8), [('x', -44)], hand)
-        m.box('ThumbBox', (-3, -9, -2), (3, 1, 4), over(gum(0.55), lambda c: c.px(1, 5, dv=0.2)), t, key=f'thumb{side}')
-        m.box('Strap', (-6.6, -1, -8.6), (6.6, 2.3, 8.6), over(leather('leather', 0.44, False), lambda c: c.rivet(c.w // 2 - 1, 0, 'brass', 2) if c.face in ('left', 'right') else None), hand, key=f'strap{side}')
-        m.box('Cuff', (-5.4, -7, -7.4), (5.4, 4, 7.4), cuff, arm, key=f'cuff{side}')
-        m.box('Rim', (-7, 3.5, -9), (7, 7.5, 9), rim, arm, key=f'rim{side}')
+        m.box('ThumbBox', (-3, -9, -2), (3, 1, 4), gum(0.55), t, key=f'thumb{side}')
+        m.box('Cuff', (-5.4, -7, -7.4), (5.4, 4, 7.4), gum(0.46), arm, key=f'cuff{side}')
+        m.box('Rim', (-6.6, 3.5, -8.6), (6.6, 7.5, 8.6), rim, arm, key=f'rim{side}')
     armor = {'ArmorSlot': 'Hands', 'BaseDamageResistance': 0, 'CosmeticsToHide': ['Gloves'],
              'DamageResistance': {'Physical': [{'Amount': 0.01, 'CalculationType': 'Percent'}]}}
     # for the icon the left glove moves next to the right one
     beside = {n: (d * -11, 0, d * 13) for d, side in ((1, 'L'), (-1, 'R')) for n in (f'{side}-Hand', f'{side}-Forearm')}
     equip = {'Interactions': [{'Type': 'EquipItem'}]}
-    item('Hydro_Rubber_Gloves', 'Rubber Gloves', 'Wear them to touch live wires and terminals without a shock.',
+    item(IDS['RUBBER_GLOVES'], 'Rubber Gloves', 'Wear them to touch live wires and terminals without a shock.',
          Icon(m, 62, -14, 176, beside), [(SAP, 4), (LEATHER, 1), (FIBRE, 4)], tool=True,
          extra={'Categories': ['Items.Armors'], 'PlayerAnimationsId': 'Block', 'ItemSoundSetId': 'ISS_Armor_Leather',
                 'Interactions': {'Primary': equip, 'Secondary': equip}, 'Armor': armor,
@@ -347,34 +307,29 @@ def gloves():
 def coil():
     s = sheet('Copper_Coil')
     m = Model('Copper_Coil', s)
-    end = {'all': wood('darkwood', 0.56, plank=20), 'bottom': rings('darkwood', 0.4),
-           'top': over(rings('darkwood', 0.56), lambda c: c.disc(c.w / 2, c.h / 2, 3.4, 'brass', 0.6, rim=0.3), lambda c: c.disc(c.w / 2, c.h / 2, 2.1, 'dark', 0.1))}
-    wheel(m, 'Low', (-11, 11), (0, 4), (-11, 11), end)
-    wheel(m, 'High', (-11, 11), (17, 21), (-11, 11), end)
-
-    def turns(c):
-        c.windings(True, 'copper', 3, 0.68)
-        c.round_(0.12, True, 0.38).blotch(0.03, 5)
-    wheel(m, 'Winding', (-10, 10), (4, 17), (-10, 10), turns)
-    m.box('EndA', (3, 12, 8.5), (5, 14, 15), rod('copper', 0.62, False))
-    m.box('EndB', (3.1, 13, 13), (4.9, 20, 15.1), rod('copper', 0.66))
-    item(COIL, 'Copper Coil', 'Copper wire on a wooden spool. Part of motors, generators and transformers.', m,
-         [(COPPER, 1), (PLANKS, 1)], out=2)
+    for name, y in (('Low', 0), ('High', 18)):
+        cylinder(m, name, 'y', (0, 0, 0), 11, y, y + 3, ramp='char', v=0.44,
+                 cap=lambda c: c.fill('char', 0.46), parent=None)
+    cylinder(m, 'Collar', 'y', (0, 0, 0), 4.4, 20, 21.6, ramp='steel', v=0.5, cap=lambda c: c.fill('steel', 0.55))
+    cylinder(m, 'Bore', 'y', (0, 0, 0), 3, 20.5, 21.8, paint=smooth('char', 0.1), cap=lambda c: c.fill('char', 0.06))
+    tube(m, 'Winding', 'U', 3, 18, 9.4, skin('copper', 0.56, 'U', 3, 18, ribs=3), at=(0, 0, 0))
+    for i, x in enumerate((-4, 2)):
+        m.box('End', (x, 13, 8.6), (x + 1.6, 14.6, 14), smooth('copper', 0.62), key=f'end{i}')
+        m.box('Rise', (x + 0.1, 13.1, 12.5), (x + 1.5, 19, 14.1), smooth('copper', 0.66), key=f'rise{i}')
+    item(COIL, 'Copper Coil', 'Copper wire on a spool. Part of motors, generators and transformers.', m, [(COPPER, 1), (SAP, 1)], out=2)
 
 
 def magnet():
     s = sheet('Magnet')
     m = Model('Magnet', s)
-    red = metal('red', 0.54, worn=0.4)
-    tip = over(metal('steel', 0.62, worn=0.5), lambda c: c.seam(y=c.h - 1, amp=0.15))
+    red = smooth('valve', 0.52)
     for i, sx in enumerate((-1, 1)):
         x = -13 if i == 0 else 5
-        m.box('Arm', (x, 7, -4), (x + 8, 20, 4), red, key=f'arm{i}')
-        m.box('Tip', (x - 0.5, 19, -4.5), (x + 8.5, 26, 4.5), {'all': tip, 'top': metal('steel', 0.68)}, key=f'tip{i}')
-        m.box('Bend', (sx * 6.67 - 5, 2.33, -3.9), (sx * 6.67 + 5, 10.33, 3.9), metal('red', 0.5, edge=0.1, worn=0.1), rot=('z', sx * 45), key=f'bend{i}', ao=False)
-    m.box('Bow', (-6, 0, -4.1), (6, 8, 4.1), over(red, lambda c: c.glyph('bolt', c.w // 2 - 2, 1, 'ceramic', 0.8) if c.face in ('front', 'back') else None))
-    item(MAGNET, 'Magnet', 'A strong horseshoe magnet. Part of motors, generators and relays.', Icon(m, -25, 20),
-         [(IRON, 1), (CHARCOAL, 1)])
+        m.box('Arm', (x, 8, -4), (x + 8, 20, 4), red, key=f'arm{i}')
+        m.box('Tip', (x - 0.3, 19.5, -4.3), (x + 8.3, 26, 4.3), smooth('steel', 0.62), key=f'tip{i}')
+        m.box('Bend', (sx * 6.67 - 5, 2.33, -3.9), (sx * 6.67 + 5, 10.33, 3.9), red, rot=('z', sx * 45), key=f'bend{i}', ao=False)
+    m.box('Bow', (-6, 0, -4.1), (6, 8, 4.1), red)
+    item(MAGNET, 'Magnet', 'A strong horseshoe magnet. Part of motors, generators and relays.', Icon(m, -25, 20), [(IRON, 1), (CHARCOAL, 1)])
 
 
 def solar_cell():
@@ -382,59 +337,44 @@ def solar_cell():
     m, h = carried('Solar_Cell', s, 9, 38)
 
     def cells(c):
-        c.fill('cell', 0.44).gradient(0.12, -0.1).blotch(0.05, 5)
+        c.fill('white', 0.5)
         n = c.w // 2
         for x, y in ((0, 0), (n, 0), (0, n), (n, n)):
-            c.bevel(0.13, 0.14, box=(x, y, n, n))
-            for a, b in ((x, y), (x + n - 1, y), (x, y + n - 1), (x + n - 1, y + n - 1)):   # clipped wafer corners
-                c.px(a, b, v=0.62, ramp='copper')
-        for y in range(3, c.h, 5):
-            c.add(0.12, (0, y, c.w, 1))
-        c.fill('copper', 0.66, (n - 1, 0, 2, c.h)).bevel(0.08, 0.1, box=(n - 1, 0, 2, c.h))
-        c.glint(amp=0.2)
-    m.box('Board', (-12, 0, -12), (12, 3, 12), wood('wood', 0.5, plank=30), parent=h)
-    m.box('Wafer', (-10, 3, -10), (10, 4.4, 10), {'all': metal('cell', 0.5), 'top': cells, 'bottom': None}, parent=h)
-    brass = metal('brass', 0.55)
-    for i, (a, b) in enumerate((((-13, -13), (13, -10)), ((-13, 10), (13, 13)))):
-        m.box('Rail', (a[0], -0.5, a[1]), (b[0], 5.5, b[1]), over(brass, studs(margin=1, size=1, every=8)), key=f'rail{i}', parent=h)
-    for i, x in enumerate((-13, 10)):
-        m.box('Side', (x, -0.3, -10), (x + 3, 5.2, 10), brass, key=f'side{i}', parent=h)
-        m.box('Tab', (x * 0.45 - 1, 1, 13), (x * 0.45 + 3, 3.5, 17), metal('copper', 0.62), key=f'tab{i}', parent=h)
-    item(CELL, 'Solar Cell', 'A thin blue plate that turns sunlight into power. Part of solar panels.',
-         Icon(m, 148, 14), [(COPPER, 1), (CHARCOAL, 1), (ROCK, 2)], out=2)
-
-
-def gear(m, name, at, r, th, paint, rot=None, hub='steel', teeth=4, width=5, parent=None):
-    """A gear lying in its own x-z plane: `teeth` crossed bars make twice as many teeth."""
-    g = m.group(name, at, rot, parent)
-    for i in range(teeth):
-        d = 0.15 * i
-        m.box(name + 'Tooth', (-r, -th / 2 + d, -width / 2), (r, th / 2 - d, width / 2), paint, g, ('y', 180 / teeth * i), key=f'{name}t')
-    q = r - 3
-
-    def disc(c):
-        paint(c)
-        if c.face in ('top', 'bottom'):
-            c.disc(c.w / 2, c.h / 2, q * 0.72, v=0.4, rim=-0.3)
-            c.disc(c.w / 2, c.h / 2, q * 0.42, v=0.56, rim=0.2)
-    eight(m, name + 'Disc', (-q, q), (-th / 2 - 0.8, th / 2 + 0.8), (-q, q), disc, g, axis='y', cut=0.42)
-    m.box(name + 'Hub', (-2.5, -th / 2 - 2, -2.5), (2.5, th / 2 + 2, 2.5), {'all': metal(hub, 0.56), 'top': over(metal(hub, 0.6), lambda c: c.disc(c.w / 2, c.h / 2, 1.3, 'dark', 0.1))}, g)
-    return g
+            b = (x + 0, y + 0, n - (x == 0), n - (y == 0))
+            c.fill('cell', 0.42, b)
+            for a, e in ((b[0], b[1]), (b[0] + b[2] - 1, b[1]), (b[0], b[1] + b[3] - 1), (b[0] + b[2] - 1, b[1] + b[3] - 1)):
+                c.px(a, e, v=0.5, ramp='white')                  # clipped wafer corners
+            c.fill('steel', 0.55, (x + n // 2 - (x == 0), y, 1, n - (y == 0)))
+        c.glaze(0.1).brush(0.05)
+    m.box('Frame', (-13, 0, -13), (13, 3, 13), {'top': plate('steel', 0.52, False), 'bottom': plate('char', 0.4), 'all': smooth('steel', 0.5)}, parent=h)
+    m.box('Wafer', (-11, 2.6, -11), (11, 3.6, 11), {'all': smooth('cell', 0.4), 'top': cells, 'bottom': None}, parent=h)
+    for i, (x, k) in enumerate(((-6, 'plus'), (3, 'minus'))):
+        m.box('Tab', (x, 0.6, 12.5), (x + 3, 2.4, 17), smooth(WIRE[k], 0.55), key=f'tab{i}', parent=h)
+    item(CELL, 'Solar Cell', 'A thin blue plate that turns sunlight into power. Part of solar panels.', Icon(m, 148, 14), [(COPPER, 1), (CHARCOAL, 1), (ROCK, 2)], out=2)
 
 
 def parts():
     s = sheet('Machine_Parts')
     m, h = carried('Machine_Parts', s, 6, 0)
-    gear(m, 'Big', (-2, 12.5, -3), 13, 5, metal('brass', 0.52, worn=0.4), ('x', 68), parent=h)
-    gear(m, 'Small', (6, 3.3, 10), 9, 3, metal('iron', 0.56, worn=0.4), ('y', 20), 'copper', 4, 4, parent=h)
-    b = m.group('Bolt', (-9, 3.5, 9), ('y', -28), h)
+    g = m.group('Bearing', (-1, 13, -4), ('x', -12), h)
 
-    def thread(c):
-        rod('steel', 0.56, False)(c)
-        c.v[:, ::2] -= 0.2
-    m.box('Thread', (-2, -2, -2), (9, 2, 2), {'all': thread, 'ends': metal('steel', 0.6)}, b)
-    eight(m, 'Head', (-6, -2), (-3.5, 3.5), (-3.5, 3.5), {'all': metal('steel', 0.56), 'left': screw('steel', 0.62)}, b, axis='x', cut=0.4)
-    item(PARTS, 'Machine Parts', 'Gears and bolts for everything that turns.', m, [(IRON, 1), (COPPER, 1)], out=2)
+    def face(c):                                                 # drawn from the common centre, so that it runs over all four slabs
+        c.fill('steel', 0.58)
+    cylinder(m, 'Outer', 'z', (0, 0, 0), 13, -4, 4, paint=shell('steel', 0.52, vertical=True), cap=face, parent=g)
+    cylinder(m, 'Balls', 'z', (0, 0, 0), 9.6, -4.3, 4.3, paint=smooth('char', 0.2), cap=lambda c: c.fill('char', 0.16), parent=g)
+    for i in range(8):
+        a = math.pi * (i + 0.5) / 4
+        x, y = 7.7 * math.cos(a), 7.7 * math.sin(a)
+        m.box('Ball', (x - 1.5, y - 1.5, -4.9), (x + 1.5, y + 1.5, 4.9), smooth('steel', 0.7), g, key='ball')
+    cylinder(m, 'Inner', 'z', (0, 0, 0), 6, -5, 5, paint=shell('steel', 0.5, vertical=True), cap=face, parent=g)
+    cylinder(m, 'Hole', 'z', (0, 0, 0), 3.6, -5.2, 5.2, paint=smooth('char', 0.1), cap=lambda c: c.fill('char', 0.05), parent=g)
+    b = m.group('Bolt', (-7, 4.4, 9), ('y', -24), h)
+    tube(m, 'Thread', 'E', -2, 13, 2.6, skin('steel', 0.52, 'E', -2, 13, ribs=2), smooth('steel', 0.6), b, at=(0, 0, 0))
+    hexagon(m, 'Head', 'x', (0, 0, 0), 4.4, -6, -2, smooth('steel', 0.5), smooth('steel', 0.58), b)
+    n = m.group('Nut', (12, 2.2, 5), ('y', 15), h)
+    hexagon(m, 'Nut', 'y', (0, 0, 0), 4.4, -2, 2, smooth('iron', 0.5), smooth('iron', 0.6), n)
+    cylinder(m, 'NutHole', 'y', (0, 0, 0), 2.2, -2.2, 2.2, paint=smooth('char', 0.1), cap=lambda c: c.fill('char', 0.06), parent=n)
+    item(PARTS, 'Machine Parts', 'A bearing and bolts for everything that turns.', m, [(IRON, 1), (COPPER, 1)], out=2)
 
 
 def circuit():
@@ -442,50 +382,29 @@ def circuit():
     m, h = carried('Circuit', s, 9, 38)
 
     def traces(c):
-        wood('darkwood', 0.4, plank=11)(c)
+        c.fill('green', 0.28).glaze(0.04)
+
         def line(pts):
             for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
                 n = max(abs(x1 - x0), abs(y1 - y0), 1)
                 for i in range(n + 1):
-                    x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
-                    for d in (0, 1):
-                        c.px(x + d * (y0 != y1), y + d * (y0 == y1), v=0.86 - 0.2 * d, ramp='copper')
-        line([(2, 3), (9, 3), (9, 8)])
-        line([(2, 9), (5, 9), (5, 16), (13, 16)])
-        line([(15, 3), (25, 3), (25, 9)])
-        line([(20, 16), (25, 16), (25, 12)])
-        line([(12, 12), (19, 12)])
-        for x, y in ((2, 3), (2, 9), (25, 3), (25, 16), (12, 12)):
-            c.disc(x + 0.5, y + 0.5, 1.7, 'copper', 0.76, rim=0.2)
-            c.px(x, y, v=0.15, ramp='dark')
-    m.box('Board', (-14, 0, -10), (14, 4, 10), {'all': wood('darkwood', 0.46, plank=30), 'top': traces, 'ends': log_end()}, parent=h)
-    brass = metal('brass', 0.56)
-    for i, (x, z) in enumerate(((-14.5, -10.5), (11, -10.5), (-14.5, 7), (11, 7))):
-        m.box('Corner', (x, -0.5, z), (x + 3.5, 5, z + 3.5), {'all': brass, 'top': screw()}, key='corner', parent=h)
-
-    def stripes(c):
-        ceramic('ceramic', 0.7)(c)
-        if c.w > 9:
-            for x, r in ((3, 'red'), (6, 'blue'), (9, 'brass')):
-                c.fill(r, 0.52, (x, 0, 2, c.h))
-            c.round_(0.12, False)
-    m.box('Resistor', (-5, 4.5, -7.5), (7, 9.5, -2.5), stripes, parent=h)
-    m.box('CapL', (-7, 4, -8), (-4, 10, -2), brass, parent=h)
-    m.box('CapR', (6, 4, -8), (9, 10, -2), brass, parent=h)
-    eight(m, 'Can', (-9, -3), (4, 11), (1.5, 7.5), {'all': over(metal('copper', 0.54), lambda c: c.seam(y=2)), 'top': over(metal('copper', 0.64), lambda c: c.disc(c.w / 2, c.h / 2, 1.5, 'dark', 0.2))}, axis='y', cut=0.4, parent=h)
-    m.box('Chip', (3, 4, 2), (9, 6.5, 6), over(metal('dark', 0.48), lambda c: c.px(1, 1, v=0.8, ramp='brass')), parent=h)
-    item(CIRCUIT, 'Circuit', 'Copper traces on a wooden board. Part of everything that switches or measures.', Icon(m, 140, 14),
-         [(COPPER, 1), (PLANKS, 1), (SAP, 1)], out=2)
+                    c.px(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), v=0.44, ramp='green')
+        for i in range(4):
+            line([(3 + 2 * i, 17), (3 + 2 * i, 12 - i), (9, 6 + i)])
+            line([(16, 6 + 2 * i), (20, 6 + 2 * i), (22 + i, 8 + 2 * i), (22 + i, 17)])
+        for x, y in ((2, 2), (c.w - 3, 2), (2, c.h - 3), (c.w - 3, c.h - 3)):
+            c.fill('steel', 0.6, (x - 1, y - 1, 2, 2))
+    m.box('Board', (-14, 0, -10), (14, 2.4, 10), {'all': smooth('green', 0.24), 'top': traces}, parent=h)
+    m.box('Chip', (-5, 2.4, -6), (3, 5, 2), smooth('char', 0.34), parent=h)
+    m.box('Pins', (-6, 2.3, -5), (4, 3.4, 1), smooth('steel', 0.62), parent=h)
+    cylinder(m, 'Can', 'y', (9, 0, -5), 3.2, 2.4, 10, paint=smooth('iron', 0.5), cap=smooth('steel', 0.62), parent=h)
+    m.box('Relay', (-12, 2.4, -7), (-8, 7, 0), smooth('safety', 0.5), parent=h)
+    m.box('Terminals', (-6, 2.4, 5), (12, 7, 9.4), smooth('char', 0.42), parent=h)
+    for i, k in enumerate(('L1', 'L2', 'L3', 'N')):
+        m.box('Screw', (-4.6 + 4.4 * i, 6.6, 6), (-2.2 + 4.4 * i, 7.5, 8.4), smooth(WIRE[k], 0.6), key=f'screw{k}', parent=h)
+    item(CIRCUIT, 'Circuit', 'A printed board. Part of everything that switches or measures.', Icon(m, 140, 14), [(COPPER, 1), (FIBRE, 1), (SAP, 1)], out=2)
 
 
 def define():
-    multimeter()
-    wrench()
-    cutters()
-    analyzer()
-    gloves()
-    coil()
-    magnet()
-    solar_cell()
-    parts()
-    circuit()
+    for f in (multimeter, wrench, cutters, analyzer, reels, gloves, coil, magnet, solar_cell, parts, circuit):
+        f()

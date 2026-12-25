@@ -38,7 +38,7 @@
       "children": [
         {
           "id": "2",
-          "name": "Run_U_m16_16",
+          "name": "Run",
           "position": {
             "x": 0,
             "y": 16,
@@ -58,16 +58,16 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
+              "x": 1.32548,
               "y": 1,
-              "z": 1
+              "z": 1.06667
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 4,
+                "x": 1,
                 "y": 32,
-                "z": 4
+                "z": 3
               }
             },
             "textureLayout": {
@@ -84,52 +84,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 4,
+                  "x": 1,
                   "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 12,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 56,
-                  "y": 115
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 60,
-                  "y": 115
                 },
                 "mirror": {
                   "x": false,
@@ -140,13 +96,205 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
           "id": "3",
-          "name": "Bead_U_m2",
+          "name": "Run_2",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.38268,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.32548,
+              "y": 0.99875,
+              "z": 1.06667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 1,
+                "y": 32,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 2,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 3,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "4",
+          "name": "Run_3",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.70711,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.32548,
+              "y": 0.9975,
+              "z": 1.06667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 1,
+                "y": 32,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 4,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 5,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Run_4",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.92388,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.32548,
+              "y": 0.99625,
+              "z": 1.06667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 1,
+                "y": 32,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 6,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 7,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "6",
+          "name": "Bead",
           "position": {
             "x": 0,
             "y": 16,
@@ -166,14 +314,14 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
+              "x": 0.85604,
               "y": 1,
-              "z": 1
+              "z": 1.03333
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 6,
+                "x": 3,
                 "y": 4,
                 "z": 6
               }
@@ -181,8 +329,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 89,
-                  "y": 82
+                  "x": 93,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -192,30 +340,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 89,
-                  "y": 91
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 84,
-                  "y": 99
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 90,
-                  "y": 99
+                  "x": 0,
+                  "y": 68
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +351,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 52,
-                  "y": 32
+                  "x": 69,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -236,8 +362,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 58,
-                  "y": 32
+                  "x": 72,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -248,23 +374,23 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
-          "id": "4",
-          "name": "Crimp_U_m3",
+          "id": "7",
+          "name": "Bead_2",
           "position": {
             "x": 0,
-            "y": 13.5,
+            "y": 16,
             "z": 0
           },
           "orientation": {
             "x": 0,
-            "y": 0,
+            "y": 0.38268,
             "z": 0,
-            "w": 1
+            "w": 0.92388
           },
           "shape": {
             "type": "box",
@@ -274,23 +400,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "x": 0.85604,
+              "y": 0.99,
+              "z": 1.03333
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 5,
-                "y": 1,
-                "z": 5
+                "x": 3,
+                "y": 4,
+                "z": 6
               }
             },
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 56,
-                  "y": 123
+                  "x": 3,
+                  "y": 68
                 },
                 "mirror": {
                   "x": false,
@@ -300,30 +426,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 61,
-                  "y": 123
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 66,
-                  "y": 123
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 71,
-                  "y": 123
+                  "x": 6,
+                  "y": 68
                 },
                 "mirror": {
                   "x": false,
@@ -333,8 +437,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 20,
-                  "y": 82
+                  "x": 75,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -344,8 +448,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 25,
-                  "y": 82
+                  "x": 78,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -356,23 +460,23 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
-          "id": "5",
-          "name": "Crimp_U_2",
+          "id": "8",
+          "name": "Bead_3",
           "position": {
             "x": 0,
-            "y": 18.5,
+            "y": 16,
             "z": 0
           },
           "orientation": {
             "x": 0,
-            "y": 0,
+            "y": 0.70711,
             "z": 0,
-            "w": 1
+            "w": 0.70711
           },
           "shape": {
             "type": "box",
@@ -382,23 +486,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "x": 0.85604,
+              "y": 0.98,
+              "z": 1.03333
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 5,
-                "y": 1,
-                "z": 5
+                "x": 3,
+                "y": 4,
+                "z": 6
               }
             },
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 76,
-                  "y": 123
+                  "x": 9,
+                  "y": 68
                 },
                 "mirror": {
                   "x": false,
@@ -407,42 +511,20 @@
                 "angle": 0
               },
               "back": {
+                "offset": {
+                  "x": 12,
+                  "y": 68
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
                 "offset": {
                   "x": 81,
-                  "y": 123
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 86,
-                  "y": 123
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 91,
-                  "y": 123
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 30,
-                  "y": 82
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -452,8 +534,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 35,
-                  "y": 82
+                  "x": 84,
+                  "y": 62
                 },
                 "mirror": {
                   "x": false,
@@ -464,7 +546,93 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "9",
+          "name": "Bead_4",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.92388,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.85604,
+              "y": 0.97,
+              "z": 1.03333
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 4,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 15,
+                  "y": 68
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 18,
+                  "y": 68
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 87,
+                  "y": 62
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 90,
+                  "y": 62
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         }

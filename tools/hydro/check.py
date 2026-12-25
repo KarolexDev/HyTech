@@ -116,6 +116,11 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'Hydro_*.json
     t = bt['ConnectedBlockRuleSet']['TemplateShapeAssetId']
     if t not in templates:
         bad.append(f'{bid}: unknown template {t}')
+    if t.startswith('Hydro_Ports_') and t in templates:
+        have = load(os.path.join(SERVER, 'Item', 'CustomConnectedBlockTemplates', t + '.json'))['Shapes']['Ports']['FaceTags']
+        want = ports_of(kind, bt['BlockEntity']['Components'][IDS['COMPONENT']].get('Params'), t.endswith('_Long'))
+        if have != {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in want.items()}:
+            bad.append(f'{bid}: template {t} does not fit its ports')
     states = bt.get('State', {}).get('Definitions', {})
     for look, s in [('', bt)] + list(states.items()):
         by = f'{bid} {look}'
@@ -125,6 +130,8 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'Hydro_*.json
             for n in load(os.path.join(COMMON, s['CustomModelAnimation']))['nodeAnimations']:
                 if n not in names(model):
                     bad.append(f'{by}: animation moves unknown node {n}')
+        if vanilla and s.get('HitboxType', 'Full') not in hit:
+            bad.append(f'{by}: unknown hitbox {s["HitboxType"]}')
         for k in ('AmbientSoundEventId', 'InteractionSoundEventId'):
             if s.get(k) and s[k] not in sounds:
                 bad.append(f'{by}: unknown sound {s[k]}')

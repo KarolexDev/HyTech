@@ -9,6 +9,8 @@ OPP = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N', 'U': 'D', 'D': 'U'}
 AXIS = {'W': 0, 'E': 0, 'U': 1, 'D': 1, 'N': 2, 'S': 2}
 # conductor colours, the same everywhere: plus / L1, L2, L3, minus / neutral
 WIRE = {'L1': 'valve', 'L2': 'yellow', 'L3': 'green', 'N': 'blue', 'plus': 'valve', 'minus': 'blue'}
+# the pins on the 10 x 10 face of a cable socket, per number of conductors: left and top pixel (cables.py mirrors them)
+PINS = {1: [(4, 4)], 2: [(3, 4), (6, 4)], 3: [(3, 3), (6, 3), (4, 6)], 4: [(3, 3), (6, 3), (3, 6), (6, 6)]}
 
 
 def out(side, d0, d1, a, b=None, at=(0, 16, 0)):
@@ -40,8 +42,7 @@ def cable_socket(m, side, at=(0, 16, 0), inner=10, colours=('L1', 'N')):
         smooth('char', 0.45)(c)
         c.fill('char', 0.08, (2, 2, c.w - 4, c.h - 4))
         n = len(colours)
-        spots = {1: [(4, 4)], 2: [(3, 4), (6, 4)], 3: [(3, 3), (6, 3), (4, 6)], 4: [(3, 3), (6, 3), (3, 6), (6, 6)]}[n]
-        for (x, y), k in zip(spots, colours):
+        for (x, y), k in zip(PINS[n], colours):
             c.fill(WIRE[k], 0.62, (x, y, 2 if n < 3 else 1, 2 if n < 3 else 1))
     m.box(f'Socket_{side}', *out(side, inner, 16, 5, at=at), {FACE[side]: face, FACE[OPP[side]]: None, 'all': smooth('char', 0.42)},
           key='Socket_' + side + '_'.join(colours) + str(inner))
@@ -68,7 +69,8 @@ def cylinder(m, name, axis, centre, r, d0, d1, paint=None, cap=None, n=8, parent
         lo[k], hi[k] = d0 + 0.02 * i, d1 - 0.02 * i
         paints = {f: None for f in ('front', 'back', 'left', 'right', 'top', 'bottom')}
         paints.update({faces[0]: paint, faces[1]: paint, faces[2]: cap, faces[3]: cap})
-        m.box(name, lo, hi, paints, rot=(axis, 360 / n * i), parent=parent, key=f'{name}_{i}')
+        # double: the ends lie one behind the other by 0.02, and beside each step one would look into the next slab
+        m.box(name, lo, hi, paints, rot=(axis, 360 / n * i), parent=parent, key=f'{name}_{i}').double = True
 
 
 def lamp(m, lo, hi, ramp, on=True, parent=None):

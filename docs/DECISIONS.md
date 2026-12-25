@@ -29,3 +29,12 @@ Each one is easy to undo; tell me the number if you want it changed.
 25. **Three-phase pump that loses a phase** gets weaker but does not stop.
 26. **Several generators on one grid** always run in step; a weaker one idles instead of being driven as a motor.
 27. **Only the worst pipe block tears at a time.** The strong pipes got a much lower resistance, so that the large turbine's flow fits through.
+28. **Thermodynamics stays a prototype** in Playground/thermo, as you asked. Its report recommends moving it into the mod in stages: warm water, steam up to 20 bar, vacuum and air as a world setting, steam turbine, ice last.
+29. **Steam generator** is called Generator Set now: a housed unit with a radiator fan. It keeps its id and its 6 kW limit (all phases together).
+30. **Poles:** small concrete pole (4 blocks, 1-phase), large lattice pole (6 blocks, 3-phase), wall bracket. The large pole stands on one block; its arm sticks out without a hitbox.
+31. **Lines keep their colours:** each conductor runs between insulators of the same colour. If two poles face opposite ways, the lines cross; turn one pole to avoid it.
+32. **Recipes** contain no wood, bronze parts or stone any more, mostly iron instead; only poles still need some rock.
+33. **Coloured jackets** exist only for wires and one-phase cables; two- and three-phase cables are black with rings in the phase colours.
+34. **Cable strengths:** light 40 A, heavy 150 A (medium turbine), power cable 1000 A (large turbine, three-phase only).
+35. **A line reel** costs 8 cables and 1 iron.
+36. **Tool recipes** changed a little, because the tools show no wood or leather any more.

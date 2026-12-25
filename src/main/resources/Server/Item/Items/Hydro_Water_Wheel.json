@@ -19,16 +19,8 @@
     "TimeSeconds": 1,
     "Input": [
       {
-        "ResourceTypeId": "Wood_Planks",
-        "Quantity": 16
-      },
-      {
         "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 4
-      },
-      {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 2
+        "Quantity": 10
       },
       {
         "ItemId": "Hydro_Copper_Coil",
@@ -75,7 +67,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#4a342b",
+    "ParticleColor": "#44595c",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -84,7 +76,10 @@
     "BlockEntity": {
       "Components": {
         "Hydro_Block": {
-          "Kind": "WaterWheel"
+          "Kind": "WaterWheel",
+          "Params": {
+            "phases": 3.0
+          }
         }
       }
     },
@@ -147,7 +142,7 @@
         }
       }
     },
-    "TextureComputedColor": "#4a342b"
+    "TextureComputedColor": "#44595c"
   },
   "Tags": {
     "Type": [

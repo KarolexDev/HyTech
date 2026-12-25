@@ -38,14 +38,14 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_Disconnected.blockymodel",
+    "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_disconnected.blockymodel",
     "CustomModelTexture": [
       {
-        "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+        "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
         "Weight": 1
       }
     ],
-    "HitboxType": "Full",
+    "HitboxType": "Hydro_Chain_8_Disconnected",
     "Group": "Metal",
     "Flags": {},
     "Gathering": {
@@ -55,7 +55,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#df951f",
+    "ParticleColor": "#74633e",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -105,215 +105,238 @@
     "State": {
       "Definitions": {
         "Stubup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_StubUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Stubup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_StubUp"
         },
         "Stubdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_StubDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Stubdown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_StubDown"
         },
         "Stubside": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_StubSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Stubside.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_StubSide"
         },
         "Iflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_IFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Iflat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_IFlat"
         },
         "Ivert": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_IVert.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Ivert.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_IVert"
         },
         "Lup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_LUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Lup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_LUp"
         },
         "Ldown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_LDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Ldown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_LDown"
         },
         "Lflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_LFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Lflat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_LFlat"
         },
         "Tup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TUp"
         },
         "Tdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tdown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TDown"
         },
         "Tflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tflat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TFlat"
         },
         "Tside": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tside.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TSide"
         },
         "Tcurvedup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TCurvedUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tcurvedup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TCurvedUp"
         },
         "Tcurveddown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_TCurvedDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Tcurveddown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_TCurvedDown"
         },
         "Xup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Xup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XUp"
         },
         "Xdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Xdown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XDown"
         },
         "Xcurved": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XCurved.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Xcurved.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XCurved"
         },
         "Xflat": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XFlat.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Xflat.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XFlat"
         },
         "Xside": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_Xside.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XSide"
         },
         "XTup": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XTUp.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_XTup.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XTUp"
         },
         "XTdown": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XTDown.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_XTdown.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XTDown"
         },
         "XTside": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_XTSide.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_XTside.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_XTSide"
         },
         "Fullyconnected": {
-          "CustomModel": "Blocks/Hydrodynamics/Pipe_Metal/Pipe_Metal_FullyConnected.blockymodel",
+          "CustomModel": "Blocks/Hydrodynamics/Pipe/pipe_fullyconnected.blockymodel",
           "CustomModelTexture": [
             {
-              "Texture": "Blocks/Structures/Pillars/Pillar_Base_Textures/Metal_Gold.png",
+              "Texture": "Blocks/Hydrodynamics/Pipe/Pipe_Gold.png",
               "Weight": 1
             }
-          ]
+          ],
+          "HitboxType": "Hydro_Chain_8_FullyConnected"
         }
       }
     },
-    "TextureComputedColor": "#df951f"
+    "TextureComputedColor": "#74633e"
   },
   "Tags": {
     "Type": [

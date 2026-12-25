@@ -19,12 +19,12 @@
     "TimeSeconds": 1,
     "Input": [
       {
-        "ResourceTypeId": "Rock",
-        "Quantity": 4
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 5
       },
       {
-        "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 2
+        "ItemId": "Hydro_Machine_Parts",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -50,7 +50,7 @@
     ],
     "HitboxType": "Full",
     "VariantRotation": "NESW",
-    "Group": "Stone",
+    "Group": "Metal",
     "Flags": {},
     "Gathering": {
       "Breaking": {
@@ -58,16 +58,13 @@
         "ItemId": "Hydro_Spring"
       }
     },
-    "BlockParticleSetId": "Stone",
-    "ParticleColor": "#2c3544",
-    "BlockSoundSetId": "Stone",
-    "PhysicalMaterialId": "Stone",
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#40535f",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "Hydro_Use"
     },
-    "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H3.blockyanim",
-    "CustomModelAnimationSpeed": 1.0,
-    "Looping": true,
     "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop",
     "InteractionSoundEventId": "SFX_Hydro_Valve_Turn",
     "BlockEntity": {
@@ -94,9 +91,6 @@
               "Weight": 1
             }
           ],
-          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H3.blockyanim",
-          "CustomModelAnimationSpeed": 1.0,
-          "Looping": true,
           "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         },
         "H6": {
@@ -107,9 +101,6 @@
               "Weight": 1
             }
           ],
-          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H6.blockyanim",
-          "CustomModelAnimationSpeed": 1.0,
-          "Looping": true,
           "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         },
         "H1": {
@@ -120,14 +111,11 @@
               "Weight": 1
             }
           ],
-          "CustomModelAnimation": "Blocks/Hydrodynamics/Spring/Spring_H1.blockyanim",
-          "CustomModelAnimationSpeed": 1.0,
-          "Looping": true,
           "AmbientSoundEventId": "SFX_Hydro_Water_Flow_Low_Loop"
         }
       }
     },
-    "TextureComputedColor": "#2c3544"
+    "TextureComputedColor": "#40535f"
   },
   "Tags": {
     "Type": [

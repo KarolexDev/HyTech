@@ -127,7 +127,7 @@ public final class Ids {
     public static final String SFX_ZAP = "SFX_Hydro_Zap";
     public static final String SFX_BURNOUT = "SFX_Hydro_Burnout";
     public static final String SFX_BURST = "SFX_Hydro_Burst";
-    public static final String SFX_LEAK = "SFX_Hydro_Leak_Loop";
+    public static final String SFX_LEAK = "SFX_Hydro_Leak";
     public static final String SFX_CREAK = "SFX_Hydro_Pipe_Creak";
     public static final String SFX_VALVE = "SFX_Hydro_Valve_Turn";
     public static final String SFX_CLICK = "SFX_Hydro_Switch_Click";

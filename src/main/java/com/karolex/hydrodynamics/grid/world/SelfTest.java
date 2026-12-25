@@ -595,7 +595,9 @@ final class SelfTest {
             ElementSpec e = grid.graph().element(lines.get(0));
             int links = grid.graph().links(e.id()).size(), beams = grid.lines.standing();
             Outcome o = links == 8 ? Outcome.note("8 conductors joined over " + fmt(e.param("length")) + " m") : Outcome.fail(links + " links of the line, expected 8");
-            return o.plus(beams > 0 ? Outcome.note(beams + " beams") : Outcome.fail("the line shows no beams"));
+            // without a player the section may have fallen asleep since, and its beams with it; refresh puts them back
+            int made = grid.lines.made();
+            return o.plus(made > 0 ? Outcome.note(made + " beams made, " + beams + " standing") : Outcome.fail("the line shows no beams: " + grid.lines.state()));
         }).thenCompose(o -> onWorld(() -> grid.graph().element(grid.graph().lines(a).get(0)).id())
                 .thenCompose(id -> grid.core.query(new GridQuery.Element(id)))
                 .thenApply(r -> o.plus(r.kind() == ElementKind.LINE ? Outcome.OK : Outcome.fail("the engine has a " + r.kind())))));
@@ -659,7 +661,7 @@ final class SelfTest {
     }
 
     private CompletableFuture<Outcome> reading(BlockPos at, String key, double lo, double hi) {
-        return range(rel(at), key, lo, hi, grid.view.at(at).kind().id);
+        return onWorld(() -> grid.view.at(at).kind().id).thenCompose(name -> range(rel(at), key, lo, hi, name));
     }
 
     private void clear() {

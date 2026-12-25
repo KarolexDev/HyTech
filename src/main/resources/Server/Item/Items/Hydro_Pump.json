@@ -23,12 +23,8 @@
         "Quantity": 3
       },
       {
-        "ItemId": "Ingredient_Bar_Copper",
-        "Quantity": 2
-      },
-      {
-        "ResourceTypeId": "Wood_Planks",
-        "Quantity": 2
+        "ItemId": "Hydro_Machine_Parts",
+        "Quantity": 1
       }
     ],
     "BenchRequirement": [
@@ -63,13 +59,12 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#442c24",
+    "ParticleColor": "#455a56",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "Hydro_Use"
     },
-    "InteractionSoundEventId": "SFX_Hydro_Switch_Click",
     "BlockEntity": {
       "Components": {
         "Hydro_Block": {
@@ -103,14 +98,11 @@
               "Weight": 1
             }
           ],
-          "CustomModelAnimation": "Blocks/Hydrodynamics/Pump/Pump_On.blockyanim",
-          "CustomModelAnimationSpeed": 1.0,
-          "Looping": true,
           "AmbientSoundEventId": "SFX_Hydro_Pump_Loop"
         }
       }
     },
-    "TextureComputedColor": "#442c24"
+    "TextureComputedColor": "#455a56"
   },
   "Tags": {
     "Type": [

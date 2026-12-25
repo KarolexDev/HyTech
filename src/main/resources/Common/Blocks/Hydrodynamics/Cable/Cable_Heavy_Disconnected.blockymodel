@@ -38,7 +38,7 @@
       "children": [
         {
           "id": "2",
-          "name": "Run_W_m8_8",
+          "name": "Run",
           "position": {
             "x": 0,
             "y": 16,
@@ -60,32 +60,21 @@
             "stretch": {
               "x": 1,
               "y": 1,
-              "z": 1
+              "z": 1.10457
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 16,
+                "x": 8,
                 "y": 8,
-                "z": 8
+                "z": 3
               }
             },
             "textureLayout": {
-              "front": {
+              "right": {
                 "offset": {
-                  "x": 135,
-                  "y": 119
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 151,
-                  "y": 119
+                  "x": 140,
+                  "y": 140
                 },
                 "mirror": {
                   "x": false,
@@ -95,8 +84,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 183,
-                  "y": 110
+                  "x": 143,
+                  "y": 140
                 },
                 "mirror": {
                   "x": false,
@@ -106,8 +95,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 167,
-                  "y": 119
+                  "x": 0,
+                  "y": 184
                 },
                 "mirror": {
                   "x": false,
@@ -117,8 +106,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 0,
-                  "y": 127
+                  "x": 8,
+                  "y": 184
                 },
                 "mirror": {
                   "x": false,
@@ -129,15 +118,273 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
           "id": "3",
-          "name": "Collar_W_7",
+          "name": "Run_2",
           "position": {
-            "x": -8,
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.995,
+              "y": 1,
+              "z": 1.10457
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 146,
+                  "y": 140
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 149,
+                  "y": 140
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 16,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 24,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "4",
+          "name": "Run_3",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.99,
+              "y": 1,
+              "z": 1.10457
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 152,
+                  "y": 140
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 155,
+                  "y": 140
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 32,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 40,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Run_4",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.985,
+              "y": 1,
+              "z": 1.10457
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 149
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 3,
+                  "y": 149
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 48,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 56,
+                  "y": 184
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "6",
+          "name": "Cut",
+          "position": {
+            "x": -4,
             "y": 16,
             "z": 0
           },
@@ -156,44 +403,22 @@
             },
             "stretch": {
               "x": 1,
-              "y": 1,
-              "z": 1
+              "y": 1.04444,
+              "z": 0.9734
             },
             "settings": {
               "isPiece": false,
               "size": {
                 "x": 2,
                 "y": 9,
-                "z": 9
+                "z": 4
               }
             },
             "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 190,
-                  "y": 88
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 116,
-                  "y": 110
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "right": {
                 "offset": {
-                  "x": 166,
-                  "y": 100
+                  "x": 42,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -203,8 +428,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 175,
-                  "y": 100
+                  "x": 46,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -214,8 +439,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 118,
-                  "y": 110
+                  "x": 123,
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +450,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 120,
-                  "y": 110
+                  "x": 125,
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -237,23 +462,23 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
-          "id": "4",
-          "name": "Core_W_8_0",
+          "id": "7",
+          "name": "Cut_2",
           "position": {
-            "x": -10.5,
+            "x": -4,
             "y": 16,
-            "z": -2
+            "z": 0
           },
           "orientation": {
-            "x": 0,
+            "x": 0.38268,
             "y": 0,
             "z": 0,
-            "w": 1
+            "w": 0.92388
           },
           "shape": {
             "type": "box",
@@ -263,45 +488,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "x": 0.98,
+              "y": 1.04444,
+              "z": 0.9734
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 2,
-                "z": 2
+                "x": 2,
+                "y": 9,
+                "z": 4
               }
             },
             "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 128,
-                  "y": 159
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 131,
-                  "y": 159
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "right": {
                 "offset": {
-                  "x": 9,
-                  "y": 162
+                  "x": 50,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -311,8 +514,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 11,
-                  "y": 162
+                  "x": 54,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -322,8 +525,180 @@
               },
               "top": {
                 "offset": {
-                  "x": 134,
-                  "y": 159
+                  "x": 127,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 129,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "8",
+          "name": "Cut_3",
+          "position": {
+            "x": -4,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.96,
+              "y": 1.04444,
+              "z": 0.9734
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 9,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 58,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 62,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 131,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 133,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "9",
+          "name": "Cut_4",
+          "position": {
+            "x": -4,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.94,
+              "y": 1.04444,
+              "z": 0.9734
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 9,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 66,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 70,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 135,
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -334,7 +709,7 @@
               "bottom": {
                 "offset": {
                   "x": 137,
-                  "y": 159
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -345,17 +720,17 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
-          "id": "5",
-          "name": "Core_W_8_2",
+          "id": "10",
+          "name": "Pin",
           "position": {
-            "x": -10.5,
+            "x": -5.5,
             "y": 16,
-            "z": 2
+            "z": 1.6
           },
           "orientation": {
             "x": 0,
@@ -386,8 +761,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 140,
-                  "y": 159
+                  "x": 16,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -397,8 +772,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 143,
-                  "y": 159
+                  "x": 19,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -408,8 +783,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 13,
-                  "y": 162
+                  "x": 64,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -419,8 +794,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 15,
-                  "y": 162
+                  "x": 66,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -430,8 +805,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 146,
-                  "y": 159
+                  "x": 22,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -441,8 +816,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 149,
-                  "y": 159
+                  "x": 25,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -458,10 +833,118 @@
           }
         },
         {
-          "id": "6",
-          "name": "Collar_E_7",
+          "id": "11",
+          "name": "Pin_2",
           "position": {
-            "x": 8,
+            "x": -5.5,
+            "y": 16,
+            "z": -1.6
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 2,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 28,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 31,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 68,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 70,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 34,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 37,
+                  "y": 187
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "12",
+          "name": "Cut_5",
+          "position": {
+            "x": 4,
             "y": 16,
             "z": 0
           },
@@ -480,44 +963,22 @@
             },
             "stretch": {
               "x": 1,
-              "y": 1,
-              "z": 1
+              "y": 1.04444,
+              "z": 0.9734
             },
             "settings": {
               "isPiece": false,
               "size": {
                 "x": 2,
                 "y": 9,
-                "z": 9
+                "z": 4
               }
             },
             "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 122,
-                  "y": 110
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 124,
-                  "y": 110
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "right": {
                 "offset": {
-                  "x": 0,
-                  "y": 110
+                  "x": 74,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -527,8 +988,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 9,
-                  "y": 110
+                  "x": 78,
+                  "y": 121
                 },
                 "mirror": {
                   "x": false,
@@ -538,8 +999,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 126,
-                  "y": 110
+                  "x": 139,
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -549,8 +1010,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 128,
-                  "y": 110
+                  "x": 141,
+                  "y": 157
                 },
                 "mirror": {
                   "x": false,
@@ -561,17 +1022,275 @@
             },
             "unwrapMode": "custom",
             "visible": true,
-            "doubleSided": false,
+            "doubleSided": true,
             "shadingMode": "flat"
           }
         },
         {
-          "id": "7",
-          "name": "Core_E_8_0",
+          "id": "13",
+          "name": "Cut_6",
           "position": {
-            "x": 10.5,
+            "x": 4,
             "y": 16,
-            "z": -2
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.98,
+              "y": 1.04444,
+              "z": 0.9734
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 9,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 82,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 86,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 143,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 145,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "14",
+          "name": "Cut_7",
+          "position": {
+            "x": 4,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.96,
+              "y": 1.04444,
+              "z": 0.9734
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 9,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 90,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 94,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 147,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 149,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "15",
+          "name": "Cut_8",
+          "position": {
+            "x": 4,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.94,
+              "y": 1.04444,
+              "z": 0.9734
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 9,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 98,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 102,
+                  "y": 121
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 151,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 153,
+                  "y": 157
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "16",
+          "name": "Pin_3",
+          "position": {
+            "x": 5.5,
+            "y": 16,
+            "z": -1.6
           },
           "orientation": {
             "x": 0,
@@ -602,8 +1321,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 152,
-                  "y": 159
+                  "x": 40,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -613,8 +1332,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 155,
-                  "y": 159
+                  "x": 43,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -624,8 +1343,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 17,
-                  "y": 162
+                  "x": 72,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -635,8 +1354,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 19,
-                  "y": 162
+                  "x": 74,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -646,8 +1365,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 158,
-                  "y": 159
+                  "x": 46,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -657,8 +1376,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 161,
-                  "y": 159
+                  "x": 49,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -674,12 +1393,12 @@
           }
         },
         {
-          "id": "8",
-          "name": "Core_E_8_2",
+          "id": "17",
+          "name": "Pin_4",
           "position": {
-            "x": 10.5,
+            "x": 5.5,
             "y": 16,
-            "z": 2
+            "z": 1.6
           },
           "orientation": {
             "x": 0,
@@ -710,8 +1429,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 164,
-                  "y": 159
+                  "x": 52,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -721,8 +1440,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 167,
-                  "y": 159
+                  "x": 55,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -732,8 +1451,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 21,
-                  "y": 162
+                  "x": 76,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -743,8 +1462,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 23,
-                  "y": 162
+                  "x": 78,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -754,8 +1473,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 170,
-                  "y": 159
+                  "x": 58,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,
@@ -765,8 +1484,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 173,
-                  "y": 159
+                  "x": 61,
+                  "y": 187
                 },
                 "mirror": {
                   "x": false,

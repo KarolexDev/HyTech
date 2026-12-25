@@ -1,0 +1,58 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.Hydro_Line_Reel_3P.name",
+    "Description": "server.items.Hydro_Line_Reel_3P.description"
+  },
+  "Categories": [
+    "Items.Tools"
+  ],
+  "ItemLevel": 10,
+  "Icon": "Icons/ItemsGenerated/Hydro_Line_Reel_3P.png",
+  "Model": "Items/Hydrodynamics/Line_Reel_3P/Line_Reel_3P.blockymodel",
+  "Texture": "Items/Hydrodynamics/Line_Reel_3P/Line_Reel_3P_Texture.png",
+  "PlayerAnimationsId": "Item",
+  "MaxStack": 20,
+  "Tags": {
+    "Type": [
+      "Tool"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Hydro_Cable_3P",
+        "Quantity": 8
+      },
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.6,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -10
+    ]
+  },
+  "Interactions": {
+    "Secondary": "Hydro_Hang_Line"
+  }
+}

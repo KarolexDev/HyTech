@@ -114,14 +114,15 @@ public final class PortLayout {
 
     /**
      * Whether the port exists on a cell of a device, given in the local frame with the lowest and highest cell. Large
-     * devices (three or more cells in one direction) have horizontal ports on their lowest layer only; a generator or pump longer
+     * devices (three or more cells in one direction) have horizontal ports on their lowest layer only, all others their
+     * electric ones; a generator or pump longer
      * than two cells has its cable ports on the east half of its length and none on top.
      */
     public static boolean has(ElementKind kind, LocalPort port, BlockPos cell, BlockPos low, BlockPos high) {
         if (everyCell(kind)) return true;
         int length = high.x() - low.x() + 1;
         boolean large = Math.max(length, Math.max(high.y() - low.y(), high.z() - low.z()) + 1) >= 3;
-        if (large && !port.face().vertical() && cell.y() != low.y()) return false;
+        if ((large || port.conductor() != WATER) && !port.face().vertical() && cell.y() != low.y()) return false;
         if ((kind == ElementKind.GENERATOR || kind == ElementKind.ELECTRIC_PUMP) && length > 2 && port.conductor() != WATER)
             return port.face() != UP && 2 * (cell.x() - low.x()) + 1 > length;
         return true;

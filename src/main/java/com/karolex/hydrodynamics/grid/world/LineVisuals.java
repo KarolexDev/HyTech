@@ -129,6 +129,25 @@ final class LineVisuals {
         return n;
     }
 
+    /** How many beam entities were made, whether they still stand or went with a sleeping section (for the self test). */
+    int made() {
+        int n = 0;
+        for (Drawn d : drawn.values()) for (Ref<EntityStore> r : d.entities) if (r != null) n++;
+        return n;
+    }
+
+    /** Why there may be none: for each line its corners, how many of them lie in ticking sections, and how many entities were made. */
+    String state() {
+        StringBuilder s = new StringBuilder(failed ? "spawning failed; " : "").append(drawn.size()).append(" drawn");
+        for (Drawn d : drawn.values()) {
+            int ticking = 0, made = 0;
+            for (Corner c : d.corners) if (ticking(c.at)) ticking++;
+            for (Ref<EntityStore> r : d.entities) if (r != null) made++;
+            s.append(", ").append(d.corners.size()).append(" corners, ").append(ticking).append(" ticking, ").append(made).append(" made");
+        }
+        return s.toString();
+    }
+
     private static void clear(Drawn d, Store<EntityStore> store) {
         for (Ref<EntityStore> r : d.entities) if (r != null && r.isValid()) store.removeEntity(r, RemoveReason.REMOVE);
     }

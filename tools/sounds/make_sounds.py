@@ -825,6 +825,39 @@ def make_refuel(rng: np.random.Generator) -> np.ndarray:
     return finish_oneshot(y, fade=0.08)
 
 
+def make_leak(rng: np.random.Generator) -> np.ndarray:
+    """Water spraying out of a cracked pipe under pressure (4.4 s): a steady hiss with a soft rush below,
+    fading in and out so that a repeated one seems to go on."""
+    n = int(4.4 * SR)
+    t = secs(n)
+    hiss = pnoise(rng, n, mag_mul(mag_band(1800, 9000, 2), mag_peak(3400, 2.0, 5.0))) * (1 + 0.18 * plfo(rng, n, 7.0))
+    rush = pnoise(rng, n, mag_band(250, 1500, 2)) * (1 + 0.25 * plfo(rng, n, 3.0))
+    y = 0.8 * hiss + 0.55 * rush
+    for _ in range(26):  # drops that fall on the floor
+        add_at(y, bubble(rng.uniform(700, 1900), rng.uniform(0.008, 0.02), rng.uniform(0.2, 0.6), rng.uniform(0.2, 0.6)),
+               int(rng.uniform(0.2, 4.1) * SR), wrap=False)
+    y *= np.sqrt(smoothstep(t / 0.4) * smoothstep((n / SR - t) / 0.4))
+    return finish_oneshot(y)
+
+
+def make_pipe_creak(rng: np.random.Generator) -> np.ndarray:
+    """Steel under strain (~1.3 s): two or three low stick-slip groans and a dull knock in the pipe wall."""
+    n = int(1.35 * SR)
+    y = np.zeros(n)
+    f = rng.uniform(105, 135)
+    at = 0.02
+    for k in range(int(rng.integers(2, 4))):
+        dur = rng.uniform(0.22, 0.42)
+        g = creak(rng, f * rng.uniform(0.9, 1.25), dur)
+        g = sosfilt(sos_lp(1900), g)
+        add_at(y, (0.9 - 0.2 * k) * g / np.max(np.abs(g)), int(at * SR), wrap=False)
+        at += dur + rng.uniform(0.02, 0.12)
+    k = int(min(at, 0.95) * SR)
+    for r, d, g in ((1, 0.09, 0.8), (2.76, 0.05, 0.35), (5.4, 0.025, 0.12)):
+        add_at(y, ring(rng.uniform(160, 180) * r, d, amp=g, attack=0.001), k, wrap=False)
+    return finish_oneshot(y, fade=0.08)
+
+
 # =============================================================================== the table
 @dataclass
 class Sfx:
@@ -918,6 +951,12 @@ SOUNDS: list[Sfx] = [
     Sfx("SFX_Hydro_Refuel", ["Refuel_01", "Refuel_02"], make_refuel, False,
         -27.0, 4, 16, 4, pitch=(-1.0, 1.0), min_volume=-1.5,
         design="lumps of fuel tumbling into an iron box, hatch clank, fire flaring up"),
+    Sfx("SFX_Hydro_Leak", ["Leak_01", "Leak_02"], make_leak, False,  # one-shot: the world repeats it while the pipe leaks
+        -38.0, 3, 18, 6, pitch=(-1.0, 1.0), min_volume=-1.5,
+        design="steady spray hiss over a soft rush, drops on the floor, soft ends"),
+    Sfx("SFX_Hydro_Pipe_Creak", ["Pipe_Creak_01", "Pipe_Creak_02", "Pipe_Creak_03"], make_pipe_creak, False,
+        -32.0, 4, 20, 4, pitch=(-2.0, 2.0), min_volume=-2.0,
+        design="low stick-slip groans of strained steel, dull knock"),
 ]
 
 

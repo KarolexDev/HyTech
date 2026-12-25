@@ -287,7 +287,7 @@ maxPower & \SI{5000}{W} & burns out above\\
 \end{params}
 
 \subsection{Valve}
-Inline; its looks Open, Half and Closed set $\text{open} = 1, 0.1, 0$.
+Inline, or upright as a block of its own; its looks Open, Half and Closed set $\text{open} = 1, 0.1, 0$.
 \begin{center}
 \begin{circuitikz}
   \draw (0,0) node[ocirc]{} to[tgeneric, l=$r/\text{open}$] (3,0) node[ocirc]{};
@@ -354,11 +354,37 @@ through it.
 \end{circuitikz}
 \end{center}
 
+\subsection{Leaks and ruptures}\label{sec:leak}
+Too much pressure no longer removes a pipe at once. With $P = H - y$ the pressure head at an end of the
+pipe (for a rising pipe at its bottom, for a junction or gauge in its centre) and $B$ = burstHead:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+level & from & what happens\\\midrule
+1 & $P > 0.80\,B$ & drops and creaking; no water is lost yet\\
+2 & $P > 0.92\,B$ & it sprays: $Q_\text{out} = (P - 0.92\,B)/R_\ell$ with $R_\ell = \SI{0.5}{m/(L/s)}$\\
+3 & $P > B$ & the block with the highest pressure tears: $Q_\text{out} = \max(P,0)/R_t$ with
+$R_t = \SI{0.02}{m/(L/s)}$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Each level ends \SI{2}{\%} of $B$ lower than it began. Both outflows are one-sided resistors to the air,
+continuous and piecewise linear, and exist in the network only while water comes out:
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$\tfrac{n r}{2}$] (2.4,0) node[circ]{} coordinate(m) to[R, l=$\tfrac{n r}{2}$] (4.8,0) node[ocirc]{};
+  \draw (m) to[D] ++(0,-1.4) to[R, l=$R_\ell$ or $R_t$] ++(0,-1.6) coordinate(g);
+  \refpot{g}{$y + 0.92\,B$, torn: $y$}
+\end{circuitikz}
+\end{center}
+A spraying leak relieves a pipe that is fed weakly, so not every overpressure ends in a rupture. A torn pipe
+goes on conducting and pouring until a wrench mends it or it is replaced.
+
 % ======================================================================
 \section{The generator}\label{sec:generator}
 
 A water turbine on the shaft of an electric generator. Water enters at \emph{in} and leaves at
-\emph{out}; the electric side is a cable on any of three sides (conductors $a$ and $b$).
+\emph{out}; the electric side is a cable, with three phases (Section~\ref{sec:phases}) or, as drawn here, one (conductors $a$ and $b$).
 \begin{itemize}
 \item The rotor's inertia keeps the flow going after the supply stops: seen from the water, an
   inductor $L$ (\emph{inertia}). Friction and the turbine's own losses are a resistance.
@@ -391,9 +417,84 @@ emfPerFlow & \SI{6}{V/(L/s)} & $k$\\
 freqPerFlow & \SI{2.5}{Hz/(L/s)} & $c$\\
 rInternal & \SI{0.5}{\ohm} & winding resistance $r_i$\\
 maxPower & \SI{5000}{W} & explodes above\\
+burstHead & \SI{40}{m} & pressure at the inlet at which the casing bursts\\
 \end{params}
-Its looks follow the frequency: Off below \SI{1}{Hz}, Slow below \SI{30}{Hz}, Normal below
+\subsection{Three tiers}
+The tiers differ in their parameters only. The operating points are simulated (\texttt{TierTest}).
+\begin{center}\small
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+ & small & medium & large\\\midrule
+size in blocks & $2\times1\times1$ & $4\times2\times2$ & $7\times3\times3$\\
+inertia, $r$, friction & 3, 0.05, 0.02 & 10, 0.2, 0.05 & 15, 0.22, 0.065\\
+emfPerFlow, freqPerFlow & 6, 2.5 & 2.95, 0.625 & 0.97, 0.2\\
+rInternal & \SI{0.5}{\ohm} & \SI{0.08}{\ohm} & \SI{0.006}{\ohm}\\
+maxPower & \SI{5}{kW} & \SI{50}{kW} & \SI{500}{kW}\\
+burstHead & \SI{40}{m} & \SI{120}{m} & \SI{400}{m}\\\midrule
+head and flow & \SI{14.7}{m}, \SI{21}{L/s} & \SI{74}{m}, \SI{80}{L/s} & \SI{237}{m}, \SI{237}{L/s}\\
+electric power & \SI{2.2}{kW} & \SI{40.2}{kW} & \SI{384}{kW}\\
+at the load, per phase & \SI{122}{V}, \SI{6}{A} & \SI{230}{V}, \SI{57}{A} & \SI{225}{V}, \SI{556}{A}\\
+\bottomrule
+\end{tabular}
+\end{center}
+A turbine without load spins faster than with load. Full load on such a turbine takes the energy out of
+the rotor at once and can exceed maxPower: close the valve first.
+
+\subsection{Looks}
+They follow the frequency: Off below \SI{1}{Hz}, Slow below \SI{30}{Hz}, Normal below
 \SI{70}{Hz}, Fast above.
+
+% ======================================================================
+\section{Three phases}\label{sec:phases}
+A three-phase cable has the conductors L1 (red), L2 (yellow), L3 (green) and N (blue); a two-phase cable L1,
+L2 and N; a one-phase cable L1 and N. On DC, red is plus and blue is minus. Cables with different numbers of
+phases do not join each other, but each fits every face of a three-phase machine: it takes the first phases,
+or those the wrench chooses.
+
+Every AC quantity is a complex RMS value, $\underline U = U' + \mathrm j U''$. Real and imaginary parts are
+two sets of real unknowns in the same solver, so nothing else changes. The second set exists only in
+networks in which a machine feeds L2 or L3; one-phase and DC networks cost what they always did.
+
+\begin{itemize}
+\item \textbf{Generator} (turbines, wind turbines, water wheel, generator set with phases = 3): three EMFs
+  $E$ at $0^\circ, -120^\circ, +120^\circ$, each behind $r_i$, with N in common. The water feels the sum of the
+  currents in phase with their EMF: $\rho g\,\Delta H\,Q = \sum_k E\,\operatorname{Re}\bigl(\underline I_k
+  \mathrm e^{-\mathrm j\varphi_k}\bigr)$. With an equal load on every phase, N carries no current.
+\item \textbf{Line voltage:} between two phases $\sqrt3$ times the phase voltage, \SI{398}{V} for \SI{230}{V}.
+\item \textbf{Limits, looks, breakers and shocks} go by magnitudes, $|\underline I| = \sqrt{I'^2 + I''^2}$.
+\item \textbf{Several generators} in one network run in step. A weaker one idles; it is never driven as a motor.
+\end{itemize}
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[circ]{} node[left]{N} coordinate(n);
+  \draw (n) -- (0,1.5) to[sV, l=$E\,\angle\,0^\circ$] (2.4,1.5) to[R, l=$r_i$] (4.4,1.5) node[ocirc]{} node[right]{L1};
+  \draw (n) to[sV, l=$E\,\angle\,{-120}^\circ$] (2.4,0) to[R, l=$r_i$] (4.4,0) node[ocirc]{} node[right]{L2};
+  \draw (n) -- (0,-1.5) to[sV, l=$E\,\angle\,{+120}^\circ$] (2.4,-1.5) to[R, l=$r_i$] (4.4,-1.5) node[ocirc]{} node[right]{L3};
+\end{circuitikz}
+\end{center}
+
+\subsection{Machines with three phases}
+\begin{itemize}
+\item \textbf{Transformer:} one transformer per phase, star to star.
+\item \textbf{Rectifier:} $U_\text{dc} = \sqrt{\sum_k |\underline U_k|^2} - r I$ with $I \ge 0$, so three times
+  \SI{230}{V} give \SI{398}{V}. A lost phase only lowers the voltage.
+\item \textbf{Electric pump:} a winding per phase. The head is $\sqrt3\,k\sqrt{\sum_k |\underline I_k|^2}$, that is
+  $3kI$ for equal currents; with a lost phase it runs weaker.
+\item \textbf{RCD:} trips when $|\underline I_1 + \underline I_2 + \underline I_3 + \underline I_N|$ exceeds its limit.
+\item \textbf{Switch, breaker, fuse:} a contact per phase, all moving together; N passes straight through.
+\item \textbf{Inverter:} stays one-phase.
+\end{itemize}
+
+\subsection{Distributor, oscilloscope, poles and lines}
+\begin{itemize}
+\item \textbf{Distributor:} splits a three-phase cable into one-phase cables: L1 north, L2 on top, L3 south,
+  each with N.
+\item \textbf{Oscilloscope:} sits in the cable (\SI{0.1}{m\ohm} per conductor) and shows each phase voltage
+  against N, and each current. AC is drawn from the complex values, DC as a running record.
+\item \textbf{Pole:} each conductor is one terminal, joined to the cables at its foot and to its lines.
+\item \textbf{Line} between two poles of at most \SI{32}{} blocks distance: $\ell\,r$ per conductor with $r =
+  \SI{0.5}{m\ohm}$ per metre; burns out above \SI{800}{A}.
+\end{itemize}
 
 % ======================================================================
 \section{Electric blocks}\label{sec:electric}
@@ -491,7 +592,7 @@ $U_\text{max}$, drawn as the clamp in parallel. Both are DC: on an AC grid they 
 have the same laws with RMS values at \SI{50}{Hz}; the grid they feed is an AC grid.
 
 \subsection{Sources driven by the world}
-Solar panel, heat generator, wind turbine, water wheel, hand crank and steam generator are one law: a
+Solar panel, heat generator, wind turbine, water wheel, hand crank and generator set are one law: a
 voltage source $d\,U_0$ behind $r_i$ and a diode, so none of them ever takes current back. The world
 measures $d \in [0, 1]$ every two seconds.
 \begin{center}
@@ -511,11 +612,12 @@ wind turbine & \SI{60}{V} AC & \SI{0.4}{\ohm} & wind: height, open sky, weather,
 small wind turbine & \SI{24}{V} AC & \SI{0.5}{\ohm} & same\\
 water wheel & \SI{30}{V} AC & \SI{0.4}{\ohm} & water around its lower half; flowing water counts four times as much\\
 hand crank & \SI{12}{V} & \SI{1}{\ohm} & 1 while it runs, \SI{5}{s} per turn, up to \SI{20}{s}\\
-steam generator & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it has fuel, up to \SI{1200}{s}\\
+generator set & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it has fuel, up to \SI{1200}{s}\\
 \bottomrule
 \end{tabularx}
 \end{center}
-Panels in a row add their voltages. A dark panel still lets the current of the others pass.
+Panels in a row add their voltages. A dark panel still lets the current of the others pass. The AC machines among them have three phases now
+(Section~\ref{sec:phases}); the voltage is per phase.
 
 \subsection{Transformer and inverter}
 Both convert $U_2 = n\,U_1 - r\,I_2$ and $I_1 = n\,I_2$, so the power that goes in comes out, less
@@ -622,15 +724,16 @@ touch prevents the shock.
 \begin{tabularx}{\linewidth}{@{}L L l@{}}
 \toprule
 element & limit & result\\\midrule
-pipe, rising pipe, junction, gauge & pressure head above burstHead & bursts\\
+pipe, rising pipe, junction, gauge & pressure head above burstHead & leaks from \SI{80}{\%} on, then one block tears (Section~\ref{sec:leak})\\
+water turbine & pressure head above burstHead & bursts\\
 tank & pressure at the lowest layer above burstHead & bursts\\
-wire, cable, splitter & $|I| >$ maxCurrent & burns out\\
+wire, cable, splitter, distributor, line & $|I| >$ maxCurrent & burns out\\
 resistor & $P >$ maxPower & explodes (radius 1)\\
 lamp & $P >$ maxPower & burns out (stays, look Burnt)\\
 siren, Tesla coil, electric pump & $P >$ maxPower & burns out\\
 battery & $|I| >$ maxCurrent & explodes (radius 1)\\
 voltage source, rectifier, diode, transformer, inverter & $|I| >$ maxCurrent & burns out\\
-water turbine, steam generator & $|E\,I| >$ maxPower & explodes (radius 2)\\
+water turbine, generator set & $|E\,I| >$ maxPower & explodes (radius 2)\\
 voltage or current source & on an AC grid for \SI{2}{s} & burns out\\
 battery & on an AC grid for \SI{2}{s} & explodes (radius 1)\\
 \bottomrule

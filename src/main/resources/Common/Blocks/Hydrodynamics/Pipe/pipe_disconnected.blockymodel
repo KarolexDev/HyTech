@@ -2,7 +2,7 @@
   "nodes": [
     {
       "id": "1",
-      "name": "Origin",
+      "name": "Root",
       "position": {
         "x": 0,
         "y": 0,
@@ -38,7 +38,7 @@
       "children": [
         {
           "id": "2",
-          "name": "Pipe_Disconnected",
+          "name": "Pipe",
           "position": {
             "x": 0,
             "y": 16,
@@ -59,7 +59,7 @@
             },
             "stretch": {
               "x": 1,
-              "y": 0.999,
+              "y": 1,
               "z": 1
             },
             "settings": {
@@ -71,10 +71,21 @@
               }
             },
             "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 170,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
               "back": {
                 "offset": {
-                  "x": 67,
-                  "y": 57
+                  "x": 170,
+                  "y": 168
                 },
                 "mirror": {
                   "x": false,
@@ -84,19 +95,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 67,
-                  "y": 57
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 67,
-                  "y": 57
+                  "x": 156,
+                  "y": 168
                 },
                 "mirror": {
                   "x": false,
@@ -106,8 +106,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 67,
-                  "y": 57
+                  "x": 156,
+                  "y": 168
                 },
                 "mirror": {
                   "x": false,
@@ -117,22 +117,22 @@
               },
               "top": {
                 "offset": {
-                  "x": 14,
-                  "y": 14
+                  "x": 184,
+                  "y": 168
                 },
                 "mirror": {
-                  "x": true,
-                  "y": true
+                  "x": false,
+                  "y": false
                 },
                 "angle": 0
               },
               "bottom": {
                 "offset": {
-                  "x": 14,
-                  "y": 28
+                  "x": 198,
+                  "y": 168
                 },
                 "mirror": {
-                  "x": true,
+                  "x": false,
                   "y": false
                 },
                 "angle": 0
@@ -142,8 +142,7 @@
             "visible": true,
             "doubleSided": false,
             "shadingMode": "flat"
-          },
-          "children": []
+          }
         }
       ]
     }
