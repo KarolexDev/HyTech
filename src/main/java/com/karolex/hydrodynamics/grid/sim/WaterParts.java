@@ -14,6 +14,8 @@ import com.karolex.hydrodynamics.solver.model.GridLaws.Emf;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Flow;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Motor;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Outfall;
+import com.karolex.hydrodynamics.solver.model.GridLaws.PolyGyrator;
+import com.karolex.hydrodynamics.solver.model.GridLaws.PolyMotor;
 import com.karolex.hydrodynamics.solver.model.GridLaws.ScaledGyrator;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Side;
 import com.karolex.hydrodynamics.solver.model.GridLaws.Turn;
@@ -59,7 +61,8 @@ final class WaterParts {
     static int[] star(Part p, Conductor c, double leg) {
         IntList idx = terminals(p, c);
         if (idx.size == 0) return new int[0];
-        int center = c == Conductor.WATER ? p.junction(p.yLow, p.inside) : p.wireJunction(p.inside);
+        int center = c == Conductor.WATER ? p.junction(p.yLow, p.inside)
+                : p.wireJunction(p.phasor != null && p.phasor[idx.get(0)], p.inside);
         int[] out = new int[idx.size];
         for (int k = 0; k < idx.size; k++) out[k] = p.between(new Resistor(leg), p.portNode[idx.get(k)], center);
         return out;
@@ -91,13 +94,20 @@ final class WaterParts {
      *
      *     H_1 - H_2 = R Q,   R = n r.
      *
-     * Bursts when the pressure head H - y at an end exceeds burstHead (y = the floor).
+     * It leaks and tears by the pressure head H - y at its ends (y = the floor): {@link Leaks}. A ruptured
+     * block is open to the air in its middle.
      */
     static final class Pipe extends Part {
         private int[] laws = new int[0], potV = new int[0];
+        private final Leaks leaks = new Leaks(this, 0);
 
         Pipe(ElementSpec s) {
-            super(s, 0);
+            super(s, 2);
+        }
+
+        @Override
+        int stateCount() {
+            return 0; // no quantities of the network
         }
 
         double resistance() {
@@ -106,21 +116,60 @@ final class WaterParts {
 
         @Override
         void buildInside() {
-            laws = chain(this, Conductor.WATER, resistance());
             potV = pots(this);
+            IntList ends = terminals(this, Conductor.WATER);
+            if (p("ruptured") > 0.5) {
+                laws = star(this, Conductor.WATER, resistance() / 2);
+                int middle = laws.length > 0 ? isl.net.other(isl.net.port(laws[0], 1), laws[0]) : junction(yLow, inside);
+                leaks.build(new int[]{middle}, new BlockPos[]{center()});
+                return;
+            }
+            laws = chain(this, Conductor.WATER, resistance());
+            int[] at = new int[ends.size];
+            BlockPos[] block = new BlockPos[ends.size];
+            for (int k = 0; k < at.length; k++) {
+                at[k] = portNode[ends.get(k)];
+                block[k] = ports.get(ends.get(k)).block();
+            }
+            leaks.build(at, block);
         }
 
         @Override
         void refresh() {
             double R = resistance();
-            if (laws.length == 1) setLaw(laws[0], new Resistor(R));
+            if (laws.length == 1 && p("ruptured") < 0.5) setLaw(laws[0], new Resistor(R));
             else for (int l : laws) setLaw(l, new Resistor(R / 2));
+            leaks.refresh();
+        }
+
+        @Override
+        boolean fixLeaks(View v) {
+            return !burnt && leaks.fixPieces(v);
         }
 
         @Override
         public double margin(View v) {
-            if (burnt || potV.length == 0) return INF;
-            return p("burstHead") - (max(v, potV) - yLow);
+            return burnt ? INF : leaks.margin(v);
+        }
+
+        @Override
+        double overPressure(View v) {
+            return burnt ? 0 : leaks.overPressure(v);
+        }
+
+        @Override
+        void tear(View v, double t) {
+            leaks.tear(v);
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (!burnt) leaks.show(v);
+        }
+
+        @Override
+        void resend() {
+            if (!burnt) leaks.resend();
         }
 
         @Override
@@ -129,33 +178,36 @@ final class WaterParts {
         }
 
         @Override
-        boolean limits(View v, double t) {
-            if (burnt || potV.length == 0 || max(v, potV) - yLow <= p("burstHead")) return false;
-            burn("pressure above " + p("burstHead") + " m", t);
-            return true;
-        }
-
-        @Override
         void values(View v, Map<String, Double> m) {
             m.put("pressure", kPa(mean(v, potV) - yLow - 0.5));
+            if (!burnt) leaks.values(v, m);
         }
     }
 
     /**
      * PIPE_JUNCTION: Kirchhoff's law in a center node, joined to every port by r / 2:
-     * H_port - H_center = (r / 2) Q_port, sum of Q_port = 0. Bursts like a pipe.
+     * H_port - H_center = (r / 2) Q_port, sum of Q_port = 0. It leaks and tears by the
+     * pressure in its center ({@link Leaks}).
      */
     static final class PipeJunction extends Part {
         private int[] potV = new int[0];
+        private final Leaks leaks = new Leaks(this, 0);
 
         PipeJunction(ElementSpec s) {
-            super(s, 0);
+            super(s, 2);
+        }
+
+        @Override
+        int stateCount() {
+            return 0; // no quantities of the network
         }
 
         @Override
         void buildInside() {
-            star(this, Conductor.WATER, p("r") / 2);
+            int[] legs = star(this, Conductor.WATER, p("r") / 2);
             potV = pots(this);
+            int middle = legs.length > 0 ? isl.net.other(isl.net.port(legs[0], 1), legs[0]) : junction(yLow, inside);
+            leaks.build(new int[]{middle}, new BlockPos[]{center()});
         }
 
         @Override
@@ -164,12 +216,37 @@ final class WaterParts {
                 int n = inside.get(i);
                 if (isl.net.alive(n) && isl.net.law(n) instanceof Resistor) setLaw(n, new Resistor(p("r") / 2));
             }
+            leaks.refresh();
+        }
+
+        @Override
+        boolean fixLeaks(View v) {
+            return !burnt && leaks.fixPieces(v);
         }
 
         @Override
         public double margin(View v) {
-            if (burnt || potV.length == 0) return INF;
-            return p("burstHead") - (max(v, potV) - yLow);
+            return burnt ? INF : leaks.margin(v);
+        }
+
+        @Override
+        double overPressure(View v) {
+            return burnt ? 0 : leaks.overPressure(v);
+        }
+
+        @Override
+        void tear(View v, double t) {
+            leaks.tear(v);
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (!burnt) leaks.show(v);
+        }
+
+        @Override
+        void resend() {
+            if (!burnt) leaks.resend();
         }
 
         @Override
@@ -178,15 +255,9 @@ final class WaterParts {
         }
 
         @Override
-        boolean limits(View v, double t) {
-            if (burnt || potV.length == 0 || max(v, potV) - yLow <= p("burstHead")) return false;
-            burn("pressure above " + p("burstHead") + " m", t);
-            return true;
-        }
-
-        @Override
         void values(View v, Map<String, Double> m) {
             m.put("pressure", kPa(mean(v, potV) - yLow - 0.5));
+            if (!burnt) leaks.values(v, m);
         }
     }
 
@@ -200,8 +271,14 @@ final class WaterParts {
         /** Litres per m of each layer and the volume at each layer's bottom (K + 1 entries). */
         double[] cap = new double[0], vAt = new double[0];
 
-        Store(ElementSpec s) {
-            super(s, 1);
+        /** `more`: stored values after the volume that are no quantities of the network. */
+        Store(ElementSpec s, int more) {
+            super(s, 1 + more);
+        }
+
+        @Override
+        int stateCount() {
+            return burnt ? 0 : 1;
         }
 
         int layers() {
@@ -249,7 +326,7 @@ final class WaterParts {
             return p;
         }
 
-        private double pieceMargin(double V) {
+        final double pieceMargin(double V) {
             double m = INF;
             if (piece > 0) m = V - vAt[piece] + EPS_X;
             if (piece < layers()) m = Math.min(m, vAt[piece + 1] - V + EPS_X);
@@ -279,7 +356,7 @@ final class WaterParts {
         @Override
         boolean limits(View v, double t) {
             if (burnt || v.v(potS) - yLow <= p("burstHead")) return false;
-            burn("pressure above " + p("burstHead") + " m", t);
+            burst("pressure above " + p("burstHead") + " m");
             return true;
         }
 
@@ -310,11 +387,13 @@ final class WaterParts {
      *     L = y_high + 1 + (V - V_full) / STIFF  (full: pressurized),
      *     H_port - L = (n r / 2) Q_port,  dV/dt = sum of Q_port.
      *
-     * Bursts when L - y_low exceeds burstHead.
+     * It leaks and tears at its lowest block by L - y_low ({@link Leaks}).
      */
     static final class Column extends Store {
+        private final Leaks leaks = new Leaks(this, 1);
+
         Column(ElementSpec s) {
-            super(s);
+            super(s, 2);
             int k = yHigh + 1 - yLow;
             cap = new double[]{1000 * p("area")};
             vAt = new double[]{0, 1000 * p("area") * k};
@@ -341,6 +420,9 @@ final class WaterParts {
             store(center);
             double R = p("r") * Math.max(1, blocks.size()) / 2;
             for (int i = 0; i < ports.size(); i++) between(new Resistor(R), portNode[i], center);
+            BlockPos low = center();
+            for (BlockPos b : blocks) if (b.y() < low.y()) low = b;
+            leaks.build(new int[]{center}, new BlockPos[]{low});
         }
 
         @Override
@@ -353,6 +435,48 @@ final class WaterParts {
             double c = 1000 * p("area");
             cap = new double[]{c};
             vAt = new double[]{0, c * (yHigh + 1 - yLow)};
+            leaks.refresh();
+        }
+
+        @Override
+        boolean fixLeaks(View v) {
+            return !burnt && leaks.fixPieces(v);
+        }
+
+        @Override
+        public double margin(View v) {
+            return burnt ? INF : Math.min(pieceMargin(x(v, 0)), leaks.margin(v));
+        }
+
+        @Override
+        double overPressure(View v) {
+            return burnt ? 0 : leaks.overPressure(v);
+        }
+
+        @Override
+        void tear(View v, double t) {
+            leaks.tear(v);
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (!burnt) leaks.show(v);
+        }
+
+        @Override
+        void resend() {
+            if (!burnt) leaks.resend();
+        }
+
+        @Override
+        boolean limits(View v, double t) {
+            return false; // it tears instead of bursting
+        }
+
+        @Override
+        void values(View v, Map<String, Double> m) {
+            super.values(v, m);
+            if (!burnt) leaks.values(v, m);
         }
 
         @Override
@@ -377,7 +501,7 @@ final class WaterParts {
         private int jT = -1, fifth;
 
         Tank(ElementSpec s) {
-            super(s);
+            super(s, 0);
             layout();
         }
 
@@ -754,10 +878,20 @@ final class WaterParts {
      *
      * Water that others push through it generates nothing (piece IDLE). Look On above 1 W; burns
      * out above maxPower.
+     *
+     * With `phases` = 3 every phase has a winding of its own and headPerAmp counts per phase, so that a balanced
+     * current I in each lifts by 3 headPerAmp I. The law ({@link PolyMotor}) goes by |i| = the root of the sum of
+     * the |I_k|^2 with k = sqrt(3) headPerAmp; phases without voltage take no current, it then runs weaker on
+     * the others.
      */
     static final class ElectricPump extends Part {
-        private int crest = -1, motor = -1, u1, u2, ua, ub;
-        private Cur q, i;
+        private int crest = -1, motor = -1, u1, u2;
+        private Cur q, i, ua, ub;
+        /** With several phases or phase angles; else null, and ua, ub, i, turn hold. */
+        private Star star;
+        private final Star.Direction dir = new Star.Direction();
+        private boolean on;
+        private double z;
         private double h;
         private Side side = Side.NONE;
         private Turn turn = Turn.IDLE;
@@ -767,8 +901,14 @@ final class WaterParts {
             super(s, 0);
         }
 
+        /** The head per |i|. */
+        private double lift() {
+            return p("headPerAmp") * Math.sqrt(phases());
+        }
+
         private Law motor() {
-            return new Motor(p("headPerAmp"), G, p("rWinding"), turn);
+            if (star == null) return new Motor(lift(), G, p("rWinding"), turn);
+            return new PolyMotor(star.n, lift(), G, p("rWinding"), on ? dir.c : new double[star.m], z, Star.LEAK, on);
         }
 
         @Override
@@ -776,20 +916,29 @@ final class WaterParts {
             int in = port("in", Conductor.WATER, 0);
             h = in >= 0 ? ports.get(in).elevation() : yLow + 0.25;
             int jin = at(in, true), jout = at(port("out", Conductor.WATER, 1), true);
-            int ja = at(port("a", Conductor.CABLE_A, 0), false), jb = at(port("b", Conductor.CABLE_B, 0), false);
+            int pa = phase("", 1), pb = phase("", 0);
+            star = Star.load(this, "", pb);
+            on = false;
+            turn = Turn.IDLE;
             crest = node(new Crest(h, p("r"), side));
             isl.net.connect(jin, crest);
             motor = node(motor());
             isl.net.connect(crest, motor);
             isl.net.connect(motor, jout);
-            isl.net.connect(ja, motor);
-            isl.net.connect(jb, motor);
             u1 = u(crest, 0);
             u2 = u(crest, 1);
             q = cur(crest, 0);
+            if (star != null) {
+                star.connect(motor);
+                return;
+            }
+            int ja = at(pa >= 0 ? pa : port("a", Conductor.CABLE_A, 0), false);
+            int jb = at(pb >= 0 ? pb : port("b", Conductor.CABLE_B, 0), false);
+            isl.net.connect(ja, motor);
+            isl.net.connect(jb, motor);
             i = cur(motor, 2);
-            ua = pot(ja);
-            ub = pot(jb);
+            ua = vol(ja);
+            ub = vol(jb);
         }
 
         @Override
@@ -799,16 +948,23 @@ final class WaterParts {
         }
 
         private double volts(View v) {
-            return v.v(ua) - v.v(ub);
+            return ua.of(v) - ub.of(v);
         }
 
         private double power(View v) {
-            return burnt ? 0 : volts(v) * i.of(v);
+            return burnt ? 0 : star != null ? star.power(v) : volts(v) * i.of(v);
+        }
+
+        /** The currents of the windings (without the input's leakage). */
+        private double[] windings(View v) {
+            double[] a = star.amps(v), b = star.volts(v);
+            for (int k = 0; k < a.length; k++) a[k] -= Star.LEAK * b[k];
+            return a;
         }
 
         /** The voltage the flow asks for before current flows. */
         private double back(View v) {
-            return G * p("headPerAmp") * q.of(v);
+            return G * lift() * q.of(v);
         }
 
         private double waterMargin(View v) {
@@ -821,6 +977,11 @@ final class WaterParts {
         }
 
         private double motorMargin(View v) {
+            if (star != null) {
+                if (!on) return back(v) - Star.norm(star.volts(v)) + EPS_V;
+                double[] w = windings(v);
+                return Math.min(Star.dot(w, dir.c) + EPS_I, dir.margin(w));
+            }
             return switch (turn) {
                 case FORWARD -> i.of(v) + EPS_I;
                 case REVERSE -> EPS_I - i.of(v);
@@ -835,7 +996,7 @@ final class WaterParts {
         @Override
         public boolean fixPieces(View v) {
             if (burnt) return false;
-            boolean electric = motorMargin(v) < 0;
+            boolean electric = motorMargin(v) < 0 || star != null && on && dir.stale(windings(v));
             motorNext = !motorNext;
             if (waterMargin(v) < 0 && !(electric && !motorNext)) {
                 double H1 = v.v(u1), H2 = v.v(u2);
@@ -848,10 +1009,34 @@ final class WaterParts {
                 return true;
             }
             if (!electric) return false;
+            if (star != null) {
+                fixStar(v);
+                isl.net.setLaw(motor, motor());
+                return true;
+            }
             double u = volts(v), e = back(v);
             turn = turn != Turn.IDLE && Math.abs(u) <= e + EPS_V ? Turn.IDLE : u > 0 ? Turn.FORWARD : Turn.REVERSE;
             isl.net.setLaw(motor, motor());
             return true;
+        }
+
+        /** The motor starts, stops, or its currents have turned: the next expansion of the law. */
+        private void fixStar(View v) {
+            double e = back(v);
+            if (!on) {
+                double[] u = star.volts(v);
+                on = true;
+                dir.take(u);
+                z = Math.max(0, Math.min(1e6, e * p("rWinding") / Math.max(1e-6, Star.norm(u) - e)));
+                return;
+            }
+            double[] w = windings(v);
+            if (Star.dot(w, dir.c) < -EPS_I) {
+                on = false;
+                return;
+            }
+            dir.take(w);
+            z = Math.max(0, Math.min(1e6, e / Math.max(1e-9, Star.norm(w))));
         }
 
         @Override
@@ -877,6 +1062,7 @@ final class WaterParts {
         @Override
         void looks(View v, double t) {
             if (burnt) return;
+            dir.settled();
             lit = power(v) > 1;
             want = lit ? "On" : "Off";
         }
@@ -885,9 +1071,9 @@ final class WaterParts {
         void values(View v, Map<String, Double> m) {
             if (burnt) return;
             m.put("flow", q.of(v));
-            m.put("head", p("headPerAmp") * Math.abs(i.of(v)));
-            m.put("volts", volts(v));
-            m.put("current", i.of(v));
+            m.put("head", lift() * (star != null ? Star.norm(windings(v)) : Math.abs(i.of(v))));
+            m.put("volts", star != null ? star.meanVolts(v) : volts(v));
+            m.put("current", star != null ? star.maxAmps(v) : i.of(v));
             m.put("power", power(v));
         }
     }
@@ -963,13 +1149,20 @@ final class WaterParts {
      * from "out" back to "in" (an ideal one-way contact) lets the rotor overrun the water: when the
      * supply stops, the rotor's flow circulates inside and decays with L / (r + friction + load).
      *
+     * With `phases` = 3 the machine has three windings with the EMF emfPerFlow Q at 0, -120 and +120 degrees, each
+     * behind rInternal, from "N" to "L1", "L2", "L3"; dH = (emfPerFlow / 9.81) times the sum of the currents in
+     * phase with their EMF ({@link PolyGyrator}), so that the water gives what the phases take together. While
+     * only L1 has a cable this is the one-phase machine.
+     *
      * Frequency f = freqPerFlow |Q|. Looks by f: Off below 1 Hz, Slow below 30, Normal below 70,
-     * else Fast. Explodes above maxPower (|E I|).
+     * else Fast. Explodes above maxPower (|E I|); its casing bursts when the pressure head H - y at its inlet or outlet
+     * exceeds burstHead.
      */
     static final class Generator extends Part implements Island.ElectricLike {
         private static final double[] BANDS = {1, 30, 70};
         private int flow = -1, gyr = -1, res = -1, rint = -1, diode = -1, uin, uout, a, b;
         private Cur diodeI, gyrI3;
+        private Star star;
         private boolean freewheel;
         private int band;
 
@@ -984,33 +1177,40 @@ final class WaterParts {
         @Override
         void buildInside() {
             int in = port("in", Conductor.WATER, 0), out = port("out", Conductor.WATER, 1);
-            a = port("a", Conductor.CABLE_A, 0);
-            b = port("b", Conductor.CABLE_B, 0);
-            int jin = at(in, true), jout = at(out, true), ja = at(a, false), jb = at(b, false);
+            a = phase("", 1);
+            b = phase("", 0);
+            if (a < 0) a = port("a", Conductor.CABLE_A, 0);
+            if (b < 0) b = port("b", Conductor.CABLE_B, 0);
+            star = phasor != null && electricPort() >= 0 && phasor[electricPort()] ? Star.machine(this) : null;
+            int jin = at(in, true), jout = at(out, true);
             var net = isl.net;
             flow = node(new Flow(0));
             net.connect(jin, flow);
             res = node(new Resistor(p("r") + p("friction")));
             net.connect(flow, res);
-            gyr = node(new ScaledGyrator(ke(), G));
+            gyr = node(gyrator());
             net.connect(res, gyr);
             net.connect(gyr, jout);
-            rint = node(new Resistor(p("rInternal")));
-            net.connect(gyr, rint);
-            net.connect(gyr, jb);
-            net.connect(rint, ja);
+            if (star != null) {
+                star.connect(gyr);
+            } else {
+                rint = node(new Resistor(p("rInternal")));
+                net.connect(gyr, rint);
+                net.connect(gyr, at(b, false));
+                net.connect(rint, at(a, false));
+                gyrI3 = cur(gyr, 2);
+            }
             diode = between(freewheel ? new Resistor(CONTACT) : new Switch(false), jout, jin);
             uin = pot(jin);
             uout = pot(jout);
             diodeI = cur(diode, 0);
-            gyrI3 = cur(gyr, 2);
         }
 
         @Override
         void refresh() {
             setLaw(res, new Resistor(p("r") + p("friction")));
-            setLaw(gyr, new ScaledGyrator(ke(), G));
-            setLaw(rint, new Resistor(p("rInternal")));
+            setLaw(gyr, gyrator());
+            if (star == null) setLaw(rint, new Resistor(p("rInternal")));
         }
 
         @Override
@@ -1021,14 +1221,35 @@ final class WaterParts {
             out.add(new StateDef(this, 0, flow, 1, new int[]{net.varU(e1), net.varU(e2)}, new double[]{1 / L, -1 / L}));
         }
 
-        @Override
-        public int electricPort() {
-            return a >= 0 ? a : b;
+        /** The higher pressure head of its two sides. */
+        private double pressure(View v) {
+            return Math.max(v.v(uin), v.v(uout)) - yLow;
         }
 
-        /** The current out through "a". */
+        private Law gyrator() {
+            return star != null ? new PolyGyrator(star.n, ke(), G, p("rInternal")) : new ScaledGyrator(ke(), G);
+        }
+
+        @Override
+        boolean polyphase() {
+            return !burnt && phases() > 1 && (isLinked(phase("", 2)) || isLinked(phase("", 3)));
+        }
+
+        /** The first electric port, of whatever phase. */
+        @Override
+        public int electricPort() {
+            for (int i = 0; i < ports.size(); i++) if (ports.get(i).conductor() != Conductor.WATER) return i;
+            return -1;
+        }
+
+        /** The current out through "a", or the sum of all phases' currents in phase with their EMF. */
         private double current(View v) {
-            return -gyrI3.of(v);
+            return star != null ? star.torque(v) : -gyrI3.of(v);
+        }
+
+        @Override
+        void openPhases(View v, double[] pot, double[] potIm) {
+            if (!burnt && star == null) Star.open(this, ke() * x(v, 0), pot, potIm);
         }
 
         @Override
@@ -1057,6 +1278,7 @@ final class WaterParts {
             if (burnt) return INF;
             double m = freewheel ? diodeI.of(v) + EPS_I : v.v(uin) - v.v(uout) + EPS_H;
             m = Math.min(m, p("maxPower") - Math.abs(power(v)));
+            m = Math.min(m, p("burstHead") - pressure(v));
             return Math.min(m, bandMargin(frequency(v), band, BANDS, 1e-6));
         }
 
@@ -1067,7 +1289,12 @@ final class WaterParts {
 
         @Override
         boolean limits(View v, double t) {
-            if (burnt || Math.abs(power(v)) <= p("maxPower")) return false;
+            if (burnt) return false;
+            if (pressure(v) > p("burstHead")) {
+                burst("pressure above " + p("burstHead") + " m");
+                return true;
+            }
+            if (Math.abs(power(v)) <= p("maxPower")) return false;
             burn("power above " + p("maxPower") + " W", t);
             return true;
         }

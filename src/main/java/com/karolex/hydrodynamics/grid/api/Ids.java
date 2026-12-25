@@ -98,6 +98,13 @@ public final class Ids {
     public static final String ANALYZE = "Hydro_Analyze";
     /** Root interaction of the line reels (their Secondary). */
     public static final String HANG_LINE = "Hydro_Hang_Line";
+    /** The beam a line is drawn with (Server/Entity/Beams/<id>.json). */
+    public static final String LINE_BEAM = "Hydro_Line";
+    /** Particle systems of leaks, by level, and of a pipe tearing open (Server/Particles/Hydrodynamics/<id>.particlesystem). */
+    public static final String LEAK_DRIP = "Hydro_Leak_Drip";
+    public static final String LEAK_SPRAY = "Hydro_Leak_Spray";
+    public static final String LEAK_POUR = "Hydro_Leak_Pour";
+    public static final String RUPTURE_BURST = "Hydro_Rupture_Burst";
     /** The debug command: /hydro inspect, /hydro stats. */
     public static final String COMMAND = "hydro";
 

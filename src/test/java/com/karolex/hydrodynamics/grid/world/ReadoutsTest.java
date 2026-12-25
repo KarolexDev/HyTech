@@ -70,6 +70,52 @@ class ReadoutsTest {
         assertEquals("Reference set: 3.00 m", Readouts.probeStored(Domain.WATER, 3));
     }
 
+    private static ElementSpec cable(int phases) {
+        BlockGraph g = new BlockGraph(new MemoryView().open(ElementKind.CABLE, p(0, 0, 0)).params(p(0, 0, 0), Map.of("phases", (double) phases)));
+        g.place(p(0, 0, 0));
+        return g.elementAt(p(0, 0, 0));
+    }
+
+    @Test
+    void cablesShowEveryConductorByColour() {
+        double h = 230 * Math.sqrt(3) / 2;
+        Reading r = new Reading(1, ElementKind.CABLE, 0, new double[]{230, -115, -115, 0, 230, -115, -115, 0},
+                new double[]{2, -1, -1, 0, -2, 1, 1, 0}, Map.of("ac", 1.0, "frequency", 50.0), false,
+                new double[]{0, -h, h, 0, 0, -h, h, 0}, new double[8]);
+        assertEquals("red/L1 ~230 V at 0\u00b0, 2.00 A at 0\u00b0; yellow/L2 ~230 V at -120\u00b0, 1.00 A at 180\u00b0; "
+                + "green/L3 ~230 V at 120\u00b0, 1.00 A at 180\u00b0; blue/N ~0 V, 0 A, 50.0 Hz", Readouts.probe(cable(3), r, 0, 0));
+        assertTrue(Readouts.reading(cable(3), r).startsWith("Cable: red/L1 ~230 V"));
+        Reading dc = new Reading(1, ElementKind.CABLE, 0, new double[]{12, -12, 12, -12}, new double[]{1, -1, -1, 1}, Map.of(), false);
+        assertEquals("Cable: red/plus 12.0 V, 1.00 A; blue/minus -12.0 V, 1.00 A", Readouts.reading(cable(1), dc));
+        assertEquals("Voltage ~398 V at 30\u00b0 (here ~230 V at 0\u00b0, reference ~230 V at -120\u00b0)", Readouts.probeDifference(230, 0, -115, -h));
+        assertEquals("180\u00b0", Readouts.degrees(-Math.PI));
+        assertEquals("-179\u00b0", Readouts.degrees(Math.toRadians(181)));
+    }
+
+    @Test
+    void splittersNameTheirSides() {
+        ElementSpec s = spec(ElementKind.SPLITTER);
+        Reading r = new Reading(1, ElementKind.SPLITTER, 0, new double[]{12, 0, 12, 0}, new double[]{1, -1, -1, 1}, Map.of(), false);
+        assertEquals("Splitter: north red/plus 12.0 V, 1.00 A; south blue/minus 0 V, 1.00 A", Readouts.reading(s, r));
+        ElementSpec d = spec(ElementKind.DISTRIBUTOR);
+        int n = d.ports().size();
+        String text = Readouts.reading(d, new Reading(1, ElementKind.DISTRIBUTOR, 0, new double[n], new double[n], Map.of(), false));
+        assertEquals("Distributor: north red/L1 0 V, 0 A; up yellow/L2 0 V, 0 A; south green/L3 0 V, 0 A; each with blue/N", text);
+        assertEquals("phase L2 (yellow)", Readouts.phases(2, 1, 3));
+        assertEquals("phases L3 (green) and L1 (red)", Readouts.phases(3, 2, 3));
+    }
+
+    @Test
+    void theCableOfATwoPoleDeviceCountsToo() {
+        // the wires are idle, the cable on the back carries the current
+        ElementSpec bulb = spec(ElementKind.BULB);
+        Reading r = new Reading(1, ElementKind.BULB, 0, new double[]{12, 0, 12, 0}, new double[]{0, 0, 1.2, -1.2}, Map.of(), false);
+        assertEquals("12.0 V, 1.20 A", Readouts.probe(bulb, r, 0, 5));
+        assertEquals("red/plus 12.0 V, 1.20 A; blue/minus 0 V, 1.20 A", Readouts.probe(bulb, r, 2, 5));
+        r = new Reading(1, ElementKind.BULB, 0, new double[]{12, 0, 12, 0}, new double[]{0.5, -0.5, 1.2, -1.2}, Map.of(), false);
+        assertEquals("12.0 V, 1.70 A", Readouts.probe(bulb, r, 0, 5), "both feed the terminal");
+    }
+
     @Test
     void nearestPortPrefersTheTouchedBlock() {
         MemoryView view = new MemoryView();
@@ -111,6 +157,7 @@ class ReadoutsTest {
         assertEquals(Dispatch.Use.TANK, Dispatch.use(ElementKind.TANK));
         assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.BULB));
         assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.CABLE));
+        assertEquals(Dispatch.Use.SCOPE, Dispatch.use(ElementKind.OSCILLOSCOPE));
 
         assertEquals("default", Dispatch.stateName(ElementKind.VALVE, "Open"));
         assertEquals("Half", Dispatch.stateName(ElementKind.VALVE, "Half"));

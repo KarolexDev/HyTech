@@ -38,7 +38,7 @@ import com.karolex.hydrodynamics.grid.api.Reading;
 /**
  * The player's use of one of our blocks ({@link Ids#USE}): cycle a setting (valve, pump, switch,
  * resistor, ...), read a gauge or tank, touch a bare wire,
- * fuel or crank a generator, mend a fuse, or get a short reading. See {@link Dispatch#use}.
+ * fuel or crank a generator, mend a fuse, open an oscilloscope's screen, or get a short reading. See {@link Dispatch#use}.
  */
 public final class HydroUseInteraction extends SimpleBlockInteraction {
     public static final BuilderCodec<HydroUseInteraction> CODEC =
@@ -94,6 +94,10 @@ public final class HydroUseInteraction extends SimpleBlockInteraction {
                     grid.actions().sound(Ids.SFX_CLICK, pos);
                     player.sendMessage(Message.raw("Fuse mended"));
                 }
+            }
+            case SCOPE -> {
+                Ref<EntityStore> who = context.getOwningEntity();
+                if (spec != null && who != null) grid.run(() -> grid.openScope(who, player, pos));
             }
             case READ -> answer(grid, player, spec, r -> Readouts.reading(spec, r));
         }

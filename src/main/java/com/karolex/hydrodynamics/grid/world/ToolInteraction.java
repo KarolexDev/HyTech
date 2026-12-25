@@ -13,7 +13,9 @@ import org.joml.Vector3i;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.InteractionState;
+import com.hypixel.hytale.protocol.InteractionSyncData;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
@@ -28,6 +30,7 @@ import com.karolex.hydrodynamics.grid.api.BlockPos;
 import com.karolex.hydrodynamics.grid.api.Domain;
 import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
+import com.karolex.hydrodynamics.grid.api.Face;
 import com.karolex.hydrodynamics.grid.api.GridQuery;
 import com.karolex.hydrodynamics.grid.api.Ids;
 import com.karolex.hydrodynamics.grid.api.Link;
@@ -40,7 +43,7 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
 
     /** The block clicked, and who clicked it. */
     protected record Hit(WorldGrid grid, BlockPos pos, BlockView.Info info, PlayerRef player, Ref<EntityStore> who, boolean sneaking,
-               ItemStack held, CommandBuffer<EntityStore> buffer) {
+               ItemStack held, CommandBuffer<EntityStore> buffer, InteractionContext context, BlockPos cell, Face face) {
         void say(String text) {
             player.sendMessage(Message.raw(text));
         }
@@ -60,8 +63,28 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             return;
         }
         grid.flush();
-        Hit hit = new Hit(grid, pos, info, player, context.getOwningEntity(), HydroProbeInteraction.sneaking(context, buffer), itemInHand, buffer);
+        Hit hit = new Hit(grid, pos, info, player, context.getOwningEntity(), HydroProbeInteraction.sneaking(context, buffer), itemInHand, buffer, context, cell(context, pos), face(context));
         if (!apply(hit)) context.getState().state = InteractionState.Failed;
+    }
+
+    /** The cell of the block that was clicked. */
+    private static BlockPos cell(InteractionContext context, BlockPos origin) {
+        BlockPosition raw = context.getTargetBlockRawInChunkGrid();
+        return raw == null ? origin : new BlockPos(raw.x, raw.y, raw.z);
+    }
+
+    /** The side that was clicked, or null if the client did not say. */
+    private static Face face(InteractionContext context) {
+        InteractionSyncData client = context.getClientState();
+        return client == null || client.blockFace == null ? null : switch (client.blockFace) {
+            case Up -> Face.UP;
+            case Down -> Face.DOWN;
+            case North -> Face.NORTH;
+            case South -> Face.SOUTH;
+            case East -> Face.EAST;
+            case West -> Face.WEST;
+            case None -> null;
+        };
     }
 
     @Override
@@ -69,7 +92,10 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
                                              ChunkGrid chunkGrid, Vector3i target) {
     }
 
-    /** Turns a device a quarter turn; sneaking, takes it up as an item. */
+    /**
+     * Mends a torn pipe, moves a cable with fewer phases to the next phase of a 3-phase face, or turns a device a quarter
+     * turn; sneaking, takes the block up as an item.
+     */
     public static final class Wrench extends ToolInteraction {
         public static final BuilderCodec<Wrench> CODEC = BuilderCodec.builder(Wrench.class, Wrench::new, SimpleBlockInteraction.CODEC).build();
 
@@ -78,6 +104,11 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             WorldActions actions = hit.grid().actions();
             if (hit.sneaking()) {
                 actions.takeUp(hit.pos(), hit.who(), hit.held(), hit.buffer());
+            } else if (hit.info().params().getOrDefault("ruptured", 0.0) > 0.5) {
+                if (!actions.mend(hit.pos())) return false;
+                hit.say("The pipe is whole again");
+            } else if (nextPhase(hit)) {
+                // done
             } else if (hit.info().kind().shape != ElementKind.Shape.DEVICE) {
                 hit.say("Pipes, wires and tanks turn by themselves. Sneak and use the wrench to take one up");
                 return false;
@@ -90,13 +121,29 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
         }
     }
 
-    /** Cuts a wire or cable without a shock, and takes it up. */
+    /** Moves the cable at the clicked side to the next phase; false if there is nothing to choose. */
+    private static boolean nextPhase(Hit hit) {
+        BlockGraph graph = hit.grid().graph();
+        BlockGraph.PhaseFace f = graph.phaseFace(hit.cell(), hit.face());
+        if (f == null) return false;
+        int next = graph.phase(f.cell(), f.face()) % f.phases() + 1;
+        hit.grid().core.setPhase(f.cell(), f.face(), next);
+        hit.say("This cable now carries " + Readouts.phases(next, f.cable(), f.phases()));
+        return true;
+    }
+
+    /** Cuts a wire or cable without a shock, and takes it up; at a pole, takes down its lines. */
     public static final class Cutters extends ToolInteraction {
         public static final BuilderCodec<Cutters> CODEC = BuilderCodec.builder(Cutters.class, Cutters::new, SimpleBlockInteraction.CODEC).build();
 
         @Override
         protected boolean apply(Hit hit) {
             ElementKind k = hit.info().kind();
+            if (k == ElementKind.POLE) {
+                if (hit.grid().actions().unhang(hit.pos(), hit)) return true;
+                hit.say("No line hangs here");
+                return false;
+            }
             if (k.domain != Domain.ELECTRIC || k.shape != ElementKind.Shape.CHAIN) {
                 hit.say("The cutters cut wires and cables only");
                 return false;

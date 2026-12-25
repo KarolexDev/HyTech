@@ -2,13 +2,20 @@ package com.karolex.hydrodynamics.grid.world;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.karolex.hydrodynamics.grid.api.BlockPos;
 import com.karolex.hydrodynamics.grid.api.Face;
@@ -31,6 +38,12 @@ final class WorldGrid {
     final GridCore core;
     final Dispatch.ProbeMemory probes = new Dispatch.ProbeMemory();
     final Surroundings surroundings = new Surroundings(this);
+    final LineVisuals lines = new LineVisuals(this);
+    final Leaks leaks = new Leaks(this);
+    /** The pole where each player's next line starts. */
+    final Map<UUID, BlockPos> lineStarts = new HashMap<>();
+    /** The open oscilloscope screens. */
+    final Map<UUID, ScopePage> scopes = new HashMap<>();
     private final WorldActions actions;
     private final Map<BlockPos, Boolean> dirty = new LinkedHashMap<>();
     private boolean scheduled;
@@ -131,10 +144,28 @@ final class WorldGrid {
         } catch (RuntimeException e) {
             LOGGER.atWarning().withCause(e).log("Updating the networks of %s failed", world.getName());
         }
+        showLines();
         if (resend) {
             resend = false;
             core.resendLooks();
         }
+    }
+
+    /** Draws the lines anew where they changed, in a task of its own (entities come and go only between ticks). */
+    void showLines() {
+        if (!lines.idle()) run(lines::refresh);
+    }
+
+    /** Opens the screen of the oscilloscope at `pos` for a player; in a task of its own. */
+    void openScope(Ref<EntityStore> who, PlayerRef player, BlockPos pos) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        Player p = who.isValid() ? store.getComponent(who, Player.getComponentType()) : null;
+        if (p == null) return;
+        ScopePage page = new ScopePage(this, player, pos);
+        // opening it dismisses the page before, which takes itself off the list
+        p.getPageManager().openCustomPage(who, store, page);
+        scopes.put(player.getUuid(), page);
+        page.poll();
     }
 
     /** Writes what to save into the resource; off the world thread it keeps the last graph it wrote. */

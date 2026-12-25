@@ -12,6 +12,7 @@ import com.karolex.hydrodynamics.grid.api.Conductor;
 import com.karolex.hydrodynamics.grid.api.Domain;
 import com.karolex.hydrodynamics.grid.api.ElementKind;
 import com.karolex.hydrodynamics.grid.api.ElementSpec;
+import com.karolex.hydrodynamics.grid.api.Face;
 import com.karolex.hydrodynamics.grid.api.EngineStats;
 import com.karolex.hydrodynamics.grid.api.Link;
 import com.karolex.hydrodynamics.grid.api.PortSpec;
@@ -37,6 +38,118 @@ public final class Readouts {
         else if (a >= 0.1) s = String.format(Locale.ROOT, "%.2f", v);
         else s = String.format(Locale.ROOT, "%.3f", v);
         return s.matches("-0(\\.0*)?") ? s.substring(1) : s;
+    }
+
+    /** The phases a cable gets from phase `first` on, e.g. "phase L2 (yellow)" or "phases L3 (green) and L1 (red)". */
+    public static String phases(int first, int cable, int of) {
+        String one = phase(first);
+        return cable == 1 ? "phase " + one : "phases " + one + " and " + phase(first % of + 1);
+    }
+
+    private static String phase(int n) {
+        return n == 1 ? "L1 (red)" : n == 2 ? "L2 (yellow)" : "L3 (green)";
+    }
+
+    /** An angle in whole degrees from -179 to 180. */
+    public static String degrees(double radians) {
+        long d = Math.floorMod(Math.round(Math.toDegrees(radians)) + 179, 360) - 179;
+        return d + "\u00b0";
+    }
+
+    // ------------------------------------------------------------------ conductors
+
+    /** Size of a port quantity: the RMS value of a phasor on AC, the signed value elsewhere. */
+    private static double size(Reading r, double[] re, double[] im, int i) {
+        return ac(r) ? Math.hypot(at(re, i), im == null || i >= im.length ? 0 : im[i]) : at(re, i);
+    }
+
+    private static boolean angles(Reading r) {
+        if (!ac(r)) return false;
+        for (double[] a : new double[][]{r.potentialIm(), r.flowIm()}) if (a != null) for (double v : a) if (Math.abs(v) > 1e-9) return true;
+        return false;
+    }
+
+    /** ", 30 degrees" of a phasor worth an angle, else "". */
+    private static String angle(Reading r, double[] re, double[] im, int i) {
+        return angles(r) && size(r, re, im, i) > 1e-3 ? " at " + degrees(Math.atan2(at(im, i), at(re, i))) : "";
+    }
+
+    /** The current of a port's terminal, real or imaginary part: a device's wire and cable may share it. */
+    private static double terminal(ElementSpec spec, double[] flow, int port) {
+        PortSpec p = port < 0 ? null : spec.ports().get(port);
+        if (p == null || flow == null) return at(flow, port);
+        // kinds that pass a conductor on from face to face show what goes through the one face
+        boolean own = p.role().isEmpty() || p.conductor() == Conductor.WATER || spec.kind().shape != ElementKind.Shape.DEVICE
+                || spec.kind() == ElementKind.RELAY || spec.kind() == ElementKind.POLE || spec.kind() == ElementKind.DISTRIBUTOR
+                || spec.kind() == ElementKind.SPLITTER || p.role().equals("n");
+        if (own) return at(flow, port);
+        double sum = 0;
+        for (PortSpec q : spec.ports()) if (q.role().equals(p.role()) && q.conductor() != Conductor.WATER && q.index() < flow.length) sum += flow[q.index()];
+        return sum;
+    }
+
+    private static double current(ElementSpec spec, Reading r, int port) {
+        double re = terminal(spec, r.flow(), port);
+        return ac(r) ? Math.hypot(re, terminal(spec, r.flowIm(), port)) : re;
+    }
+
+    /** Voltage to earth and current at a port, e.g. "~230 V at -120 degrees, 2.30 A at -150 degrees". */
+    private static String electric(ElementSpec spec, Reading r, int port) {
+        double amps = current(spec, r, port);
+        String turned = !angles(r) || amps <= 1e-3 ? ""
+                : " at " + degrees(Math.atan2(terminal(spec, r.flowIm(), port), terminal(spec, r.flow(), port)));
+        return (ac(r) ? "~" : "") + num(size(r, r.potential(), r.potentialIm(), port)) + " V" + angle(r, r.potential(), r.potentialIm(), port)
+                + ", " + num(Math.abs(amps)) + " A" + turned;
+    }
+
+    /** The colour and meaning of a conductor: "red/L1", "yellow/L2", "green/L3", "blue/N", on DC "red/plus", "blue/minus". */
+    static String conductor(PortSpec p, boolean ac) {
+        String role = p.role();
+        boolean minus = p.conductor() == Conductor.CABLE_B || p.conductor() == Conductor.WIRE && role.equals("b");
+        String colour = minus ? "blue" : switch (p.conductor()) {
+            case CABLE_L2 -> "yellow";
+            case CABLE_L3 -> "green";
+            default -> "red";
+        };
+        for (String phase : new String[]{"L1", "L2", "L3"}) if (role.endsWith(phase)) return colour + "/" + phase;
+        return colour + "/" + switch (p.conductor()) {
+            case CABLE_L2 -> "L2";
+            case CABLE_L3 -> "L3";
+            default -> minus ? (ac ? "N" : "minus") : ac ? "L1" : "plus";
+        };
+    }
+
+    /** Every conductor on the face of cable port `port`, e.g. "red/L1 ~230 V, 2.30 A; blue/N ~0 V, 2.30 A". */
+    private static String conductors(ElementSpec spec, Reading r, int port) {
+        PortSpec p = spec.ports().get(port);
+        List<String> out = new ArrayList<>();
+        for (PortSpec q : spec.ports())
+            if (q.block().equals(p.block()) && q.face() == p.face() && q.conductor() != Conductor.WATER && q.conductor() != Conductor.WIRE)
+                out.add(conductor(q, ac(r)) + " " + electric(spec, r, q.index()));
+        return String.join("; ", out);
+    }
+
+    private static boolean isCable(ElementSpec spec, int port) {
+        if (port < 0 || port >= spec.ports().size()) return false;
+        Conductor c = spec.ports().get(port).conductor();
+        return c != Conductor.WATER && c != Conductor.WIRE;
+    }
+
+    private static String side(Face f) {
+        return f.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Which side of a splitter or distribution box carries which colour. */
+    private static String sides(ElementSpec spec, Reading r) {
+        List<String> out = new ArrayList<>();
+        for (PortSpec p : spec.ports()) {
+            long onFace = spec.ports().stream().filter(q -> q.face() == p.face()).count();
+            if (spec.kind() == ElementKind.SPLITTER ? p.conductor() != Conductor.WIRE : p.conductor() != Conductor.CABLE_A || onFace > 2) continue;
+            String what = spec.kind() == ElementKind.SPLITTER ? conductor(p, ac(r))
+                    : p.role().equals("L1") ? "red/L1" : p.role().equals("L2") ? "yellow/L2" : "green/L3";
+            out.add(side(p.face()) + " " + what + " " + electric(spec, r, p.index()));
+        }
+        return String.join("; ", out) + (spec.kind() == ElementKind.DISTRIBUTOR ? "; each with blue/N" : "");
     }
 
     /** The port of `spec` closest to block `target` (ports on the block itself first). */
@@ -104,9 +217,12 @@ public final class Readouts {
     public static String reading(ElementSpec spec, Reading r) {
         String name = spec.kind().id;
         if (r.burnt()) return name + ": burnt out";
-        double p0 = at(r.potential(), 0), q0 = at(r.flow(), 0);
+        double p0 = size(r, r.potential(), r.potentialIm(), 0), q0 = spec.ports().isEmpty() ? 0 : current(spec, r, 0);
         return switch (spec.kind()) {
             case TANK -> tank(r);
+            case CABLE, CABLE_JUNCTION, POLE, OSCILLOSCOPE -> name + ": " + conductors(spec, r, 0)
+                    + (ac(r) ? "; " + num(value(r, "frequency")) + " Hz" : "");
+            case SPLITTER, DISTRIBUTOR -> name + ": " + sides(spec, r);
             case GAUGE -> gauge(spec, r);
             case BULB -> name + ": " + num(value(r, "power")) + " W";
             case FLOW_SOURCE, CHECK_VALVE -> name + ": " + num(Math.abs(value(r, "flow"))) + " L/s";
@@ -160,8 +276,9 @@ public final class Readouts {
                 if (p.conductor() == Conductor.WATER) continue;
                 double u = at(r.potential(), p.index()), q = at(r.flow(), p.index());
                 if (Double.isNaN(u) || Double.isNaN(q)) continue;
-                top = Math.max(top, Math.abs(u));
+                top = Math.max(top, Math.abs(size(r, r.potential(), r.potentialIm(), p.index())));
                 in += u * q;
+                if (ac(r)) in += at(r.potentialIm(), p.index()) * at(r.flowIm(), p.index());
             }
             if (in > 0) used += in;
             else made -= in;
@@ -190,7 +307,7 @@ public final class Readouts {
         double u = at(r.potential(), port), q = Math.abs(at(r.flow(), port));
         if (spec.kind().domain == Domain.WATER)
             return "Head " + num(u) + " m, " + num(pressure(u, y)) + " kPa, " + num(q) + " L/s";
-        String s = (ac(r) ? "~" : "") + num(u) + " V, " + num(q) + " A";
+        String s = isCable(spec, port) ? conductors(spec, r, port) : electric(spec, r, port);
         if (ac(r)) s += ", " + num(value(r, "frequency")) + " Hz";
         return s;
     }
@@ -199,6 +316,23 @@ public final class Readouts {
         String unit = domain == Domain.WATER ? " m" : " V";
         String what = domain == Domain.WATER ? "Head difference " : "Voltage ";
         return what + num(here - reference) + unit + " (here " + num(here) + unit + ", reference " + num(reference) + unit + ")";
+    }
+
+    /** The same for two phasors (RMS volts): the voltage between two phases is no plain difference. */
+    public static String probeDifference(double hereRe, double hereIm, double referenceRe, double referenceIm) {
+        double re = hereRe - referenceRe, im = hereIm - referenceIm;
+        return "Voltage ~" + num(Math.hypot(re, im)) + " V at " + degrees(Math.atan2(im, re)) + " (here " + phasor(hereRe, hereIm)
+                + ", reference " + phasor(referenceRe, referenceIm) + ")";
+    }
+
+    static String phasor(double re, double im) {
+        double u = Math.hypot(re, im);
+        return "~" + num(u) + " V" + (u > 1e-3 ? " at " + degrees(Math.atan2(im, re)) : "");
+    }
+
+    /** The imaginary part that goes with {@link #probeValue}; 0 off AC. */
+    public static double probeIm(Reading r, int port) {
+        return ac(r) && r.potentialIm() != null && port < r.potentialIm().length ? r.potentialIm()[port] : 0;
     }
 
     public static String probeStored(Domain domain, double value) {

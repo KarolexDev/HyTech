@@ -43,6 +43,7 @@ import com.karolex.hydrodynamics.grid.api.GridQuery;
 import com.karolex.hydrodynamics.grid.api.Ids;
 import com.karolex.hydrodynamics.grid.api.Link;
 import com.karolex.hydrodynamics.grid.api.Reading;
+import com.karolex.hydrodynamics.grid.api.WorldAction;
 
 /**
  * {@code /hydro selftest <mode>}: builds small networks in the air at {@link #ORIGIN} the way a
@@ -53,7 +54,9 @@ import com.karolex.hydrodynamics.grid.api.Reading;
  * <li>run: build, check, change, break, and remove everything again;</li>
  * <li>build: build and check, and leave it standing (to check it again after a restart);</li>
  * <li>blocks: place every block of the mod once, check its element, its cells and all its looks, and
- * remove it; then a few small circuits (lamp light, colours, mixed pipes, long machines, the wrench);</li>
+ * remove it; then a few small circuits (lamp light, colours, mixed pipes, long machines, the wrench),
+ * and what phases does;</li>
+ * <li>phases: a wire and a cable on one device, a 3-phase turbine, a line between two poles, a torn pipe;</li>
  * <li>verify: check what build left;</li>
  * <li>clear: remove it.</li>
  * </ul>
@@ -133,10 +136,14 @@ final class SelfTest {
             case "run" -> t.run();
             case "build" -> t.build();
             case "blocks" -> t.blocks();
+            case "phases" -> {
+                t.emptySection();
+                t.phases();
+            }
             case "verify" -> t.verify();
             case "clear" -> t.clear();
             default -> {
-                t.out.accept("selftest: unknown mode " + mode + " (run, blocks, build, verify, clear)");
+                t.out.accept("selftest: unknown mode " + mode + " (run, blocks, phases, build, verify, clear)");
                 return;
             }
         }
@@ -217,87 +224,126 @@ final class SelfTest {
 
     // ------------------------------------------------------------------ every block
 
-    /** Spots for one batch of blocks: 5 apart, all in the test section. */
-    private static final int SPOTS = 6, APART = 5;
+    /** The free cells between two blocks of a batch, and the first layer above the test section. */
+    private static final int GAP = 4, TOP = 224;
 
-    private static BlockPos spot(int i) {
-        return new BlockPos(1 + APART * (i % SPOTS), 200, 1 + APART * (i / SPOTS));
+    private record Spot(String id, BlockPos at) {
     }
 
-    private void blocks() {
+    /** Spreads the blocks over batches that fit into the test section, whatever their size. */
+    private static List<List<Spot>> batches(List<String> ids) {
+        List<List<Spot>> out = new ArrayList<>();
+        List<Spot> batch = new ArrayList<>();
+        int x = 1, z = 1, deep = 0;
+        for (String id : ids) {
+            List<BlockPos> cells = WorldBlocks.cells(BlockType.getAssetMap().getIndex(id), RotationTuple.NONE_INDEX);
+            int[] low = {0, 0, 0}, high = {0, 0, 0};
+            if (cells != null) for (BlockPos c : cells) {
+                int[] a = {c.x(), c.y(), c.z()};
+                for (int i = 0; i < 3; i++) {
+                    low[i] = Math.min(low[i], a[i]);
+                    high[i] = Math.max(high[i], a[i]);
+                }
+            }
+            int wide = high[0] - low[0] + 1, far = high[2] - low[2] + 1;
+            if (x + wide > 31) {
+                x = 1;
+                z += deep + GAP;
+                deep = 0;
+            }
+            if (z + far > 31) {
+                out.add(batch);
+                batch = new ArrayList<>();
+                x = z = 1;
+                deep = 0;
+            }
+            batch.add(new Spot(id, new BlockPos(x - low[0], 200 - low[1], z - low[2])));
+            x += wide + GAP;
+            deep = Math.max(deep, far);
+        }
+        if (!batch.isEmpty()) out.add(batch);
+        return out;
+    }
+
+    private void emptySection() {
         chain = chain.thenCompose(v -> onWorld(() -> {
             grid.flush();
             before = grid.graph().elementCount();
             BlockSection s = blockSection(ORIGIN);
             for (int x = 0; x < 32; x++)
                 for (int z = 0; z < 32; z++)
-                    for (int y = 199; y < 210; y++)
+                    for (int y = 199; y < TOP; y++)
                         if (s.get(x, y, z) != BlockType.EMPTY_ID)
                             throw new IllegalStateException("the test area is not empty at " + x + " " + y + " " + z);
             return null;
         }));
+    }
+
+    private void blocks() {
+        emptySection();
         List<String> ids = new ArrayList<>();
         for (String id : BlockType.getAssetMap().getAssetMap().keySet())
             if (!id.startsWith("*") && WorldBlocks.hydro(BlockType.getAssetMap().getAsset(id)) != null) ids.add(id);
         ids.sort(null);
         out.accept(ids.size() + " blocks: " + String.join(", ", ids));
-        int per = SPOTS * SPOTS;
-        for (int from = 0; from < ids.size(); from += per) {
-            List<String> batch = ids.subList(from, Math.min(ids.size(), from + per));
+        int from = 0;
+        for (List<Spot> batch : batches(ids)) {
             String name = "blocks " + (from + 1) + " to " + (from + batch.size());
             step(name + ": placed, each is one element", () -> {
-                for (int i = 0; i < batch.size(); i++) put(batch.get(i), spot(i));
+                for (Spot s : batch) put(s.id, s.at);
             }, () -> onWorld(() -> placed(batch)));
             step(name + ": every look can be shown", () -> { }, () -> onWorld(() -> looks(batch)));
             step(name + ": removed without a trace", () -> {
-                for (int i = 0; i < batch.size(); i++) take(spot(i));
+                for (Spot s : batch) take(s.at);
             }, () -> onWorld(() -> {
                 grid.flush();
                 Outcome o = Outcome.OK;
                 BlockSection s = blockSection(ORIGIN);
                 for (int x = 0; x < 32; x++)
                     for (int z = 0; z < 32; z++)
-                        for (int y = 199; y < 210; y++)
+                        for (int y = 199; y < TOP; y++)
                             if (s.get(x, y, z) != BlockType.EMPTY_ID) o = o.plus(Outcome.fail("something stays at " + x + " " + y + " " + z));
                 int now = grid.graph().elementCount();
                 return now == before ? o : o.plus(Outcome.fail(now + " elements, " + before + " before"));
             }));
+            from += batch.size();
         }
         circuits();
+        phases();
     }
 
-    private Outcome placed(List<String> batch) {
+    private Outcome placed(List<Spot> batch) {
         grid.flush();
         Outcome o = Outcome.OK;
         int large = 0;
         for (int i = 0; i < batch.size(); i++) {
-            BlockPos at = spot(i);
+            BlockPos at = batch.get(i).at;
             BlockView.Info info = grid.view.at(at);
             if (info == null) {
-                o = o.plus(Outcome.fail(batch.get(i) + ": not in the world"));
+                o = o.plus(Outcome.fail(batch.get(i).id + ": not in the world"));
                 continue;
             }
             ElementSpec e = grid.graph().elementAt(at);
             if (e == null || BlockGraph.blockKind(e.kind()) != info.kind()) {
-                o = o.plus(Outcome.fail(batch.get(i) + ": element " + (e == null ? "missing" : e.kind()) + ", block " + info.kind()));
+                o = o.plus(Outcome.fail(batch.get(i).id + ": element " + (e == null ? "missing" : e.kind()) + ", block " + info.kind()));
                 continue;
             }
             if (info.cells().size() > 1) large++;
             for (BlockPos c : info.cells()) {
                 BlockPos a = Surroundings.add(at, c);
                 if (blockSection(ORIGIN).get(a.x(), a.y(), a.z()) == BlockType.EMPTY_ID)
-                    o = o.plus(Outcome.fail(batch.get(i) + ": cell " + c + " is empty"));
-                else if (grid.graph().elementAt(a) != e) o = o.plus(Outcome.fail(batch.get(i) + ": cell " + c + " is not part of its element"));
+                    o = o.plus(Outcome.fail(batch.get(i).id + ": cell " + c + " is empty"));
+                else if (grid.graph().elementAt(a) != e) o = o.plus(Outcome.fail(batch.get(i).id + ": cell " + c + " is not part of its element"));
             }
         }
         return o.plus(Outcome.note(batch.size() + " blocks, " + large + " of several cells"));
     }
 
-    private Outcome looks(List<String> batch) {
+    private Outcome looks(List<Spot> batch) {
         Outcome o = Outcome.OK;
         int n = 0;
         for (int i = 0; i < batch.size(); i++) {
-            BlockPos at = spot(i);
+            BlockPos at = batch.get(i).at;
             BlockView.Info info = grid.view.at(at);
             if (info == null || info.kind().shape != ElementKind.Shape.DEVICE) continue;
             List<String> looks = new ArrayList<>(info.kind().looks);
@@ -307,8 +353,8 @@ final class SelfTest {
                 boolean set = grid.actions().setState(at, info.kind(), look);
                 BlockView.Info now = grid.view.at(at);
                 if (!set || now == null || !Dispatch.lookName(now.kind(), now.look()).equals(look))
-                    o = o.plus(Outcome.fail(batch.get(i) + ": look " + look + (now == null ? " removed it" : " shows " + now.look())));
-                else if (!now.cells().equals(info.cells())) o = o.plus(Outcome.fail(batch.get(i) + ": look " + look + " changes its cells"));
+                    o = o.plus(Outcome.fail(batch.get(i).id + ": look " + look + (now == null ? " removed it" : " shows " + now.look())));
+                else if (!now.cells().equals(info.cells())) o = o.plus(Outcome.fail(batch.get(i).id + ": look " + look + " changes its cells"));
             }
         }
         return o.plus(Outcome.note(n + " looks"));
@@ -404,6 +450,189 @@ final class SelfTest {
         }));
         step("the circuits are removed", () -> {
             for (List<BlockPos> r : rows) for (BlockPos p : r) take(p);
+        }, () -> onWorld(() -> {
+            grid.flush();
+            int now = grid.graph().elementCount();
+            return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
+        }));
+    }
+
+    // ------------------------------------------------------------------ cables, phases, lines, ruptures
+
+    /** What the steps of {@link #phases} have put up. */
+    private final List<BlockPos> put = new ArrayList<>();
+
+    private void add(String id, int x, int y, int z) {
+        BlockPos at = new BlockPos(x, y, z);
+        put(id, at);
+        put.add(at);
+    }
+
+    /** The first block of a kind with this many phases, whatever its id. */
+    private static String find(ElementKind kind, int phases) {
+        List<String> ids = new ArrayList<>();
+        for (Map.Entry<String, BlockType> e : BlockType.getAssetMap().getAssetMap().entrySet()) {
+            HydroBlock h = e.getKey().startsWith("*") ? null : WorldBlocks.hydro(e.getValue());
+            if (h != null && kind.id.equals(h.kind) && PortLayout.phases(kind, h.params) == phases) ids.add(e.getKey());
+        }
+        if (ids.isEmpty()) throw new IllegalStateException("no block of kind " + kind.id + " with " + phases + " phase(s)");
+        ids.sort(null);
+        return ids.get(0);
+    }
+
+    /** The linked ports of the element at `at` on this side of it, as "conductor role", sorted. */
+    private Set<String> joined(BlockPos at, BlockPos other) {
+        ElementSpec a = grid.graph().elementAt(at), b = grid.graph().elementAt(other);
+        Set<String> out = new TreeSet<>();
+        if (a == null || b == null) return out;
+        for (Link l : grid.graph().links(a.id())) {
+            int port = l.a() == a.id() && l.b() == b.id() ? l.portA() : l.b() == a.id() && l.a() == b.id() ? l.portB() : -1;
+            if (port >= 0) out.add(a.ports().get(port).conductor() + " " + a.ports().get(port).role());
+        }
+        return out;
+    }
+
+    private Outcome joined(String what, BlockPos at, BlockPos other, String... want) {
+        Set<String> got = joined(at, other);
+        return got.equals(new TreeSet<>(List.of(want))) ? Outcome.note(what + " " + got)
+                : Outcome.fail(what + " " + got + ", expected " + List.of(want));
+    }
+
+    /** The voltages to N of a 3-phase cable are equal and a third of a turn apart, L1 before L2 before L3. */
+    private CompletableFuture<Outcome> thirds(BlockPos cable) {
+        return onWorld(() -> grid.graph().elementAt(cable)).thenCompose(e -> grid.core.query(new GridQuery.Element(e.id()))).thenApply(r -> {
+            if (r.potentialIm() == null || r.potentialIm().length < 4) return Outcome.fail("the cable has no phasors");
+            double[] size = new double[3], angle = new double[3];
+            for (int k = 0; k < 3; k++) {
+                double re = r.potential()[k] - r.potential()[3], im = r.potentialIm()[k] - r.potentialIm()[3];
+                size[k] = Math.hypot(re, im);
+                angle[k] = Math.toDegrees(Math.atan2(im, re));
+            }
+            String text = "L1 " + fmt(size[0]) + " V, L2 " + fmt(size[1]) + " V, L3 " + fmt(size[2]) + " V";
+            Outcome o = size[0] > 1 && size[1] > 0.7 * size[0] && size[2] > 0.7 * size[0] ? Outcome.note(text) : Outcome.fail(text);
+            for (int k = 1; k < 3; k++) {
+                double step = Math.IEEEremainder(angle[k] - angle[k - 1], 360);
+                String turn = "L" + (k + 1) + " " + fmt(step) + " degrees after L" + k;
+                o = o.plus(Math.abs(step + 120) < 10 ? Outcome.note(turn) : Outcome.fail(turn + ", expected -120"));
+            }
+            return o;
+        });
+    }
+
+    private void phases() {
+        BlockPos battery = new BlockPos(4, 200, 3), wire = new BlockPos(5, 200, 3), lamp = new BlockPos(6, 200, 3);
+        BlockPos second = new BlockPos(10, 200, 3), tee = new BlockPos(6, 200, 2);
+        step("a wire and a cable work on the same battery and the same lamp", () -> {
+            put.clear();
+            add(Ids.GROUND, 3, 200, 3);
+            add(Ids.BATTERY, 4, 200, 3);
+            add(Ids.WIRE, 5, 200, 3);
+            add(Ids.BULB, 6, 200, 3);
+            add(Ids.GROUND, 7, 200, 3);
+            for (int x = 4; x <= 10; x++) add(Ids.CABLE, x, 200, 2);
+            add(Ids.BULB, 10, 200, 3); // on the cable alone
+        }, 1500, () -> onWorld(() -> {
+            grid.flush();
+            return joined("battery to wire", battery, wire, "WIRE plus")
+                    .plus(joined("battery to cable", battery, new BlockPos(4, 200, 2), "CABLE_A plus", "CABLE_B minus"))
+                    .plus(joined("lamp to wire", lamp, wire, "WIRE a"))
+                    .plus(joined("lamp to cable", lamp, tee, "CABLE_A a", "CABLE_B b"))
+                    .plus(joined("second lamp to cable", second, new BlockPos(10, 200, 2), "CABLE_A a", "CABLE_B b"));
+        }).thenCompose(o -> reading(lamp, "power", 0.5, 1e4).thenApply(o::plus))
+                .thenCompose(o -> reading(second, "power", 0.5, 1e4).thenApply(o::plus)));
+
+        // the turbine lies along x from 8 to 11; cables on the east half of its length
+        BlockPos[] at = new BlockPos[5];
+        step("a medium turbine feeds a 3-phase cable and two 1-phase cables", () -> {
+            BlockPos origin = new BlockPos(8, 200, 12);
+            add(Ids.GENERATOR + "_Medium", 8, 200, 12);
+            int east = 8, north = 12, south = 12;
+            for (BlockPos c : grid.view.at(origin).cells()) {
+                east = Math.max(east, 8 + c.x());
+                north = Math.min(north, 12 + c.z());
+                south = Math.max(south, 12 + c.z());
+            }
+            String three = find(ElementKind.CABLE, 3);
+            at[0] = origin;
+            at[1] = new BlockPos(east, 200, south + 1);
+            at[2] = new BlockPos(east - 1, 200, south + 1);
+            at[3] = new BlockPos(east, 200, north - 1);
+            at[4] = new BlockPos(east + 2, 200, north);
+            add(three, east, 200, south + 1);
+            add(three, east, 200, south + 2);
+            add(Ids.CABLE, east - 1, 200, south + 1);
+            for (int x = east; x <= east + 2; x++) add(Ids.CABLE, x, 200, north - 1);
+            add(Ids.RESISTOR, east + 2, 200, north);
+            grid.actions().setState(at[4], ElementKind.RESISTOR, "R1000"); // no turbine burns it
+            add(Ids.FLOW_SOURCE, 7, 200, 12);
+            add(Ids.DRAIN, east + 1, 200, 12);
+            grid.flush();
+            grid.core.setPhase(new BlockPos(east, 200, north), Face.NORTH, 2);
+        }, 2500, () -> onWorld(() -> {
+            grid.flush();
+            return joined("3-phase cable", at[0], at[1], "CABLE_A L1", "CABLE_L2 L2", "CABLE_L3 L3", "CABLE_B N")
+                    .plus(joined("1-phase cable", at[0], at[2], "CABLE_A L1", "CABLE_B N"))
+                    .plus(joined("1-phase cable set to L2", at[0], at[3], "CABLE_A L2", "CABLE_B N"))
+                    .plus(joined("resistor", at[4], new BlockPos(at[4].x(), 200, at[4].z() - 1), "CABLE_A a", "CABLE_B b"))
+                    .plus(joined(at[1], at[2]).isEmpty() ? Outcome.OK : Outcome.fail("the cables of 3 and 1 phases join"));
+        }).thenCompose(o -> thirds(at[1]).thenApply(o::plus))
+                .thenCompose(o -> reading(at[4], "power", 0.1, 1e4).thenApply(o::plus)));
+
+        BlockPos a = new BlockPos(3, 200, 22), b = new BlockPos(15, 200, 22);
+        step("a line hangs between two poles", () -> {
+            String pole = find(ElementKind.POLE, 3);
+            add(pole, 3, 200, 22);
+            add(pole, 15, 200, 22);
+            grid.flush();
+            String why = grid.graph().cannotHang(a, b, 3);
+            if (why != null) throw new IllegalStateException(why);
+            grid.core.hang(a, b, 3);
+            grid.showLines();
+        }, () -> onWorld(() -> {
+            grid.flush();
+            List<BlockGraph.Line> lines = grid.graph().lines(a);
+            if (lines.size() != 1) return Outcome.fail(lines.size() + " lines at the pole, expected 1");
+            ElementSpec e = grid.graph().element(lines.get(0));
+            int links = grid.graph().links(e.id()).size(), beams = grid.lines.standing();
+            Outcome o = links == 8 ? Outcome.note("8 conductors joined over " + fmt(e.param("length")) + " m") : Outcome.fail(links + " links of the line, expected 8");
+            return o.plus(beams > 0 ? Outcome.note(beams + " beams") : Outcome.fail("the line shows no beams"));
+        }).thenCompose(o -> onWorld(() -> grid.graph().element(grid.graph().lines(a).get(0)).id())
+                .thenCompose(id -> grid.core.query(new GridQuery.Element(id)))
+                .thenApply(r -> o.plus(r.kind() == ElementKind.LINE ? Outcome.OK : Outcome.fail("the engine has a " + r.kind())))));
+        step("the line goes with its pole", () -> {
+            for (BlockGraph.Line l : grid.graph().lines(b)) grid.lines.burnt(l); // so that no reel drops
+            take(b);
+        }, () -> onWorld(() -> {
+            grid.flush();
+            int lines = grid.graph().lines(a).size(), beams = grid.lines.standing();
+            return lines == 0 && beams == 0 ? Outcome.OK : Outcome.fail(lines + " lines and " + beams + " beams are left");
+        }));
+
+        BlockPos pipe = new BlockPos(20, 200, 28), torn = new BlockPos(21, 200, 28), end = new BlockPos(22, 200, 28);
+        step("a pipe tears open in one block", () -> {
+            for (int x = 20; x <= 22; x++) add(Ids.PIPE, x, 200, 28);
+            grid.flush();
+            grid.actions().perform(new WorldAction.Rupture(grid.graph().elementAt(torn).id(), torn, "Self test: a pipe tears"));
+        }, () -> onWorld(() -> {
+            grid.flush();
+            BlockView.Info info = grid.view.at(torn);
+            if (info == null) return Outcome.fail("the torn block is gone (is there a block " + Ids.PIPE + Ids.RUPTURED + "?)");
+            BlockGraph g = grid.graph();
+            Outcome o = info.params().getOrDefault("ruptured", 0.0) == 1 ? Outcome.OK : Outcome.fail("the block is whole");
+            o = o.plus(Integer.bitCount(info.connections()) == 2 ? Outcome.OK : Outcome.fail("its shape has changed"));
+            if (g.elementAt(torn) == g.elementAt(pipe)) o = o.plus(Outcome.fail("it still belongs to the pipe"));
+            return o.plus(joined(torn, pipe).size() == 1 && joined(torn, end).size() == 1 ? Outcome.note("joined to both sides")
+                    : Outcome.fail("not joined to both sides"));
+        }));
+        step("the wrench mends it", () -> {
+            if (!grid.actions().mend(torn)) throw new IllegalStateException("cannot mend it");
+        }, () -> onWorld(() -> {
+            grid.flush();
+            ElementSpec e = grid.graph().elementAt(torn);
+            return e != null && e.blocks().size() == 3 ? Outcome.OK : Outcome.fail("the three blocks are not one pipe again: " + e);
+        }));
+        step("the phases tests are removed", () -> {
+            for (BlockPos p : put) take(p);
         }, () -> onWorld(() -> {
             grid.flush();
             int now = grid.graph().elementCount();

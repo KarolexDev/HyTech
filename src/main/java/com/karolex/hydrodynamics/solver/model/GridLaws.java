@@ -428,4 +428,303 @@ public final class GridLaws {
             return "Motor " + k + " " + w + " " + r + " " + turn;
         }
     }
+
+    // ------------------------------------------------------------------ several phases
+    /**
+     * A star of n phases and a neutral, as the edges of a law node: from edge `o` on, the real parts of
+     * phase 1 .. n and of the neutral, then (complex star) their imaginary parts in the same order. The
+     * phase voltages u (phase minus neutral) and the currents i into the node are real vectors with
+     * m = n or 2 n components, the real parts first; u . i is the power taken in, for phasors
+     * Re(sum of U conj I).
+     */
+    abstract static class StarLaw extends Law {
+        final int n, parts, m, o, K;
+
+        /** `more`: the edges besides the star, `o` of which come before it. */
+        StarLaw(int n, boolean complex, int o, int more) {
+            this.n = n;
+            this.parts = complex ? 2 : 1;
+            this.m = n * parts;
+            this.o = o;
+            this.K = parts * (n + 1) + more;
+        }
+
+        public final int legs() {
+            return K;
+        }
+
+        /** The column of the voltage of component q's phase. */
+        final int u(int q) {
+            return o + q / n * (n + 1) + q % n;
+        }
+
+        final int neutral(int q) {
+            return o + q / n * (n + 1) + n;
+        }
+
+        final void put(double[] a, int row, int col, double v) {
+            a[row * 2 * K + col] += v;
+        }
+
+        /** Adds f u_q to a row. */
+        final void volt(double[] a, int row, int q, double f) {
+            put(a, row, u(q), f);
+            put(a, row, neutral(q), -f);
+        }
+
+        /** Adds f i_q to a row. */
+        final void amp(double[] a, int row, int q, double f) {
+            put(a, row, K + u(q), f);
+        }
+
+        /** Kirchhoff's law of the star, one row per part. Returns the next row. */
+        final int kirchhoff(double[] a, int row) {
+            for (int s = 0; s < parts; s++)
+                for (int k = 0; k <= n; k++) put(a, row + s, K + o + s * (n + 1) + k, 1);
+            return row + parts;
+        }
+    }
+
+    /** The phase angle of phase k = 0, 1, 2 is -120 k degrees: component q of the unit phasors of n phases. */
+    public static double unit(int q, int n) {
+        int k = q % n;
+        if (q < n) return k == 0 ? 1 : -0.5;
+        return k == 0 ? 0 : k == 1 ? -HALF_ROOT3 : HALF_ROOT3;
+    }
+
+    private static final double HALF_ROOT3 = Math.sqrt(3) / 2;
+
+    /** The pieces of {@link PolyEmf}. */
+    public enum Drives { DRIVING, FREE, OPEN }
+
+    /**
+     * An AC machine with n phases (a complex star): phase k has the EMF e a_k, a_k the unit phasor at
+     * -120 k degrees, behind r:  u_k = e a_k + r i_k (i into the node). The torque goes with the sum of
+     * the in-phase currents T = -sum of Re(i_k conj a_k). Pieces: DRIVING: e = E (while T >= 0); FREE: T = 0
+     * and e takes the value the grid gives it (while e >= E), an overrunning clutch: the machine idles
+     * faster than its drive and takes no power; OPEN: no currents. DRIVING and FREE meet
+     * at e = E, T = 0, so that every grid has a solution.
+     */
+    public static final class PolyEmf extends StarLaw {
+        public final double E, r;
+        public final Drives state;
+
+        public PolyEmf(int n, double E, double r, Drives state) {
+            super(n, true, 0, 0);
+            this.E = E;
+            this.r = r;
+            this.state = state;
+        }
+
+        public void fill(int k, double[] a, double[] a1) {
+            int row = kirchhoff(a, 0);
+            if (state == Drives.OPEN) {
+                for (int q = 0; q < m; q++) amp(a, row++, q, 1);
+                return;
+            }
+            if (state == Drives.DRIVING) {
+                for (int q = 0; q < m; q++) {
+                    volt(a, row, q, 1);
+                    amp(a, row++, q, -r);
+                }
+                return;
+            }
+            // u - r i = e a: no part across a, and the same part along a in every phase
+            for (int j = 0; j < n; j++) {
+                along(a, row, j, -unit(j + n, n), unit(j, n));
+                row++;
+            }
+            for (int j = 1; j < n; j++) {
+                along(a, row, 0, unit(0, n), unit(n, n));
+                along(a, row, j, -unit(j, n), -unit(j + n, n));
+                row++;
+            }
+            for (int q = 0; q < m; q++) amp(a, row, q, unit(q, n));
+        }
+
+        private void along(double[] a, int row, int j, double re, double im) {
+            volt(a, row, j, re);
+            amp(a, row, j, -r * re);
+            volt(a, row, j + n, im);
+            amp(a, row, j + n, -r * im);
+        }
+
+        public void rhs(int k, int h, double[] re, double[] im) {
+            if (h == 0 && state == Drives.DRIVING) for (int q = 0; q < m; q++) re[parts + q] = E * unit(q, n);
+        }
+
+        public boolean drives() {
+            return state == Drives.DRIVING && E != 0;
+        }
+
+        public String describe() {
+            return "PolyEmf " + n + " " + E + " " + r + " " + state;
+        }
+    }
+
+    /**
+     * A water path (edges 1, 2: heads, flow Q = I1) driving a generator with n phases (a complex star from
+     * edge 3 on) behind r per phase, a_k the unit phasor of phase k:
+     *
+     *     u_k = ke Q a_k + r i_k,   H1 - H2 = -(ke / w) sum of Re(i_k conj a_k),   I1 + I2 = 0;
+     *
+     * the water power w (H1 - H2) Q is the electric power delivered plus r |i|^2. For n = 1 it is a
+     * {@link ScaledGyrator} with a resistor.
+     */
+    public static final class PolyGyrator extends StarLaw {
+        public final double ke, w, r;
+
+        public PolyGyrator(int n, double ke, double w, double r) {
+            super(n, true, 2, 2);
+            this.ke = ke;
+            this.w = w;
+            this.r = r;
+        }
+
+        public void fill(int k, double[] a, double[] a1) {
+            put(a, 0, K, 1);
+            put(a, 0, K + 1, 1);
+            put(a, 1, 0, 1);
+            put(a, 1, 1, -1);
+            for (int q = 0; q < m; q++) amp(a, 1, q, ke / w * unit(q, n));
+            int row = kirchhoff(a, 2);
+            for (int q = 0; q < m; q++, row++) {
+                volt(a, row, q, 1);
+                amp(a, row, q, -r);
+                put(a, row, K, -ke * unit(q, n));
+            }
+        }
+
+        public String describe() {
+            return "PolyGyrator " + n + " " + ke + " " + w + " " + r;
+        }
+    }
+
+    /**
+     * A rectifier from a star of n phases to a DC port (the last two edges: plus, minus) behind r:
+     *
+     *     v = |u| - r I,   i = I u / |u|,   I >= 0,   |u| = sqrt(sum of |u_k|^2):
+     *
+     * every phase gives current in phase with its voltage and in proportion to it, so AC power in = DC
+     * power out + r I^2, a dead phase gives nothing, one phase alone gives v = |U| as {@link Bridge} does,
+     * and three balanced ones give the line voltage sqrt(3) |U|.
+     *
+     * This is linear for a fixed direction c = u / |u| (a unit vector). The piece is its first-order
+     * expansion there: v = c.u - r I,  i = I c + g (u - c (c.u)), with g = I / |u| of the point where c was
+     * taken (Newton's method; any g >= 0 keeps the law passive, and at u parallel to c it is exact). OFF:
+     * I = 0. The star has the conductance `leak` per phase besides, so that a cut phase rests at the neutral.
+     */
+    public static final class PolyBridge extends StarLaw {
+        public final double r, g, leak;
+        public final double[] c;
+        public final boolean on;
+
+        public PolyBridge(int n, double r, double[] c, double g, double leak, boolean on) {
+            super(n, c.length > n, 0, 2);
+            this.r = r;
+            this.c = c.clone();
+            this.g = g;
+            this.leak = leak;
+            this.on = on;
+        }
+
+        public void fill(int k, double[] a, double[] a1) {
+            int row = kirchhoff(a, 0), p = K - 2;
+            for (int q = 0; q < m; q++, row++) {
+                amp(a, row, q, 1);
+                if (!on) {
+                    volt(a, row, q, -leak);
+                    continue;
+                }
+                put(a, row, K + p, c[q]);
+                volt(a, row, q, -g);
+                for (int j = 0; j < m; j++) volt(a, row, j, (g - leak) * c[q] * c[j]);
+            }
+            put(a, row, K + p, 1);
+            if (on) put(a, row, K + p + 1, 1);
+            row++;
+            if (!on) {
+                put(a, row, K + p + 1, 1);
+                return;
+            }
+            put(a, row, p, 1);
+            put(a, row, p + 1, -1);
+            put(a, row, K + p, -r);
+            for (int j = 0; j < m; j++) volt(a, row, j, -c[j]);
+        }
+
+        public String describe() {
+            return "PolyBridge " + n + " " + r + " " + g + " " + leak + " " + on + " " + java.util.Arrays.toString(c);
+        }
+    }
+
+    /**
+     * A motor pump with n phases: {@link Motor} for a star. Water path (edges 1, 2) with flow Q = I1, star
+     * from edge 3 on with winding resistance r per phase:
+     *
+     *     H2 - H1 = k |i|,   u = r i + w k Q i / |i|,   |i| = sqrt(sum of |i_k|^2);
+     *
+     * u . i = r |i|^2 + w k |i| Q. As in {@link PolyBridge} the piece is the first-order expansion at a
+     * direction c of the currents: H2 - H1 = k c.i, u = r i + w k Q c + z (i - c (c.i)), z = w k Q / |i| there.
+     * Idle (|u| <= w k Q): no current but `leak` u, which flows in every piece.
+     */
+    public static final class PolyMotor extends StarLaw {
+        public final double k, w, r, z, leak;
+        public final double[] c;
+        public final boolean on;
+
+        public PolyMotor(int n, double k, double w, double r, double[] c, double z, double leak, boolean on) {
+            super(n, c.length > n, 2, 2);
+            this.k = k;
+            this.w = w;
+            this.r = r;
+            this.c = c.clone();
+            this.z = z;
+            this.leak = leak;
+            this.on = on;
+        }
+
+        /** Adds f times the motor current i_q - leak u_q to a row. */
+        private void motor(double[] a, int row, int q, double f) {
+            amp(a, row, q, f);
+            volt(a, row, q, -f * leak);
+        }
+
+        public void fill(int legs, double[] a, double[] a1) {
+            put(a, 0, K, 1);
+            put(a, 0, K + 1, 1);
+            put(a, 1, 0, 1);
+            put(a, 1, 1, -1);
+            int row = kirchhoff(a, 2);
+            if (!on) {
+                for (int q = 0; q < m; q++) motor(a, row++, q, 1);
+                return;
+            }
+            for (int q = 0; q < m; q++) motor(a, 1, q, k * c[q]);
+            for (int q = 0; q < m; q++, row++) {
+                volt(a, row, q, 1);
+                motor(a, row, q, -r - z);
+                put(a, row, K, -w * k * c[q]);
+                for (int j = 0; j < m; j++) motor(a, row, j, z * c[q] * c[j]);
+            }
+        }
+
+        public String describe() {
+            return "PolyMotor " + n + " " + k + " " + w + " " + r + " " + z + " " + leak + " " + on + " "
+                    + java.util.Arrays.toString(c);
+        }
+    }
+
+    /**
+     * The law for the imaginary parts of a two-pole that stands on its own for the real ones: the same
+     * resistance, no EMF, no imposed current (a source at phase angle 0).
+     */
+    public static Law quadrature(Law l) {
+        return switch (l) {
+            case Emf e -> e.E == 0 ? e : new Emf(0, e.R);
+            case Earth e -> e.E == 0 ? e : new Earth(0, e.R);
+            case Flow f -> f.J == 0 ? f : new Flow(0);
+            default -> l;
+        };
+    }
 }

@@ -48,7 +48,12 @@ import com.karolex.hydrodynamics.grid.api.PortSpec;
  * <p>
  * A device may cover several cells. It is known by its origin; its other cells ({@link #originOf}) lead
  * there for every neighbour lookup. It has a port on every outside cell of each side its kind has
- * ports on; vats and reservoirs, like tanks, only where a water port or pipe faces them.
+ * ports on ({@link PortLayout#has} has the exceptions for large ones); vats and reservoirs, like tanks, only where a
+ * water port or pipe faces them. A face for a 2- or 3-phase cable fits itself to what touches it ({@link PortLayout#adapt});
+ * the phase a 1-phase cable gets there is chosen per face ({@link #setPhase}) and kept with the block.
+ * <p>
+ * Cables join only cables with as many phases. Torn pipes (ruptured = 1) link, but never merge. A {@link Line} hangs
+ * between two poles: an element without blocks, linked to line ports the poles have for it; it goes with either pole.
  * <p>
  * Every operation returns the one {@link Change} that takes an engine from the old graph to the new
  * one. Elements whose kind, blocks, ports and block parameters stay the same keep their id; ids come
@@ -61,16 +66,66 @@ public final class BlockGraph {
     private static final Comparator<Link> LINK_ORDER = Comparator.comparingLong(Link::a).thenComparingInt(Link::portA)
             .thenComparingLong(Link::b).thenComparingInt(Link::portB);
 
+    /** The farthest apart the tops of two poles with a line may be, in blocks. */
+    public static final int MAX_SPAN = 32;
+
     private static final class Block {
         BlockView.Info info;
         long element;
+        /** The lowest and highest cell in the local frame. */
+        BlockPos low, high;
+        /** The phase chosen for each local face (0: none chosen). */
+        final int[] phase = new int[6];
 
         Block(BlockView.Info info) {
+            set(info);
+        }
+
+        void set(BlockView.Info info) {
+            if (this.info != null && this.info.kind() != info.kind()) Arrays.fill(phase, 0);
             this.info = info;
+            low = high = new BlockPos(0, 0, 0);
+            for (BlockPos o : info.cells()) {
+                BlockPos c = local(info.orientation(), o);
+                low = new BlockPos(Math.min(low.x(), c.x()), Math.min(low.y(), c.y()), Math.min(low.z(), c.z()));
+                high = new BlockPos(Math.max(high.x(), c.x()), Math.max(high.y(), c.y()), Math.max(high.z(), c.z()));
+            }
+        }
+
+        int phases() {
+            return PortLayout.phases(info.kind(), info.params());
+        }
+
+        /** The phase (1 to 3) a cable with fewer phases gets on a local face. */
+        int phaseOn(Face local) {
+            int p = phase[local.ordinal()];
+            return p > 0 ? p : (int) Math.max(1, Math.min(3, info.params().getOrDefault(PortLayout.phaseParam(local), 1.0)));
+        }
+
+        boolean ruptured() {
+            return info.params().getOrDefault("ruptured", 0.0) > 0.5;
         }
     }
 
-    private record Element(ElementSpec spec, boolean[] sealed, Map<String, Double> base) {
+    /** A line hung between two poles, given by their origins in order. */
+    public record Line(BlockPos a, BlockPos b, int phases) implements Comparable<Line> {
+        public Line {
+            if (a.compareTo(b) > 0) {
+                BlockPos t = a;
+                a = b;
+                b = t;
+            }
+        }
+
+        @Override
+        public int compareTo(Line o) {
+            int c = a.compareTo(o.a);
+            return c != 0 ? c : b.compareTo(o.b);
+        }
+    }
+
+    /** Ports from `lineFrom` on belong to lines: their links do not follow from touching faces. */
+    private record Element(ElementSpec spec, boolean[] sealed, Map<String, Double> base, int lineFrom) {
     }
 
     private record PortKey(BlockPos block, Face face, Conductor conductor) {
@@ -84,7 +139,7 @@ public final class BlockGraph {
 
     /** A regrouped element before it gets an id. */
     private record Group(ElementKind kind, List<BlockPos> blocks, List<PortSpec> ports, boolean[] sealed,
-                         Map<String, Double> base, Map<String, Double> params, BlockPos first) {
+                         Map<String, Double> base, Map<String, Double> params, BlockPos first, int lineFrom) {
     }
 
     private final BlockView view;
@@ -96,6 +151,10 @@ public final class BlockGraph {
     private final Map<Long, Set<Link>> links = new HashMap<>();
     private final Map<Long, Set<BlockPos>> sections = new HashMap<>();
     private final List<GridEdit.SetParam> paramEdits = new ArrayList<>();
+    /** The lines with their elements, and the lines of each pole (never empty). */
+    private final TreeMap<Line, Long> lines = new TreeMap<>();
+    private final Map<BlockPos, TreeSet<Line>> hung = new HashMap<>();
+    private boolean outdated;
     private long nextId = 1;
     private int linkCount;
 
@@ -115,14 +174,14 @@ public final class BlockGraph {
         if (info == null) return EMPTY;
         Map<BlockPos, BlockView.Info> next = new HashMap<>();
         next.put(pos, info);
-        return apply(next);
+        return apply(next, List.of());
     }
 
     /** Forgets a block that was broken, whatever the view says. */
     public Change remove(BlockPos pos) {
         Map<BlockPos, BlockView.Info> next = new HashMap<>();
         next.put(pos, null);
-        return apply(next);
+        return apply(next, List.of());
     }
 
     /** Re-reads a block: placed, removed or changed (a pipe whose shape changed). Unloaded blocks are skipped. */
@@ -138,7 +197,7 @@ public final class BlockGraph {
             BlockPos origin = filler.get(p);
             if (origin != null) reread(origin, next);
         }
-        return apply(next);
+        return apply(next, List.of());
     }
 
     private void reread(BlockPos p, Map<BlockPos, BlockView.Info> next) {
@@ -157,6 +216,21 @@ public final class BlockGraph {
         for (BlockPos p : candidates) if (!next.containsKey(p) && view.loaded(p)) next.put(p, view.at(p));
         Set<Long> oldIds = new HashSet<>(elements.keySet());
         store(next, oldIds, new ArrayList<>());
+        return regroupAll(oldIds);
+    }
+
+    /** Whether the graph was saved by an older version, whose elements may have other ports: {@link #regroup} it. */
+    public boolean outdated() {
+        return outdated;
+    }
+
+    /** Regroups all blocks as they are known, without reading the world. */
+    public Change regroup() {
+        return regroupAll(new HashSet<>(elements.keySet()));
+    }
+
+    private Change regroupAll(Set<Long> oldIds) {
+        outdated = false;
         List<Group> groups = new ArrayList<>();
         Set<BlockPos> grouped = new HashSet<>();
         List<BlockPos> all = new ArrayList<>(blocks.keySet());
@@ -276,12 +350,208 @@ public final class BlockGraph {
         return out;
     }
 
+    // ------------------------------------------------------------------ lines
+
+    /** All lines, in order. */
+    public List<Line> lines() {
+        return List.copyOf(lines.keySet());
+    }
+
+    /** The lines at the pole covering `pos`, in order. */
+    public List<Line> lines(BlockPos pos) {
+        BlockPos origin = originOf(pos);
+        return origin == null ? List.of() : List.copyOf(hung.getOrDefault(origin, new TreeSet<>()));
+    }
+
+    /** The element of a line, or null. */
+    public ElementSpec element(Line line) {
+        Long id = lines.get(line);
+        return id == null ? null : element(id);
+    }
+
+    /** The line with this element, or null. */
+    public Line line(long element) {
+        for (Map.Entry<Line, Long> e : lines.entrySet()) if (e.getValue() == element) return e.getKey();
+        return null;
+    }
+
+    /** Why no line with this many phases can start at the block covering `pos`, or null if one can. */
+    public String cannotStart(BlockPos pos, int phases) {
+        BlockPos o = originOf(pos);
+        if (o == null || blocks.get(o).info.kind() != ElementKind.POLE) return "A line hangs between two electricity poles";
+        int n = blocks.get(o).phases();
+        return n == phases ? null : "This pole takes " + n + "-phase lines, this reel is a " + phases + "-phase line";
+    }
+
+    /** Why no line can hang between the poles covering these positions (a short message), or null if one can. */
+    public String cannotHang(BlockPos p, BlockPos q, int phases) {
+        BlockPos a = originOf(p), b = originOf(q);
+        String why = cannotStart(p, phases);
+        if (why == null) why = cannotStart(q, phases);
+        if (why != null) return why;
+        if (a.equals(b)) return "The line needs a second pole";
+        if (lines.containsKey(new Line(a, b, phases))) return "A line hangs between these poles already";
+        double d = span(a, b);
+        if (d > MAX_SPAN) return "Too far: " + Readouts.num(d) + " blocks, a line reaches " + MAX_SPAN;
+        return null;
+    }
+
+    /** Hangs a line between the poles covering two positions; nothing happens if {@link #cannotHang}. */
+    public Change hang(BlockPos p, BlockPos q, int phases) {
+        if (cannotHang(p, q, phases) != null) return EMPTY;
+        Line l = new Line(originOf(p), originOf(q), phases);
+        lines.put(l, 0L);
+        hung.computeIfAbsent(l.a(), k -> new TreeSet<>()).add(l);
+        hung.computeIfAbsent(l.b(), k -> new TreeSet<>()).add(l);
+        return apply(Map.of(), List.of(l.a(), l.b()));
+    }
+
+    /** Takes down all lines at the pole covering `pos`. */
+    public Change unhang(BlockPos pos) {
+        BlockPos origin = originOf(pos);
+        if (origin == null) return EMPTY;
+        return unhang(lines(origin));
+    }
+
+    /** Takes down some lines. */
+    public Change unhang(List<Line> down) {
+        List<BlockPos> dirty = new ArrayList<>();
+        Set<Long> oldIds = new HashSet<>();
+        unhang(down, oldIds, dirty);
+        return apply(Map.of(), dirty, oldIds);
+    }
+
+    private void unhang(List<Line> down, Set<Long> oldIds, List<BlockPos> dirty) {
+        for (Line l : down) {
+            if (!lines.containsKey(l)) continue;
+            Long id = lines.remove(l);
+            if (id != null && id != 0) oldIds.add(id);
+            for (BlockPos o : List.of(l.a(), l.b())) {
+                TreeSet<Line> at = hung.get(o);
+                at.remove(l);
+                if (at.isEmpty()) hung.remove(o);
+                dirty.add(o);
+            }
+        }
+    }
+
+    /** The highest cell of a block: where a pole's lines hang. */
+    public BlockPos top(BlockPos origin) {
+        BlockPos best = null;
+        for (BlockPos o : blocks.get(origin).info.cells()) {
+            BlockPos c = cell(origin, o);
+            if (best == null || c.y() > best.y() || c.y() == best.y() && c.compareTo(best) < 0) best = c;
+        }
+        return best;
+    }
+
+    private double span(BlockPos a, BlockPos b) {
+        BlockPos p = top(a), q = top(b);
+        double dx = p.x() - q.x(), dy = p.y() - q.y(), dz = p.z() - q.z();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    /** The element a line should have. */
+    private ElementSpec lineSpec(long id, Line l) {
+        List<PortSpec> specs = new ArrayList<>();
+        for (int end = 1; end <= 2; end++) {
+            BlockPos top = top(end == 1 ? l.a() : l.b());
+            int phase = 0;
+            for (Conductor c : PortLayout.conductors(l.phases()))
+                specs.add(new PortSpec(specs.size(), c, top, Face.UP, Double.NaN, end + (c == Conductor.CABLE_B ? "N" : "L" + ++phase)));
+        }
+        TreeMap<String, Double> params = new TreeMap<>();
+        params.put("length", Math.max(1, Math.round(100 * span(l.a(), l.b())) / 100.0));
+        params.put("phases", (double) l.phases());
+        return new ElementSpec(id, ElementKind.LINE, Collections.unmodifiableMap(params), List.of(), List.copyOf(specs));
+    }
+
+    // ------------------------------------------------------------------ phases
+
+    /**
+     * How many phases the cable face `world` of the device cell `pos` has; 0 if that is no face with a choice (no
+     * device, no cable there, a single phase, or fixed phases as on a distributor's sides).
+     */
+    public int phases(BlockPos pos, Face world) {
+        int n = 0;
+        for (PortLayout.LocalPort lp : facing(pos, world)) if (cable(lp.conductor())) n++;
+        return n > 2 ? n - 1 : 0;
+    }
+
+    /** The phases of the cable (or the device's cable face) that touches face `world` of `pos`, 0 if none does. */
+    public int touching(BlockPos pos, Face world) {
+        BlockPos n = pos.offset(world);
+        Face f = world.opposite();
+        Block b = solid(n);
+        if (b == null) return 0;
+        if (b.info.kind() == ElementKind.CABLE) return connects(n, f) ? b.phases() : 0;
+        int cables = 0;
+        for (PortLayout.LocalPort lp : facing(n, f)) if (cable(lp.conductor())) cables++;
+        return Math.max(0, cables - 1);
+    }
+
+    /** The phase (1 to 3) that a 1-phase cable gets on face `world` of the device cell `pos`. */
+    public int phase(BlockPos pos, Face world) {
+        Block b = solid(pos);
+        return b == null ? 1 : b.phaseOn(b.info.orientation().toLocal(world));
+    }
+
+    /** Chooses the phase that a 1-phase cable gets on a face; a 2-phase cable gets it and the next one. */
+    public Change setPhase(BlockPos pos, Face world, int phase) {
+        if (phases(pos, world) == 0) return EMPTY;
+        BlockPos origin = originOf(pos);
+        Block b = blocks.get(origin);
+        Face local = b.info.orientation().toLocal(world);
+        b.phase[local.ordinal()] = 0;
+        if (b.phaseOn(local) != phase) b.phase[local.ordinal()] = Math.max(1, Math.min(3, phase));
+        return apply(Map.of(), List.of(origin));
+    }
+
+    /** A device's cable face with a choice of phase and the cable (or device) with fewer phases that touches it. */
+    public record PhaseFace(BlockPos cell, Face face, int phases, int cable) {
+    }
+
+    /**
+     * The face whose phase a player chooses at face `face` (may be null) of the block at `pos`: that side of a device
+     * where a cable with fewer phases touches it, or, at such a cable, the device's face it touches. Null if there is none.
+     */
+    public PhaseFace phaseFace(BlockPos pos, Face face) {
+        BlockPos origin = originOf(pos);
+        if (origin == null) return null;
+        BlockView.Info info = blocks.get(origin).info;
+        if (info.kind() == ElementKind.CABLE) {
+            for (Face f : Face.values()) if (connects(origin, f)) {
+                PhaseFace p = choice(origin.offset(f), f.opposite());
+                if (p != null) return p;
+            }
+            return null;
+        }
+        if (info.kind().shape != Shape.DEVICE || face == null) return null;
+        PhaseFace best = choice(pos, face);
+        for (BlockPos o : info.cells()) if (best == null) best = choice(cell(origin, o), face);
+        return best;
+    }
+
+    private PhaseFace choice(BlockPos cell, Face face) {
+        int all = phases(cell, face), cable = all == 0 ? 0 : touching(cell, face);
+        return cable > 0 && cable < all ? new PhaseFace(cell, face, all, cable) : null;
+    }
+
+    private static boolean cable(Conductor c) {
+        return c != Conductor.WATER && c != Conductor.WIRE;
+    }
+
     // ------------------------------------------------------------------ regrouping
 
-    private Change apply(Map<BlockPos, BlockView.Info> next) {
-        Set<Long> oldIds = new HashSet<>();
+    private Change apply(Map<BlockPos, BlockView.Info> next, List<BlockPos> also) {
+        return apply(next, also, new HashSet<>());
+    }
+
+    /** Stores the new block infos and regroups around them and the positions `also`; `oldIds` are elements known to go. */
+    private Change apply(Map<BlockPos, BlockView.Info> next, List<BlockPos> also, Set<Long> oldIds) {
         List<BlockPos> relook = new ArrayList<>();
         List<BlockPos> dirty = store(next, oldIds, relook);
+        dirty.addAll(also);
         for (BlockPos p : relook) refreshParams(blocks.get(p).element);
         if (dirty.isEmpty()) return EMPTY;
 
@@ -331,6 +601,7 @@ public final class BlockGraph {
             if (e.getValue() == null) {
                 if (b == null) continue;
                 if (b.element != 0) oldIds.add(b.element);
+                unhang(lines(p), oldIds, dirty);
                 blocks.remove(p);
                 unindex(p);
                 uncover(p, b.info, dirty);
@@ -343,10 +614,12 @@ public final class BlockGraph {
                 cover(p, info, dirty);
             } else {
                 if (!sameBlock(b.info, info)) {
+                    if (hung.containsKey(p) && (info.kind() != ElementKind.POLE || PortLayout.phases(info.kind(), info.params()) != b.phases()))
+                        unhang(lines(p), oldIds, dirty);
                     uncover(p, b.info, dirty);
                     cover(p, info, dirty);
                 } else if (!b.info.look().equals(info.look())) relook.add(p);
-                b.info = info;
+                b.set(info);
             }
         }
         return dirty;
@@ -402,11 +675,23 @@ public final class BlockGraph {
             if (reseal || !old.spec().params().equals(g.params())) {
                 paramEdits(id, old.spec().params(), g.params());
                 ElementSpec spec = new ElementSpec(id, g.kind(), g.params(), old.spec().blocks(), old.spec().ports());
-                elements.put(id, new Element(spec, g.sealed(), g.base()));
-                for (PortSpec p : spec.ports()) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
+                elements.put(id, new Element(spec, g.sealed(), g.base(), g.lineFrom()));
+                for (PortSpec p : spec.ports().subList(0, g.lineFrom())) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
             }
             if (reseal) resealed.add(id);
         }
+
+        TreeSet<Line> changed = new TreeSet<>();
+        for (Group g : groups)
+            for (Line l : hung.getOrDefault(g.first(), new TreeSet<>())) {
+                long id = lines.get(l);
+                if (id == 0) changed.add(l);
+                else if (elements.get(id).spec().equals(lineSpec(id, l))) kept.add(id);
+                else {
+                    changed.add(l);
+                    oldIds.add(id);
+                }
+            }
 
         List<Long> removed = new ArrayList<>();
         for (long id : oldIds) if (!kept.contains(id) && elements.containsKey(id)) removed.add(id);
@@ -417,12 +702,19 @@ public final class BlockGraph {
         for (Group g : fresh) {
             long id = nextId++;
             ElementSpec spec = new ElementSpec(id, g.kind(), g.params(), g.blocks(), g.ports());
-            elements.put(id, new Element(spec, g.sealed(), g.base()));
-            for (PortSpec p : g.ports()) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
+            elements.put(id, new Element(spec, g.sealed(), g.base(), g.lineFrom()));
+            for (PortSpec p : g.ports().subList(0, g.lineFrom())) ports.put(key(p), new PortRef(id, p.index(), g.sealed()[p.index()]));
             for (BlockPos p : g.blocks()) {
                 Block b = blocks.get(p);
                 if (b != null) b.element = id;
             }
+            added.add(spec);
+        }
+        for (Line l : changed) {
+            long id = nextId++;
+            ElementSpec spec = lineSpec(id, l);
+            elements.put(id, new Element(spec, new boolean[spec.ports().size()], spec.params(), 0));
+            lines.put(l, id);
             added.add(spec);
         }
 
@@ -451,7 +743,7 @@ public final class BlockGraph {
         if (params.equals(e.spec().params())) return;
         paramEdits(id, e.spec().params(), params);
         ElementSpec s = e.spec();
-        elements.put(id, new Element(new ElementSpec(id, s.kind(), params, s.blocks(), s.ports()), e.sealed(), e.base()));
+        elements.put(id, new Element(new ElementSpec(id, s.kind(), params, s.blocks(), s.ports()), e.sealed(), e.base(), e.lineFrom()));
     }
 
     private void paramEdits(long id, Map<String, Double> old, Map<String, Double> now) {
@@ -483,7 +775,7 @@ public final class BlockGraph {
 
     private void drop(long id) {
         Element e = elements.remove(id);
-        for (PortSpec p : e.spec().ports()) ports.remove(key(p));
+        for (PortSpec p : e.spec().ports().subList(0, e.lineFrom())) ports.remove(key(p));
         Set<Link> mine = links.remove(id);
         if (mine == null) return;
         for (Link l : mine) {
@@ -500,7 +792,14 @@ public final class BlockGraph {
         for (long id : scope) {
             Element e = elements.get(id);
             have.addAll(links.getOrDefault(id, Set.of()));
-            for (PortSpec p : e.spec().ports()) {
+            if (e.spec().kind() == ElementKind.LINE) {
+                BlockPos pole = originOf(e.spec().ports().get(0).block());
+                for (Line l : hung.get(pole)) if (lines.get(l) == id) lineLinks(l, true, true, want);
+            } else if (e.lineFrom() < e.spec().ports().size()) {
+                BlockPos pole = e.spec().blocks().get(0);
+                for (Line l : hung.get(pole)) lineLinks(l, pole.equals(l.a()), pole.equals(l.b()), want);
+            }
+            for (PortSpec p : e.spec().ports().subList(0, e.lineFrom())) {
                 if (e.sealed()[p.index()]) continue;
                 PortRef q = ports.get(new PortKey(p.block().offset(p.face()), p.face().opposite(), p.conductor()));
                 if (q == null || q.sealed() || q.element() == id) continue;
@@ -517,6 +816,17 @@ public final class BlockGraph {
             linkCount--;
         }
         for (Link l : addedOut) addLink(l);
+    }
+
+    /** The links of a line at its first and second pole. */
+    private void lineLinks(Line l, boolean first, boolean second, Set<Link> out) {
+        int n = l.phases() + 1;
+        for (int end = first ? 0 : 1; end < (second ? 2 : 1); end++) {
+            BlockPos pole = end == 0 ? l.a() : l.b();
+            Element e = elements.get(blocks.get(pole).element);
+            int from = e.lineFrom() + n * hung.get(pole).headSet(l).size();
+            for (int i = 0; i < n; i++) out.add(link(e.spec().id(), from + i, lines.get(l), end * n + i));
+        }
     }
 
     private void addLink(Link l) {
@@ -541,25 +851,73 @@ public final class BlockGraph {
         };
     }
 
+    /** A direction or cell offset of the world in the local frame of a block turned by `o`. */
+    private static BlockPos local(Orientation o, BlockPos v) {
+        if (v.x() == 0 && v.y() == 0 && v.z() == 0) return v;
+        Face x = o.toWorld(Face.EAST), y = o.toWorld(Face.UP), z = o.toWorld(Face.SOUTH);
+        return new BlockPos(v.x() * x.dx + v.y() * x.dy + v.z() * x.dz, v.x() * y.dx + v.y() * y.dy + v.z() * y.dz,
+                v.x() * z.dx + v.y() * z.dy + v.z() * z.dz);
+    }
+
+    /** The ports of the device covering cell `c` that open to world face `f` there; empty for other blocks. */
+    private List<PortLayout.LocalPort> facing(BlockPos c, Face f) {
+        BlockPos origin = originOf(c);
+        Block b = origin == null ? null : blocks.get(origin);
+        if (b == null || b.info.kind().shape != Shape.DEVICE) return List.of();
+        return facing(b, origin, c, f);
+    }
+
+    private static List<PortLayout.LocalPort> facing(Block b, BlockPos origin, BlockPos c, Face f) {
+        List<PortLayout.LocalPort> out = new ArrayList<>();
+        Face lf = b.info.orientation().toLocal(f);
+        BlockPos at = null;
+        for (PortLayout.LocalPort lp : PortLayout.of(b.info.kind(), b.info.params())) {
+            if (lp.face() != lf) continue;
+            if (at == null) at = local(b.info.orientation(), new BlockPos(c.x() - origin.x(), c.y() - origin.y(), c.z() - origin.z()));
+            if (PortLayout.has(b.info.kind(), lp, at, b.low, b.high)) out.add(lp);
+        }
+        return out;
+    }
+
+    /** The ports of a device cell on world face `f`, its cable conductors fitted to the cable that touches it. */
+    private List<PortLayout.LocalPort> fitted(Block b, BlockPos origin, BlockPos c, Face f) {
+        List<PortLayout.LocalPort> all = facing(b, origin, c, f), out = new ArrayList<>(), cables = new ArrayList<>();
+        for (PortLayout.LocalPort lp : all) (cable(lp.conductor()) ? cables : out).add(lp);
+        if (cables.size() <= 2) return all;
+        out.addAll(PortLayout.adapt(cables, touching(c, f), b.phaseOn(b.info.orientation().toLocal(f))));
+        return out;
+    }
+
     private Group device(BlockPos p, BlockView.Info info) {
+        Block block = blocks.get(p);
         List<BlockPos> cells = new ArrayList<>();
         for (BlockPos o : info.cells()) cells.add(cell(p, o));
         Set<BlockPos> own = new HashSet<>(cells);
         boolean everyCell = PortLayout.everyCell(info.kind());
         List<Draft> drafts = new ArrayList<>();
-        for (PortLayout.LocalPort lp : PortLayout.of(info.kind())) {
+        Map<Face, Map<BlockPos, List<PortLayout.LocalPort>>> offered = new HashMap<>();
+        for (PortLayout.LocalPort lp : PortLayout.of(info.kind(), info.params())) {
             Face f = info.orientation().toWorld(lp.face());
             for (BlockPos c : cells) {
                 BlockPos n = c.offset(f);
                 if (own.contains(n) || (everyCell && !waterPortFacing(n, f.opposite()))) continue;
-                drafts.add(new Draft(lp.conductor(), c, f, lp.role(), false));
+                for (PortLayout.LocalPort q : offered.computeIfAbsent(f, k -> new HashMap<>()).computeIfAbsent(c, k -> fitted(block, p, k, f)))
+                    if (q.conductor() == lp.conductor()) drafts.add(new Draft(q.conductor(), c, f, q.role(), false));
             }
         }
+        int lineFrom = drafts.size();
+        for (Line l : hung.getOrDefault(p, new TreeSet<>())) {
+            int phase = 0;
+            for (Conductor c : PortLayout.conductors(l.phases()))
+                drafts.add(new Draft(c, top(p), Face.UP, c == Conductor.CABLE_B ? "N" : "L" + ++phase, false));
+        }
+        Map<String, Double> params = new TreeMap<>(info.params());
+        for (Face f : Face.values()) if (block.phase[f.ordinal()] > 0) params.put(PortLayout.phaseParam(f), (double) block.phase[f.ordinal()]);
         // origin first; the volume of a vat follows from its cells, other devices are their origin
         List<BlockPos> members = new ArrayList<>();
         members.add(p);
         if (everyCell) for (BlockPos c : cells) if (!c.equals(p)) members.add(c);
-        return build(info.kind(), p, members, drafts);
+        return build(info.kind(), p, members, drafts, params, lineFrom);
     }
 
     private Group region(BlockPos start, BlockView.Info info) {
@@ -601,8 +959,7 @@ public final class BlockGraph {
         return switch (info.kind().shape) {
             case CHAIN -> info.kind() == ElementKind.PIPE && connects(n, face);
             case DEVICE -> {
-                for (PortLayout.LocalPort lp : PortLayout.of(info.kind()))
-                    if (lp.conductor() == Conductor.WATER && info.orientation().toWorld(lp.face()) == face) yield true;
+                for (PortLayout.LocalPort lp : facing(n, face)) if (lp.conductor() == Conductor.WATER) yield true;
                 yield false;
             }
             case REGION -> true;
@@ -698,23 +1055,29 @@ public final class BlockGraph {
         end(drafts, kind, b, in.opposite(), true);
     }
 
-    private static void end(List<Draft> drafts, ElementKind kind, BlockPos b, Face f, boolean sealed) {
+    private void end(List<Draft> drafts, ElementKind kind, BlockPos b, Face f, boolean sealed) {
         switch (kind) {
             case PIPE -> drafts.add(new Draft(Conductor.WATER, b, f, "", sealed));
             case CABLE -> {
-                drafts.add(new Draft(Conductor.CABLE_A, b, f, "a", sealed));
-                drafts.add(new Draft(Conductor.CABLE_B, b, f, "b", sealed));
+                for (Conductor c : PortLayout.conductors(blocks.get(b).phases()))
+                    drafts.add(new Draft(c, b, f, switch (c) {
+                        case CABLE_A -> "a";
+                        case CABLE_L2 -> "l2";
+                        case CABLE_L3 -> "l3";
+                        default -> "b";
+                    }, sealed));
             }
             default -> drafts.add(new Draft(Conductor.WIRE, b, f, "", sealed));
         }
     }
 
     private Group build(ElementKind kind, List<BlockPos> members, List<Draft> drafts) {
-        return build(kind, Collections.min(members), members, drafts);
+        BlockPos first = Collections.min(members);
+        return build(kind, first, members, drafts, blocks.get(first).info.params(), drafts.size());
     }
 
-    /** An element whose parameters and look are those of the block at `first`. */
-    private Group build(ElementKind kind, BlockPos first, List<BlockPos> members, List<Draft> drafts) {
+    /** An element with the look of the block at `first`; its ports from `lineFrom` on belong to lines. */
+    private Group build(ElementKind kind, BlockPos first, List<BlockPos> members, List<Draft> drafts, Map<String, Double> own, int lineFrom) {
         List<PortSpec> specs = new ArrayList<>(drafts.size());
         boolean[] sealed = new boolean[drafts.size()];
         for (int i = 0; i < drafts.size(); i++) {
@@ -723,10 +1086,9 @@ public final class BlockGraph {
             specs.add(new PortSpec(i, d.conductor(), d.block(), d.face(), elevation, d.role()));
             sealed[i] = d.sealed();
         }
-        BlockView.Info info = blocks.get(first).info;
-        Map<String, Double> base = Collections.unmodifiableMap(new TreeMap<>(info.params()));
-        Map<String, Double> params = withLook(kind, base, info.look());
-        return new Group(kind, List.copyOf(members), List.copyOf(specs), sealed, base, params, first);
+        Map<String, Double> base = Collections.unmodifiableMap(new TreeMap<>(own));
+        Map<String, Double> params = withLook(kind, base, blocks.get(first).info.look());
+        return new Group(kind, List.copyOf(members), List.copyOf(specs), sealed, base, params, first, lineFrom);
     }
 
     /** Whether chain block `p` connects through face `f` (see the class comment). */
@@ -737,11 +1099,10 @@ public final class BlockGraph {
         if (n == null) return false;
         ElementKind mine = b.info.kind(), theirs = n.info.kind();
         return switch (theirs.shape) {
-            case CHAIN -> theirs == mine && (n.info.connections() & f.opposite().bit) != 0;
+            case CHAIN -> theirs == mine && b.phases() == n.phases() && (n.info.connections() & f.opposite().bit) != 0;
             case REGION -> mine == ElementKind.PIPE && theirs == ElementKind.TANK;
             case DEVICE -> {
-                for (PortLayout.LocalPort lp : PortLayout.of(theirs))
-                    if (n.info.orientation().toWorld(lp.face()) == f.opposite() && carries(mine, lp.conductor())) yield true;
+                for (PortLayout.LocalPort lp : facing(p.offset(f), f.opposite())) if (carries(b, lp.conductor())) yield true;
                 yield false;
             }
         };
@@ -765,15 +1126,16 @@ public final class BlockGraph {
         if (!connects(p, f)) return false;
         BlockPos n = p.offset(f);
         Block nb = solid(n);
-        if (!sameMaterial(nb.info, blocks.get(p).info) || degree(p) > 2 || degree(n) > 2) return false;
+        Block b = blocks.get(p);
+        if (!sameMaterial(nb.info, b.info) || b.ruptured() || degree(p) > 2 || degree(n) > 2) return false;
         ElementKind c = classOf(p);
         return c == classOf(n) && (c != ElementKind.PIPE_COLUMN || f.vertical());
     }
 
-    private static boolean carries(ElementKind chain, Conductor c) {
-        return switch (chain) {
+    private static boolean carries(Block chain, Conductor c) {
+        return switch (chain.info.kind()) {
             case PIPE -> c == Conductor.WATER;
-            case CABLE -> c == Conductor.CABLE_A || c == Conductor.CABLE_B;
+            case CABLE -> PortLayout.conductors(chain.phases()).contains(c);
             default -> c == Conductor.WIRE;
         };
     }
@@ -837,8 +1199,8 @@ public final class BlockGraph {
     // ------------------------------------------------------------------ serialization
 
     private static final int MAGIC = 0x48594752; // "HYGR"
-    /** Version 2 added the cells of each block; version 1 had only one-cell blocks. */
-    private static final int VERSION = 2;
+    /** Version 2 added the cells of each block (1: only one-cell blocks), 3 the phases chosen on faces and the lines. */
+    private static final int VERSION = 3;
 
     /** The whole graph (blocks, elements, ports, links, id counter) for saving. */
     public byte[] write() {
@@ -861,6 +1223,7 @@ public final class BlockGraph {
                 writeParams(out, b.info.params());
                 out.writeInt(b.info.cells().size());
                 for (BlockPos c : b.info.cells()) writePos(out, c);
+                for (int phase : b.phase) out.writeByte(phase);
                 out.writeLong(b.element);
             }
             List<ElementSpec> specs = elements();
@@ -891,6 +1254,13 @@ public final class BlockGraph {
                 out.writeLong(l.b());
                 out.writeInt(l.portB());
             }
+            out.writeInt(lines.size());
+            for (Map.Entry<Line, Long> e : lines.entrySet()) {
+                writePos(out, e.getKey().a());
+                writePos(out, e.getKey().b());
+                out.writeByte(e.getKey().phases());
+                out.writeLong(e.getValue());
+            }
             out.flush();
             return bytes.toByteArray();
         } catch (IOException e) {
@@ -917,6 +1287,7 @@ public final class BlockGraph {
             List<BlockPos> cells = new ArrayList<>();
             if (version >= 2) for (int j = in.readInt(); j > 0; j--) cells.add(readPos(in));
             Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look, cells)));
+            if (version >= 3) for (int j = 0; j < 6; j++) b.phase[j] = in.readUnsignedByte();
             b.element = in.readLong();
             for (BlockPos c : b.info.cells()) if (!cell(p, c).equals(p)) g.filler.put(cell(p, c), p);
             g.blocks.put(p, b);
@@ -946,8 +1317,7 @@ public final class BlockGraph {
                 specs.add(new PortSpec(j, c, block, face, elevation, role));
             }
             ElementSpec spec = new ElementSpec(id, kind, params, List.copyOf(members), List.copyOf(specs));
-            g.elements.put(id, new Element(spec, sealed, base));
-            for (PortSpec p : specs) g.ports.put(key(p), new PortRef(id, p.index(), sealed[p.index()]));
+            g.elements.put(id, new Element(spec, sealed, base, np));
             if (id >= g.nextId) throw new IOException("element id " + id + " not below the counter " + g.nextId);
         }
         int nLinks = in.readInt();
@@ -956,6 +1326,23 @@ public final class BlockGraph {
             if (!g.elements.containsKey(l.a()) || !g.elements.containsKey(l.b())) throw new IOException("link to a missing element: " + l);
             g.addLink(l);
         }
+        if (version >= 3)
+            for (int i = in.readInt(); i > 0; i--) {
+                Line l = new Line(readPos(in), readPos(in), in.readUnsignedByte());
+                long id = in.readLong();
+                if (!g.elements.containsKey(id)) throw new IOException("line without an element: " + l);
+                g.lines.put(l, id);
+                for (BlockPos o : List.of(l.a(), l.b())) {
+                    if (!g.blocks.containsKey(o)) throw new IOException("line without a pole: " + l);
+                    g.hung.computeIfAbsent(o, k -> new TreeSet<>()).add(l);
+                    g.elements.computeIfPresent(g.blocks.get(o).element, (k, e) -> new Element(e.spec(), e.sealed(), e.base(), e.lineFrom() - l.phases() - 1));
+                }
+                g.elements.computeIfPresent(id, (k, e) -> new Element(e.spec(), e.sealed(), e.base(), 0));
+            }
+        for (Element e : g.elements.values())
+            for (PortSpec p : e.spec().ports().subList(0, e.lineFrom()))
+                g.ports.put(key(p), new PortRef(e.spec().id(), p.index(), e.sealed()[p.index()]));
+        g.outdated = version < VERSION;
         for (Map.Entry<BlockPos, Block> e : g.blocks.entrySet())
             if (e.getValue().element != 0 && !g.elements.containsKey(e.getValue().element))
                 throw new IOException("block " + e.getKey() + " in a missing element");

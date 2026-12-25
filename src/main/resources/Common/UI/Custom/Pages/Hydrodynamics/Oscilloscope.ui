@@ -1,0 +1,170 @@
+$C = "../../Common.ui";
+
+// The oscilloscope (ScopePage.java). The traces are added to #Traces while it is open.
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  Group {
+    LayoutMode: Center;
+    Anchor: (Height: 590);
+
+    Group {
+      LayoutMode: Top;
+      Anchor: (Width: 700);
+      Background: #2b3038;
+      Padding: (Horizontal: 30, Top: 18, Bottom: 18);
+
+      Group {
+        Anchor: (Height: 3, Bottom: 12);
+        Background: #f0b428;
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 28, Bottom: 8);
+
+        Label {
+          Anchor: (Width: 180);
+          Style: (FontSize: 20, TextColor: #e4e8ee, RenderBold: true);
+          Text: "Oscilloscope";
+        }
+
+        Label #Quantity {
+          Anchor: (Width: 140);
+          Style: (FontSize: 16, TextColor: #f0b428);
+          Text: "Voltage to N";
+        }
+
+        Label #Scales {
+          Anchor: (Width: 320);
+          Style: (FontSize: 14, TextColor: #a8b2be, HorizontalAlignment: End);
+          Text: "No signal";
+        }
+      }
+
+      Group {
+        Anchor: (Width: 640, Height: 320, Bottom: 10);
+        Background: #10161a;
+        Group { Anchor: (Left: 64, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 128, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 192, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 256, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 320, Top: 0, Width: 1, Height: 320); Background: #3c5a55; }
+        Group { Anchor: (Left: 384, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 448, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 512, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 576, Top: 0, Width: 1, Height: 320); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 40, Width: 640, Height: 1); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 80, Width: 640, Height: 1); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 120, Width: 640, Height: 1); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 160, Width: 640, Height: 1); Background: #3c5a55; }
+        Group { Anchor: (Left: 0, Top: 200, Width: 640, Height: 1); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 240, Width: 640, Height: 1); Background: #24332f; }
+        Group { Anchor: (Left: 0, Top: 280, Width: 640, Height: 1); Background: #24332f; }
+
+        Group #Traces {
+          Anchor: (Left: 0, Top: 0, Width: 640, Height: 320);
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 24);
+
+        Label {
+          Anchor: (Width: 50);
+          Style: (FontSize: 16, TextColor: #e8564c, RenderBold: true);
+          Text: "L1";
+        }
+
+        Label #Reading1 {
+          Anchor: (Width: 580);
+          Style: (FontSize: 16, TextColor: #d4dae2);
+          Text: "-";
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 24);
+
+        Label {
+          Anchor: (Width: 50);
+          Style: (FontSize: 16, TextColor: #f0c040, RenderBold: true);
+          Text: "L2";
+        }
+
+        Label #Reading2 {
+          Anchor: (Width: 580);
+          Style: (FontSize: 16, TextColor: #d4dae2);
+          Text: "-";
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 24);
+
+        Label {
+          Anchor: (Width: 50);
+          Style: (FontSize: 16, TextColor: #58c46c, RenderBold: true);
+          Text: "L3";
+        }
+
+        Label #Reading3 {
+          Anchor: (Width: 580);
+          Style: (FontSize: 16, TextColor: #d4dae2);
+          Text: "-";
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 32, Top: 12);
+
+        $C.@SmallSecondaryTextButton #Volts {
+          @Anchor = Anchor(Width: 56, Right: 5);
+          @Text = "V";
+        }
+
+        $C.@SmallSecondaryTextButton #Amps {
+          @Anchor = Anchor(Width: 56, Right: 5);
+          @Text = "A";
+        }
+
+        $C.@SmallSecondaryTextButton #Faster {
+          @Anchor = Anchor(Width: 84, Right: 5);
+          @Text = "Time -";
+        }
+
+        $C.@SmallSecondaryTextButton #Slower {
+          @Anchor = Anchor(Width: 84, Right: 5);
+          @Text = "Time +";
+        }
+
+        $C.@SmallSecondaryTextButton #Finer {
+          @Anchor = Anchor(Width: 88, Right: 5);
+          @Text = "Scale -";
+        }
+
+        $C.@SmallSecondaryTextButton #Coarser {
+          @Anchor = Anchor(Width: 88, Right: 5);
+          @Text = "Scale +";
+        }
+
+        $C.@SmallSecondaryTextButton #Auto {
+          @Anchor = Anchor(Width: 74, Right: 5);
+          @Text = "Auto";
+        }
+
+        $C.@SmallSecondaryTextButton #Hold {
+          @Anchor = Anchor(Width: 74, Right: 5);
+          @Text = "Hold";
+        }
+
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

@@ -137,7 +137,9 @@ final class Sim {
     private void shock(Part p, Part.Touch k) {
         Island i = p.isl;
         if (i == null || i.lastZ == null || parts.get(p.id) != p || p.portNode.length <= k.port) return;
-        double volts = i.lastZ[i.potVar(p.portNode[k.port])];
+        int j = p.portNode[k.port], im = i.potIm(j);
+        double volts = i.lastZ[i.potVar(j)];
+        if (im >= 0) volts = Math.hypot(volts, i.lastZ[im]);
         if (Double.isNaN(volts)) return;
         double damage = Math.round(Math.min(200, 0.2 * Math.abs(volts)) * 2) / 2.0;
         if (damage < 0.5) return;
@@ -278,12 +280,9 @@ final class Sim {
                 pending, "patched LU, " + islands.size() + " islands");
     }
 
-    /** Sends the look of every element that is not at its base look. */
+    /** Sends the look of every element that is not at its base look, and every leak. */
     void resendLooks() {
-        for (Part p : parts.values()) {
-            if (p.sent == null || p.kind.looks.isEmpty() || p.sent.equals(p.kind.looks.get(0))) continue;
-            emit(new WorldAction.SetLook(p.id, p.blocks, p.sent));
-        }
+        for (Part p : parts.values()) if (p.isl != null) p.resend();
     }
 
     // ------------------------------------------------------------------ restoring

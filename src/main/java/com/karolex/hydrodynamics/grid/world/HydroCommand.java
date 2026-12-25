@@ -141,7 +141,7 @@ final class HydroCommand extends AbstractCommandCollection {
         private final RequiredArg<String> mode = withRequiredArg("mode", "run, blocks, build, verify or clear", ArgTypes.STRING);
 
         SelfTestCommand() {
-            super("selftest", "Build, check and remove small test networks in the air at 8 200 8 (run, blocks, build, verify, clear)");
+            super("selftest", "Build, check and remove small test networks in the air at 8 200 8 (run, blocks, phases, build, verify, clear)");
         }
 
         @Override

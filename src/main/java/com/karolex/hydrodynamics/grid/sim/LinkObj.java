@@ -45,12 +45,16 @@ final class LinkObj implements Unit {
             crest = isl.net.addNode(new Crest(h, R, side), 0, 0);
             edgeA = isl.net.connect(ja, crest);
             edgeB = isl.net.connect(crest, jb);
-        } else if (isl.ideal(ja, jb)) {
-            edgeA = edgeB = isl.net.connect(ja, jb);
-        } else if (ja != jb) {
-            int contact = isl.net.addNode(new Resistor(Part.CONTACT), 0, 0);
-            edgeA = isl.net.connect(ja, contact);
-            edgeB = isl.net.connect(contact, jb);
+        } else {
+            int[] e = wire(ja, jb);
+            edgeA = e[0];
+            edgeB = e[1];
+            int ia = isl.im(ja), ib = isl.im(jb);
+            if (ia >= 0 && ib >= 0) {
+                e = wire(ia, ib);
+                a.linkEdgeIm[pa] = e[0];
+                b.linkEdgeIm[pb] = e[1];
+            }
         }
         a.linkEdge[pa] = edgeA;
         b.linkEdge[pb] = edgeB;
@@ -58,6 +62,18 @@ final class LinkObj implements Unit {
         uB = isl.potVar(jb);
         a.linked(pa, jb);
         b.linked(pb, ja);
+    }
+
+    /** Joins two electric junctions; returns the edges at each (-1: they are one node). */
+    private int[] wire(int ja, int jb) {
+        if (ja == jb) return new int[]{-1, -1};
+        if (isl.ideal(ja, jb)) {
+            int e = isl.net.connect(ja, jb);
+            return new int[]{e, e};
+        }
+        int contact = isl.net.addNode(new Resistor(Part.CONTACT), 0, 0);
+        int ea = isl.net.connect(ja, contact);
+        return new int[]{ea, isl.net.connect(contact, jb)};
     }
 
     /** The flow from a to b now. */

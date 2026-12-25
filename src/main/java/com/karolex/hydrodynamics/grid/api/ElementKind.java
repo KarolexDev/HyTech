@@ -71,8 +71,8 @@ public enum ElementKind {
     TANK("Tank", Domain.WATER, Ids.TANK, Shape.REGION, "any face touching a water port",
             Map.of("area", 1.0, "burstHead", 15.0), List.of()),
     /** Inline valve: resistance r / open (open = 1, 0.1, 0); closed is no flow. */
-    VALVE("Valve", Domain.WATER, Ids.VALVE, Shape.DEVICE, "WEST, EAST: water",
-            Map.of("r", 0.01, "open", 1.0), List.of("Open", "Half", "Closed"), "open", 1.0, 0.1, 0.0),
+    VALVE("Valve", Domain.WATER, Ids.VALVE, Shape.DEVICE, "WEST, EAST: water (vertical = 1: DOWN, UP)",
+            Map.of("r", 0.01, "open", 1.0, "vertical", 0.0), List.of("Open", "Half", "Closed"), "open", 1.0, 0.1, 0.0),
     /**
      * Pump: raises the head from port "in" to port "out" by `head` when on, behind resistance r.
      * It cannot suck air: no flow while the head at "in" is below the inlet.
@@ -87,7 +87,7 @@ public enum ElementKind {
             Map.of("r", 0.02), List.of()),
     /** Pressure gauge: an inline one-block pipe whose reading is the pressure rho g (H - y - 0.5) in kPa. */
     GAUGE("Gauge", Domain.WATER, Ids.GAUGE, Shape.DEVICE, "WEST, EAST: water",
-            Map.of("r", 0.01, "burstHead", 60.0), List.of()),
+            Map.of("r", 0.01, "burstHead", 60.0, "ruptured", 0.0), List.of()),
     /** Fixed-size tank (its cells are the volume): like TANK, but never merges. Looks by fill, in fifths. */
     VAT("Vat", Domain.WATER, Ids.VAT, Shape.DEVICE, "every outside face: water",
             Map.of("area", 1.0, "burstHead", 15.0), List.of("Fill0", "Fill1", "Fill2", "Fill3", "Fill4")),
@@ -107,7 +107,7 @@ public enum ElementKind {
      */
     ELECTRIC_PUMP("ElectricPump", Domain.WATER, Ids.ELECTRIC_PUMP, Shape.DEVICE,
             "WEST: water \"in\", EAST: water \"out\", NORTH, SOUTH, UP: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("headPerAmp", 4.0, "r", 0.02, "rWinding", 8.0, "maxPower", 5000.0), List.of("Off", "On")),
+            Map.of("headPerAmp", 4.0, "r", 0.02, "rWinding", 8.0, "maxPower", 5000.0, "phases", 1.0), List.of("Off", "On")),
     /**
      * Float switch: a wire contact that closes when the water below it (port DOWN, head only, no flow)
      * rises above its floor, and opens again when it falls 0.1 m below.
@@ -123,7 +123,7 @@ public enum ElementKind {
     GENERATOR("Generator", Domain.WATER, Ids.GENERATOR, Shape.DEVICE,
             "WEST: water \"in\", EAST: water \"out\", NORTH, SOUTH, UP: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
             Map.of("inertia", 3.0, "r", 0.05, "friction", 0.02, "emfPerFlow", 6.0, "freqPerFlow", 2.5,
-                    "rInternal", 0.5, "maxPower", 5000.0),
+                    "rInternal", 0.5, "maxPower", 5000.0, "burstHead", 40.0, "phases", 1.0),
             List.of("Off", "Slow", "Normal", "Fast")),
 
     // ------------------------------------------------------------------ electric
@@ -191,11 +191,11 @@ public enum ElementKind {
      */
     WIND_TURBINE("WindTurbine", Domain.ELECTRIC, Ids.WIND_TURBINE, Shape.DEVICE,
             "WEST, EAST, NORTH, SOUTH: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("volts", 60.0, "rInternal", 0.4, "freq", 50.0, "drive", 0.0), List.of("Off", "Slow", "Normal", "Fast")),
+            Map.of("volts", 60.0, "rInternal", 0.4, "freq", 50.0, "drive", 0.0, "phases", 1.0), List.of("Off", "Slow", "Normal", "Fast")),
     /** Driven AC source like WIND_TURBINE; drive = the water around the wheel. */
     WATER_WHEEL("WaterWheel", Domain.ELECTRIC, Ids.WATER_WHEEL, Shape.DEVICE,
             "NORTH, SOUTH: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("volts", 30.0, "rInternal", 0.4, "freq", 20.0, "drive", 0.0), List.of("Off", "Slow", "Normal", "Fast")),
+            Map.of("volts", 30.0, "rInternal", 0.4, "freq", 20.0, "drive", 0.0, "phases", 1.0), List.of("Off", "Slow", "Normal", "Fast")),
     /**
      * Hand crank: a DC source (with diode, like SOLAR_PANEL) of full `volts` while it has run time;
      * {@link GridEdit.AddFuel} adds seconds, up to maxFuel. The run time is a stored quantity. Look On while running.
@@ -205,7 +205,7 @@ public enum ElementKind {
     /** Fuel-burning generator: an AC source while it has run time (see HAND_CRANK), whatever the load. Explodes above maxPower. */
     COMBUSTION_GENERATOR("CombustionGenerator", Domain.ELECTRIC, Ids.COMBUSTION_GENERATOR, Shape.DEVICE,
             "WEST, EAST, NORTH, SOUTH: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("volts", 120.0, "rInternal", 0.3, "freq", 50.0, "maxFuel", 1200.0, "maxPower", 6000.0), List.of("Off", "On")),
+            Map.of("volts", 120.0, "rInternal", 0.3, "freq", 50.0, "maxFuel", 1200.0, "maxPower", 6000.0, "phases", 1.0), List.of("Off", "On")),
     /**
      * Battery (DC): U = emptyVolts + (fullVolts - emptyVolts) charge / capacity behind rInternal,
      * from "minus" to "plus". Empty: it only charges; full: it only discharges. Explodes above
@@ -240,7 +240,7 @@ public enum ElementKind {
      */
     TRANSFORMER("Transformer", Domain.ELECTRIC, Ids.TRANSFORMER, Shape.DEVICE,
             "WEST: cable \"priA\" (CABLE_A) and \"priB\" (CABLE_B), EAST: cable \"secA\" (CABLE_A) and \"secB\" (CABLE_B)",
-            Map.of("ratio", 10.0, "r", 0.05, "maxCurrent", 60.0), List.of("N10", "N5", "N2"), "ratio", 10.0, 5.0, 2.0),
+            Map.of("ratio", 10.0, "r", 0.05, "maxCurrent", 60.0, "phases", 1.0), List.of("N10", "N5", "N2"), "ratio", 10.0, 5.0, 2.0),
     /**
      * Inverter: the DC cable's voltage appears times `gain` as RMS AC of freq Hz on the AC cable; power
      * goes from DC to AC only. Its AC side makes an AC island. Burns out above maxCurrent on the AC side.
@@ -254,7 +254,7 @@ public enum ElementKind {
      */
     RECTIFIER("Rectifier", Domain.ELECTRIC, Ids.RECTIFIER, Shape.DEVICE,
             "WEST: AC cable \"acA\" (CABLE_A) and \"acB\" (CABLE_B), EAST: DC cable \"plus\" (CABLE_A) and \"minus\" (CABLE_B)",
-            Map.of("r", 0.1, "maxCurrent", 30.0), List.of()),
+            Map.of("r", 0.1, "maxCurrent", 30.0, "phases", 1.0), List.of()),
     /** Circuit breaker: trips (opens) when the current exceeds tripCurrent; use closes or opens it. */
     BREAKER("Breaker", Domain.ELECTRIC, Ids.BREAKER, Shape.DEVICE, "WEST, EAST: wire",
             Map.of("tripCurrent", 16.0, "closed", 1.0), List.of("Closed", "Tripped"), "closed", 1.0, 0.0),
@@ -279,17 +279,17 @@ public enum ElementKind {
      */
     OSCILLOSCOPE("Oscilloscope", Domain.ELECTRIC, Ids.OSCILLOSCOPE, Shape.DEVICE,
             "WEST: cable \"inL1\", \"inL2\", \"inL3\", \"inN\", EAST: \"outL1\" ... \"outN\"",
-            Map.of("r", 0.001, "maxCurrent", 400.0, "phases", 3.0), List.of()),
+            Map.of("r", 0.0001, "maxCurrent", 800.0, "phases", 3.0), List.of()),
     /** Distribution box: a 3-phase cable (WEST, EAST) and one 1-phase cable per phase: NORTH L1, UP L2, SOUTH L3. */
     DISTRIBUTOR("Distributor", Domain.ELECTRIC, Ids.DISTRIBUTOR, Shape.DEVICE,
             "WEST, EAST: 3-phase cable, NORTH: L1 and N, UP: L2 and N, SOUTH: L3 and N",
-            Map.of("r", 0.001, "maxCurrent", 400.0, "phases", 3.0), List.of()),
+            Map.of("r", 0.0001, "maxCurrent", 800.0, "phases", 3.0), List.of()),
     /** Electricity pole: cable ports at its foot, line ports at its top (one terminal per conductor). phases 1 or 3. */
     POLE("Pole", Domain.ELECTRIC, Ids.POLE, Shape.DEVICE, "WEST, EAST, NORTH, SOUTH of its lowest cell: cable; its lines",
             Map.of("phases", 1.0), List.of()),
     /** A line hung between two poles: resistance r per m and conductor. It has no blocks; its ports are its ends. */
     LINE("Line", Domain.ELECTRIC, null, Shape.CHAIN, "both ends: \"1L1\" ... \"1N\", \"2L1\" ... \"2N\"",
-            Map.of("r", 0.002, "length", 1.0, "phases", 1.0, "maxCurrent", 400.0), List.of());
+            Map.of("r", 0.0005, "length", 1.0, "phases", 1.0, "maxCurrent", 800.0), List.of());
 
     /** How blocks of this kind group into elements. */
     public enum Shape { CHAIN, REGION, DEVICE }

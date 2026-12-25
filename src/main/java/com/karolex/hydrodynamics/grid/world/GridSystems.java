@@ -102,7 +102,23 @@ final class GridSystems {
         @Override
         public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
             WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
-            if (grid != null) grid.surroundings.tick(dt, store);
+            if (grid == null) return;
+            grid.surroundings.tick(dt, store);
+            grid.leaks.tick(dt, store);
+            grid.showLines();
+        }
+    }
+
+    /** The open oscilloscope screens look at the engine. */
+    static final class Scopes extends DelayedSystem<EntityStore> {
+        Scopes() {
+            super(ScopePage.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null && !grid.scopes.isEmpty()) grid.scopes.values().removeIf(page -> !page.poll());
         }
     }
 

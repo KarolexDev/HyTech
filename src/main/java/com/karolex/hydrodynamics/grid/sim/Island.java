@@ -43,6 +43,8 @@ final class Island {
     final List<Part> parts = new ArrayList<>();
     final List<LinkObj> links = new ArrayList<>();
     private int[] potEdge = new int[64];
+    /** Electric nodes with a twin for the imaginary parts: that node + 1, else 0 (see {@link #zones}). */
+    private int[] imOf = new int[64];
     /** Union-find over junctions joined by ideal edges: 0 = its own root, else parent + 1. */
     private int[] idealUp = new int[64];
 
@@ -72,10 +74,9 @@ final class Island {
 
     // ------------------------------------------------------------------ building
     void build(List<Part> ps, List<LinkObj> ls, double t) {
-        for (Part p : ps) {
-            parts.add(p);
-            p.build(this);
-        }
+        parts.addAll(ps);
+        zones(ls);
+        for (Part p : ps) p.build(this);
         for (LinkObj l : ls) {
             links.add(l);
             l.build(this);
@@ -85,6 +86,63 @@ final class Island {
         sim.factorizations++;
         t0 = t;
         seg = null;
+    }
+
+    /**
+     * Where phase angles matter. AC networks are solved for RMS phasors against one reference; all
+     * impedances are real, so a network whose sources all have angle 0 has real solutions, and one set of
+     * unknowns does. Only when a machine with several phases has a wire on its phase 2 or 3 does its whole
+     * electric network (joined by conductors and elements, open contacts included) get a second set, the
+     * imaginary parts: every junction and every law there has a twin node with the same matrix. The two
+     * sets meet only in the laws of machines, rectifiers and motors with several phases. A network behind a
+     * rectifier or an inverter is a network of its own.
+     */
+    private void zones(List<LinkObj> ls) {
+        for (Part p : parts) {
+            p.linked = new boolean[p.ports.size()];
+            p.phasor = null;
+        }
+        for (LinkObj l : ls) l.a.linked[l.pa] = l.b.linked[l.pb] = true;
+        List<Part> poly = new ArrayList<>();
+        for (Part p : parts) if (p.polyphase()) poly.add(p);
+        if (poly.isEmpty()) return;
+        Joiner j = new Joiner(parts);
+        for (Part p : parts) {
+            twins(p, j);
+            p.couple(j);
+        }
+        for (LinkObj l : ls) if (!l.water) j.join(l.a, l.pa, l.b, l.pb);
+        Set<Integer> roots = new HashSet<>();
+        for (Part p : poly) roots.add(j.root(p, ((ElectricLike) p).electricPort()));
+        for (Part p : parts) {
+            p.phasor = new boolean[p.ports.size()];
+            for (int i = 0; i < p.phasor.length; i++)
+                p.phasor[i] = p.ports.get(i).conductor().domain == Domain.ELECTRIC && roots.contains(j.root(p, i));
+        }
+    }
+
+    /** The ports of one terminal are one node, even in an open switch. */
+    private static void twins(Part p, Joiner j) {
+        for (int i = 1; i < p.ports.size(); i++) {
+            int twin = p.twin(i);
+            if (twin >= 0) j.join(p, twin, i);
+        }
+    }
+
+    /** The node for the imaginary parts of `node`, or -1. */
+    int im(int node) {
+        return node < imOf.length ? imOf[node] - 1 : -1;
+    }
+
+    void setIm(int node, int im) {
+        if (node >= imOf.length) imOf = Arrays.copyOf(imOf, Math.max(2 * imOf.length, node + 1));
+        imOf[node] = im + 1;
+    }
+
+    /** The imaginary potential of a junction, or -1. */
+    int potIm(int junction) {
+        int i = im(junction);
+        return i < 0 ? -1 : potVar(i);
     }
 
     void close() {
@@ -219,13 +277,14 @@ final class Island {
             double[] x = collect();
             double[] z = solveAt(x);
             View v = view(z, x);
-            boolean ch = fixPieces(v, round);
+            boolean ch = fixPieces(v, round) || fixLeaks(v, round);
             if (ch) {
                 any = true;
                 continue;
             }
             for (Part p : parts) ch |= p.trips(v, t);
             if (!ch) for (Part p : parts) ch |= p.limits(v, t);
+            if (!ch) ch = tear(v, t);
             if (ch) {
                 any = topology = true;
                 continue;
@@ -245,6 +304,32 @@ final class Island {
         LOG.log(System.Logger.Level.WARNING, "hydro grid {0}: pieces do not settle at t={1}", sim.world, t);
         double[] x = collect();
         lastZ = solveAt(x);
+        return true;
+    }
+
+    private boolean fixLeaks(View v, int round) {
+        boolean ch = false;
+        for (Part p : parts) {
+            if (!p.fixLeaks(v)) continue;
+            if (round >= 20) return true;
+            ch = true;
+        }
+        return ch;
+    }
+
+    /** Pipes above their burst pressure: only the worst one tears, then the island settles anew. */
+    private boolean tear(View v, double t) {
+        Part worst = null;
+        double most = 1;
+        for (Part p : parts) {
+            double o = p.overPressure(v);
+            if (o > most) {
+                most = o;
+                worst = p;
+            }
+        }
+        if (worst == null) return false;
+        worst.tear(v, t);
         return true;
     }
 
@@ -286,11 +371,7 @@ final class Island {
         }
         Joiner j = new Joiner(parts);
         for (Part p : parts) {
-            // the ports of one terminal are one node, even in an open switch
-            for (int i = 1; i < p.ports.size(); i++) {
-                int twin = p.twin(i);
-                if (twin >= 0) j.join(p, twin, i);
-            }
+            twins(p, j);
             if (!p.burnt) p.conduct(j);
         }
         for (LinkObj l : links) if (!l.water) j.join(l.a, l.pa, l.b, l.pb);

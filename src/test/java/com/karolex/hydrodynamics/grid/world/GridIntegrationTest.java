@@ -92,6 +92,9 @@ class GridIntegrationTest {
         assertEquals(view.blocks.keySet(), graph.blocks(), when + ": blocks in the graph");
         BlockGraph fresh = new BlockGraph(view);
         fresh.update(new ArrayList<>(view.blocks.keySet()));
+        for (BlockGraph.Line l : graph.lines()) fresh.hang(l.a(), l.b(), l.phases());
+        for (BlockPos b : graph.blocks())
+            for (Face f : Face.values()) if (graph.phase(b, f) != 1) for (BlockPos c : view.cells(b)) fresh.setPhase(c, f, graph.phase(b, f));
         assertEquals(shape(fresh), shape(graph), when + ": the graph differs from one rebuilt from scratch");
         assertTrue(log.isEmpty(), when + ": " + log);
     }
@@ -119,7 +122,7 @@ class GridIntegrationTest {
     }
 
     private static String port(PortSpec q) {
-        return q.block() + "/" + q.face() + "/" + q.conductor() + "/" + q.elevation();
+        return q.block() + "/" + q.face() + "/" + q.conductor() + "/" + q.elevation() + "/" + q.role();
     }
 
     @Test
@@ -189,11 +192,24 @@ class GridIntegrationTest {
         for (ElementKind k : ElementKind.values())
             if (k.block != null && k.shape == ElementKind.Shape.DEVICE) devices.add(k);
         Set<ElementKind> placed = new HashSet<>();
-        int multi = 0;
+        int multi = 0, hung = 0, chosen = 0;
         for (int op = 0; op < 1500; op++) {
             BlockPos pos = p(rnd.nextInt(7), rnd.nextInt(4), rnd.nextInt(7));
             BlockPos there = view.covering(pos);
             String what;
+            if (op % 4 == 0) {
+                // lines between poles, phases on faces
+                List<BlockPos> poles = new ArrayList<>(new TreeSet<>(view.blocks.keySet()));
+                poles.removeIf(q -> view.blocks.get(q).kind() != ElementKind.POLE);
+                if (rnd.nextInt(6) == 0) core.unhang(pos);
+                else if (poles.size() > 1) {
+                    BlockPos a = poles.get(rnd.nextInt(poles.size())), b = poles.get(rnd.nextInt(poles.size()));
+                    if (!BlockGraph.isEmpty(core.hang(a, b, PortLayout.phases(ElementKind.POLE, view.blocks.get(a).params())))) hung++;
+                }
+                for (int i = 0; i < 6 && there != null; i++)
+                    if (!BlockGraph.isEmpty(core.setPhase(pos, Face.values()[i], 1 + rnd.nextInt(3)))) chosen++;
+                check("op " + op + " (lines and phases)");
+            }
             if (there != null && rnd.nextInt(3) > 0) {
                 List<BlockPos> cells = view.cells(there);
                 view.clear(there);
@@ -204,9 +220,10 @@ class GridIntegrationTest {
             if (there != null && !(there.equals(pos) && view.cells(pos).size() == 1)) continue;
             if (rnd.nextInt(100) < 45) {
                 // a device of several cells, where there is room
-                ElementKind kind = devices.get(rnd.nextInt(devices.size()));
+                ElementKind kind = rnd.nextInt(5) == 0 ? ElementKind.POLE : devices.get(rnd.nextInt(devices.size()));
                 BlockView.Info old = view.blocks.remove(pos);
                 view.device(kind, pos, Orientation.ofIndex(rnd.nextInt(4)), 1 + rnd.nextInt(3), 1 + rnd.nextInt(3), 1 + rnd.nextInt(2));
+                if (rnd.nextInt(3) > 0) view.params(pos, Map.of("phases", 1.0 + rnd.nextInt(3)));
                 List<BlockPos> cells = view.cells(pos);
                 BlockView.Info mine = view.blocks.remove(pos);
                 boolean room = cells.stream().allMatch(c -> view.covering(c) == null);
@@ -231,6 +248,9 @@ class GridIntegrationTest {
                 // some chain and tank blocks of another material
                 if (kind.shape != ElementKind.Shape.DEVICE && rnd.nextInt(3) == 0)
                     view.params(pos, kind == ElementKind.TANK ? Map.of("burstHead", 20.0) : Map.of("r", 0.03));
+                else if (kind == ElementKind.PIPE && rnd.nextInt(5) == 0) view.params(pos, Map.of("ruptured", 1.0));
+                else if (kind == ElementKind.CABLE || kind.shape == ElementKind.Shape.DEVICE && rnd.nextInt(2) == 0)
+                    view.params(pos, Map.of("phases", 1.0 + rnd.nextInt(3)));
                 placed.add(kind);
                 what = "place " + kind + " at " + pos;
             }
@@ -244,12 +264,18 @@ class GridIntegrationTest {
                 }
         }
         assertTrue(multi > 50, "several-cell devices placed: " + multi);
+        assertTrue(hung > 20 && chosen > 20, hung + " lines hung, " + chosen + " phases chosen");
         for (ElementKind k : devices) assertTrue(placed.contains(k), k + " was never placed");
 
         // the snapshot resumes into an engine that holds the same networks
         GridCore.Saved saved = core.saved();
         assertTrue(saved.synced());
         core.close();
+        BlockGraph back = BlockGraph.read(graph.write(), view);
+        assertEquals(graph.elements(), back.elements());
+        assertEquals(graph.links(), back.links());
+        assertEquals(graph.lines(), back.lines());
+        assertTrue(BlockGraph.isEmpty(back.regroup()));
         core = new GridCore("it", graph, saved.snapshot(), true, log::add);
         assertTrue(core.start(new SimEngineFactory(), actions::add));
         check("after restoring the snapshot");

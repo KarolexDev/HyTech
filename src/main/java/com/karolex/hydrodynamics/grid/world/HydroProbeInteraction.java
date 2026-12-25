@@ -63,8 +63,8 @@ public final class HydroProbeInteraction extends SimpleBlockInteraction {
             }
             case STORE -> read(grid, player, spec.id(), r -> {
                 double v = Readouts.probeValue(r, port);
-                memory.store(player.getUuid(), new Dispatch.Reference(pos, spec.id(), port, domain, v));
-                return Readouts.probeStored(domain, v);
+                memory.store(player.getUuid(), new Dispatch.Reference(pos, spec.id(), port, domain, v, Readouts.probeIm(r, port)));
+                return Readouts.ac(r) ? "Reference set: " + Readouts.phasor(v, Readouts.probeIm(r, port)) : Readouts.probeStored(domain, v);
             });
             case MEASURE -> read(grid, player, spec.id(), r -> Readouts.probe(spec, r, port, pos.y()));
             case DIFFERENCE -> {
@@ -74,9 +74,12 @@ public final class HydroProbeInteraction extends SimpleBlockInteraction {
                     return;
                 }
                 CompletableFuture<Reading> here = grid.core.query(new GridQuery.Element(spec.id()));
-                CompletableFuture<Double> there = grid.core.query(new GridQuery.Element(ref.element()))
-                        .thenApply(r -> Readouts.probeValue(r, ref.port())).exceptionally(t -> ref.value());
-                here.thenCombine(there, (r, v) -> Readouts.probeDifference(domain, Readouts.probeValue(r, port), v))
+                CompletableFuture<double[]> there = grid.core.query(new GridQuery.Element(ref.element()))
+                        .thenApply(r -> new double[]{Readouts.probeValue(r, ref.port()), Readouts.probeIm(r, ref.port())})
+                        .exceptionally(t -> new double[]{ref.value(), ref.im()});
+                here.thenCombine(there, (r, v) -> Readouts.ac(r)
+                                ? Readouts.probeDifference(Readouts.probeValue(r, port), Readouts.probeIm(r, port), v[0], v[1])
+                                : Readouts.probeDifference(domain, Readouts.probeValue(r, port), v[0]))
                         .whenComplete((text, t) -> grid.run(() -> player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : text))));
             }
         }

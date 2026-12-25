@@ -41,11 +41,10 @@ final class Parts {
             case INVERTER -> new ElectricParts.Inverter(s);
             case RCD -> new ElectricParts.Rcd(s);
             case GROUND -> new ElectricParts.Ground(s);
-            case OSCILLOSCOPE, DISTRIBUTOR, POLE, LINE -> new Part(s, 0) { // placeholder: ports only
-                @Override
-                void buildInside() {
-                }
-            };
+            case OSCILLOSCOPE -> new ElectricParts.Scope(s);
+            case DISTRIBUTOR -> new ElectricParts.Distributor(s);
+            case POLE -> new ElectricParts.Pole(s);
+            case LINE -> new ElectricParts.Line(s);
         };
     }
 }

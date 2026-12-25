@@ -1,10 +1,12 @@
 package com.karolex.hydrodynamics.grid.world;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import com.karolex.hydrodynamics.grid.api.BlockPos;
+import com.karolex.hydrodynamics.grid.api.Face;
 import com.karolex.hydrodynamics.grid.api.GridEdit;
 import com.karolex.hydrodynamics.grid.api.GridEdit.Change;
 import com.karolex.hydrodynamics.grid.api.GridEngine;
@@ -61,11 +63,16 @@ public final class GridCore implements AutoCloseable {
         if (engine == null) {
             log.accept("network engine of " + world + " did not start; networks are inactive until the next start");
             synced = false;
+            if (graph.outdated()) graph.regroup();
             return false;
         }
         resume &= engine.restored(); // an unreadable snapshot leaves the engine empty: send it everything
         synced = true;
-        if (!resume) {
+        // saved by an older version: the snapshot matches the old elements, so the new ones come as a change
+        Change regrouped = graph.outdated() ? graph.regroup() : BlockGraph.EMPTY;
+        if (resume) push(regrouped);
+        else {
+            graph.takeParamEdits();
             Change all = graph.full();
             if (!BlockGraph.isEmpty(all)) submit(all);
         }
@@ -86,6 +93,25 @@ public final class GridCore implements AutoCloseable {
 
     public Change rebuildAll(Iterable<BlockPos> candidates) {
         return push(graph.rebuildAll(candidates));
+    }
+
+    /** Hangs a line between two poles; see {@link BlockGraph#cannotHang}. */
+    public Change hang(BlockPos a, BlockPos b, int phases) {
+        return push(graph.hang(a, b, phases));
+    }
+
+    /** Takes down the lines of a pole. */
+    public Change unhang(BlockPos pole) {
+        return push(graph.unhang(pole));
+    }
+
+    public Change unhang(List<BlockGraph.Line> lines) {
+        return push(graph.unhang(lines));
+    }
+
+    /** Chooses the phase a 1-phase cable gets on a device's face. */
+    public Change setPhase(BlockPos pos, Face face, int phase) {
+        return push(graph.setPhase(pos, face, phase));
     }
 
     private Change push(Change c) {

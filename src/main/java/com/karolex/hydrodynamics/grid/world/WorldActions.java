@@ -89,10 +89,14 @@ final class WorldActions {
                 at.add(e.center());
                 whenLoaded(at, () -> explode(e));
             }
-            case WorldAction.BurnOut b -> whenLoaded(b.blocks(), () -> burnOut(b));
+            case WorldAction.BurnOut b -> {
+                BlockGraph.Line line = grid.graph().line(b.element());
+                if (line != null) burnLine(line, b.reason());
+                else whenLoaded(b.blocks(), () -> burnOut(b));
+            }
             case WorldAction.Burst b -> whenLoaded(b.blocks(), () -> burst(b));
-            case WorldAction.Rupture r -> { }
-            case WorldAction.Leak l -> { }
+            case WorldAction.Rupture r -> whenLoaded(List.of(r.at()), () -> rupture(r));
+            case WorldAction.Leak l -> grid.leaks.set(l);
             case WorldAction.SetLook s -> setLook(s.element(), s.blocks(), s.look());
             case WorldAction.Shock s -> shock(s);
             case WorldAction.Notify n -> notify(n.player(), n.at(), n.text());
@@ -146,6 +150,67 @@ final class WorldActions {
             any = true;
         }
         if (any && !b.blocks().isEmpty()) notify(null, b.blocks().get(0), b.reason());
+    }
+
+    /** A line that carried too much: it is gone, with sparks and smoke at both poles. */
+    private void burnLine(BlockGraph.Line line, String reason) {
+        grid.lines.burnt(line);
+        List<BlockPos> tops = List.of(grid.graph().top(line.a()), grid.graph().top(line.b()));
+        grid.core.unhang(List.of(line));
+        grid.showLines();
+        for (BlockPos p : tops) {
+            if (!grid.view.loaded(p)) continue;
+            ParticleUtil.spawnParticleEffect("Smoke_Black", centre(p), entities());
+            sound(Ids.SFX_BURNOUT, p);
+        }
+        notify(null, tops.get(0), reason);
+    }
+
+    /** One pipe block tears open: it becomes its torn block with a burst of water; nothing else is harmed. */
+    private void rupture(WorldAction.Rupture r) {
+        BlockView.Info info = ours(r.at(), r.element());
+        if (info == null || info.kind().domain != Domain.WATER || info.params().getOrDefault("ruptured", 0.0) > 0.5) return;
+        if (!swap(r.at(), true)) destroy(r.at());
+        ParticleUtil.spawnParticleEffect(Ids.RUPTURE_BURST, centre(r.at()), entities());
+        sound(Ids.SFX_BURST, r.at());
+        notify(null, r.at(), r.reason());
+    }
+
+    /** Makes a torn pipe whole again. */
+    boolean mend(BlockPos p) {
+        return swap(p, false);
+    }
+
+    /** Swaps a pipe for its torn or whole block with shape and rotation as they are; false if there is no such block. */
+    private boolean swap(BlockPos p, boolean torn) {
+        Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
+        BlockSection blocks = section == null ? null : grid.view.blocks(section);
+        BlockType type = grid.view.blockType(p);
+        if (blocks == null || type == null) return false;
+        String key = Dispatch.swapped(type.getId(), torn);
+        int id = BlockType.getAssetMap().getIndex(key);
+        BlockType next = id == AssetMapWithIndexes.NOT_FOUND ? null : BlockType.getAssetMap().getAsset(id);
+        if (next == null || next.isUnknown()) {
+            if (WARNED.add(key)) LOGGER.atWarning().log("There is no block %s", key);
+            return false;
+        }
+        BlockOperations.setBlock(grid.world.getChunkStore(), section, p.x(), p.y(), p.z(), id, next,
+                blocks.getRotationIndex(p.x(), p.y(), p.z()), FillerBlockUtil.NO_FILLER, SetBlockSettings.NO_SEND_PARTICLES
+                        | SetBlockSettings.NO_SEND_AUDIO | SetBlockSettings.NO_DROP_ITEMS | SetBlockSettings.FORCE_CHANGED
+                        | SetBlockSettings.NO_UPDATE_NEIGHBOR_CONNECTIONS);
+        grid.mark(p, true);
+        return true;
+    }
+
+    /** Takes down the lines of a pole for a player; false if it has none. */
+    boolean unhang(BlockPos pole, ToolInteraction.Hit hit) {
+        int n = grid.graph().lines(pole).size();
+        if (n == 0) return false;
+        grid.core.unhang(pole);
+        grid.showLines();
+        sound(Ids.SFX_CUT, pole);
+        hit.say(n == 1 ? "Line taken down" : n + " lines taken down");
+        return true;
     }
 
     private void setLook(long element, List<BlockPos> blocks, String look) {
@@ -389,6 +454,15 @@ final class WorldActions {
     void sound(String id, BlockPos p) {
         int idx = soundIndex(id);
         if (idx != 0) SoundUtil.playSoundEvent3d(idx, SoundCategory.SFX, p.x() + 0.5, p.y() + 0.5, p.z() + 0.5, entities());
+    }
+
+    /** Plays a sound that ends by itself; nothing could stop one that loops. */
+    void soundOnce(String id, BlockPos p) {
+        int idx = soundIndex(id);
+        SoundEvent e = idx == 0 ? null : SoundEvent.getAssetMap().getAsset(idx);
+        if (e == null) return;
+        if (e.getLayers() != null) for (var layer : e.getLayers()) if (layer.isLooping()) return;
+        sound(id, p);
     }
 
     static int radius(float power) {
