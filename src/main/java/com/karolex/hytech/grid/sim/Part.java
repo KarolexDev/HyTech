@@ -317,6 +317,7 @@ abstract class Part implements Unit {
     /** An electric junction leaking to earth; `phasor`: with a twin for the imaginary parts. */
     final int wireJunction(boolean phasor, IntList owner) {
         int j = isl.junction(0, LEAK_ELECTRIC, owner);
+        isl.wires.add(j);
         if (phasor) isl.setIm(j, isl.junction(0, LEAK_ELECTRIC, owner));
         return j;
     }
@@ -657,6 +658,11 @@ abstract class Part implements Unit {
 
     /** A machine fills in the voltage of phases nobody is connected to, which the network leaves out. */
     void openPhases(View v, double[] pot, double[] potIm) {
+    }
+
+    /** The port whose junction carries the voltage that a reading shows at `port`. */
+    int base(int port) {
+        return port;
     }
 
     /** The kind's values for a reading at time t. */

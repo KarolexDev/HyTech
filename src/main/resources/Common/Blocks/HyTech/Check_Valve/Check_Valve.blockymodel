@@ -38,114 +38,6 @@
       "children": [
         {
           "id": "2",
-          "name": "Flange_Right",
-          "position": {
-            "x": 14,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 4,
-                "y": 18,
-                "z": 18
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 90,
-                  "y": 24
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 54,
-                  "y": 42
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 0,
-                  "y": 24
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 18,
-                  "y": 24
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 58,
-                  "y": 42
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 62,
-                  "y": 42
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "3",
           "name": "Flange_Left",
           "position": {
             "x": -14,
@@ -182,7 +74,7 @@
               "front": {
                 "offset": {
                   "x": 54,
-                  "y": 42
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -192,8 +84,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 90,
-                  "y": 24
+                  "x": 58,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -203,8 +95,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 18,
-                  "y": 24
+                  "x": 0,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -215,7 +107,7 @@
               "left": {
                 "offset": {
                   "x": 0,
-                  "y": 24
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +117,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 66,
-                  "y": 42
+                  "x": 54,
+                  "y": 18
                 },
                 "mirror": {
                   "x": false,
@@ -236,8 +128,116 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 70,
-                  "y": 42
+                  "x": 58,
+                  "y": 18
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "3",
+          "name": "Flange_Right",
+          "position": {
+            "x": 14,
+            "y": 16,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 4,
+                "y": 18,
+                "z": 18
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 58,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 54,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 36
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 4,
+                  "y": 36
                 },
                 "mirror": {
                   "x": false,
@@ -289,8 +289,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 0,
-                  "y": 5
+                  "x": 8,
+                  "y": 36
                 },
                 "mirror": {
                   "x": false,
@@ -300,8 +300,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 24,
-                  "y": 5
+                  "x": 8,
+                  "y": 36
                 },
                 "mirror": {
                   "x": false,
@@ -311,8 +311,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 48,
-                  "y": 5
+                  "x": 32,
+                  "y": 36
                 },
                 "mirror": {
                   "x": false,
@@ -322,8 +322,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 72,
-                  "y": 5
+                  "x": 0,
+                  "y": 54
                 },
                 "mirror": {
                   "x": false,
@@ -375,8 +375,8 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 36,
-                  "y": 24
+                  "x": 18,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -386,8 +386,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 54,
-                  "y": 24
+                  "x": 36,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -397,8 +397,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 72,
-                  "y": 24
+                  "x": 0,
+                  "y": 18
                 },
                 "mirror": {
                   "x": false,
@@ -409,7 +409,7 @@
               "left": {
                 "offset": {
                   "x": 0,
-                  "y": 42
+                  "y": 18
                 },
                 "mirror": {
                   "x": false,
@@ -420,7 +420,7 @@
               "top": {
                 "offset": {
                   "x": 18,
-                  "y": 42
+                  "y": 18
                 },
                 "mirror": {
                   "x": false,
@@ -431,7 +431,7 @@
               "bottom": {
                 "offset": {
                   "x": 36,
-                  "y": 42
+                  "y": 18
                 },
                 "mirror": {
                   "x": false,

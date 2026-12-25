@@ -5,9 +5,13 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
+import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.codec.builder.BuilderCodec;
@@ -24,6 +28,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHa
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.client.SimpleBlockInteraction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.karolex.hytech.grid.api.BlockPos;
@@ -43,7 +48,7 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
 
     /** The block clicked, and who clicked it. */
     protected record Hit(WorldGrid grid, BlockPos pos, BlockView.Info info, PlayerRef player, Ref<EntityStore> who, boolean sneaking,
-               ItemStack held, CommandBuffer<EntityStore> buffer, InteractionContext context, BlockPos cell, Face face) {
+               ItemStack held, CommandBuffer<EntityStore> buffer, InteractionContext context, BlockPos cell, Face face, Vector3d point) {
         void say(String text) {
             player.sendMessage(Message.raw(text));
         }
@@ -63,18 +68,18 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             return;
         }
         grid.flush();
-        Hit hit = new Hit(grid, pos, info, player, context.getOwningEntity(), HyTechProbeInteraction.sneaking(context, buffer), itemInHand, buffer, context, cell(context, pos), face(context));
+        Hit hit = new Hit(grid, pos, info, player, context.getOwningEntity(), HyTechProbeInteraction.sneaking(context, buffer), itemInHand, buffer, context, cell(context, pos), face(context), point(context));
         if (!apply(hit)) context.getState().state = InteractionState.Failed;
     }
 
     /** The cell of the block that was clicked. */
-    private static BlockPos cell(InteractionContext context, BlockPos origin) {
+    static BlockPos cell(InteractionContext context, BlockPos origin) {
         BlockPosition raw = context.getTargetBlockRawInChunkGrid();
         return raw == null ? origin : new BlockPos(raw.x, raw.y, raw.z);
     }
 
     /** The side that was clicked, or null if the client did not say. */
-    private static Face face(InteractionContext context) {
+    static Face face(InteractionContext context) {
         InteractionSyncData client = context.getClientState();
         return client == null || client.blockFace == null ? null : switch (client.blockFace) {
             case Up -> Face.UP;
@@ -87,13 +92,43 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
         };
     }
 
+    /** The point that was clicked, or null if the client did not say. */
+    static Vector3d point(InteractionContext context) {
+        InteractionSyncData client = context.getClientState();
+        return client == null || client.raycastHit == null ? null : new Vector3d(client.raycastHit.x, client.raycastHit.y, client.raycastHit.z);
+    }
+
+    /** Cuts the joint of a pipe, wire or cable nearest to the click, or joins it again; false if there is none. */
+    private static boolean cut(Hit hit, String what) {
+        BlockGraph graph = hit.grid().graph();
+        BlockPos p = hit.pos();
+        List<Face> joints = new ArrayList<>();
+        for (Face f : Face.values()) if (graph.joint(p, f) != null) joints.add(f);
+        if (joints.isEmpty()) {
+            hit.say("This " + what + " joins nothing here. Sneak to take it up");
+            return false;
+        }
+        Face f;
+        if (hit.point() != null && Aim.on(p, hit.point())) f = Aim.nearest(p, hit.point(), joints);
+        else {
+            var look = TargetUtil.getLook(hit.who(), hit.buffer());
+            f = Aim.along(p, look.getPosition(), look.getDirection(), joints);
+        }
+        boolean cut = !graph.cut(p, f);
+        hit.grid().core.setCut(p, f, cut);
+        hit.grid().shapes.fix(List.of(p, p.offset(f)));
+        String side = f == Face.UP ? "at the top" : f == Face.DOWN ? "at the bottom" : "on the " + f.name().toLowerCase(Locale.ROOT) + " side";
+        hit.say(cut ? "Cut " + side + ". Use the tool there again to join the " + what : "Joined again " + side);
+        return true;
+    }
+
     @Override
     protected void simulateInteractWithBlock(InteractionType type, InteractionContext context, ItemStack itemInHand, World world,
                                              ChunkGrid chunkGrid, Vector3i target) {
     }
 
     /**
-     * Mends a torn pipe, moves a cable with fewer phases to the next phase of a 3-phase face, or turns a device a quarter
+     * Mends a torn pipe, cuts a pipe at a joint or joins it again, moves a cable with fewer phases to the next phase of a 3-phase face, or turns a device a quarter
      * turn; sneaking, takes the block up as an item.
      */
     public static final class Wrench extends ToolInteraction {
@@ -107,10 +142,16 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             } else if (hit.info().params().getOrDefault("ruptured", 0.0) > 0.5) {
                 if (!actions.mend(hit.pos())) return false;
                 hit.say("The pipe is whole again");
+            } else if (hit.info().kind() == ElementKind.PIPE) {
+                if (!cut(hit, "pipe")) return false;
             } else if (nextPhase(hit)) {
                 // done
             } else if (hit.info().kind().shape != ElementKind.Shape.DEVICE) {
-                hit.say("Pipes, wires and tanks turn by themselves. Sneak and use the wrench to take one up");
+                hit.say(hit.info().kind() == ElementKind.TANK ? "Tanks join by themselves. Sneak and use the wrench to take one up"
+                        : "Wires and cables are cut with the wire cutters. Sneak and use the wrench to take one up");
+                return false;
+            } else if (hit.info().kind() == ElementKind.WALL_SWITCH) {
+                hit.say("It hangs on its wall. Sneak and use the wrench to take it off");
                 return false;
             } else if (!actions.turn(hit.pos())) {
                 hit.say("No room to turn it");
@@ -132,7 +173,10 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
         return true;
     }
 
-    /** Cuts a wire or cable without a shock, and takes it up; at a pole, takes down its lines. */
+    /**
+     * Cuts a wire or cable at the joint that was clicked, without a shock, or joins it again; sneaking, takes it up. At a
+     * pole, takes down its lines.
+     */
     public static final class Cutters extends ToolInteraction {
         public static final BuilderCodec<Cutters> CODEC = BuilderCodec.builder(Cutters.class, Cutters::new, SimpleBlockInteraction.CODEC).build();
 
@@ -148,15 +192,18 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
                 hit.say("The cutters cut wires and cables only");
                 return false;
             }
-            hit.grid().actions().takeUp(hit.pos(), hit.who(), hit.held(), hit.buffer());
+            if (hit.sneaking()) hit.grid().actions().takeUp(hit.pos(), hit.who(), hit.held(), hit.buffer());
+            else if (!cut(hit, k == ElementKind.WIRE ? "wire" : "cable")) return false;
             hit.grid().actions().sound(Ids.SFX_CUT, hit.pos());
             return true;
         }
     }
 
-    /** Sums up the whole network a block belongs to. */
+    /** Draws the whole network a block belongs to, with its values (see {@link NetworkMap}). */
     public static final class Analyzer extends ToolInteraction {
         public static final BuilderCodec<Analyzer> CODEC = BuilderCodec.builder(Analyzer.class, Analyzer::new, SimpleBlockInteraction.CODEC).build();
+        /** Players whose client shows the box characters (`/hytech analyzer boxes`). */
+        static final Set<UUID> BOXES = ConcurrentHashMap.newKeySet();
 
         @Override
         protected boolean apply(Hit hit) {
@@ -169,8 +216,13 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             CompletableFuture.allOf(asked.toArray(CompletableFuture[]::new)).whenComplete((v, t) -> {
                 List<Reading> readings = new ArrayList<>();
                 for (CompletableFuture<Reading> f : asked) readings.add(f.join());
-                List<String> lines = Readouts.network(net, readings);
-                grid.run(() -> lines.forEach(hit::say));
+                List<String> summary = Readouts.network(net, readings);
+                if (net.size() == MAX_ELEMENTS) summary.add("Only the " + MAX_ELEMENTS + " nearest parts were looked at");
+                grid.run(() -> {
+                    NetworkMap.draw(net, grid.graph()::links, readings, BOXES.contains(hit.player().getUuid()) ? NetworkMap.Glyphs.BOXES : NetworkMap.Glyphs.PLAIN)
+                            .forEach(line -> hit.player().sendMessage(Message.raw(line).monospace(true)));
+                    summary.forEach(hit::say);
+                });
             });
             grid.actions().sound(Ids.SFX_PROBE, hit.pos());
             return true;

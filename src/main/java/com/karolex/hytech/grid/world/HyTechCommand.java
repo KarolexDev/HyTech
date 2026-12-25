@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.BiConsumer;
 
 import org.joml.Vector3i;
 
@@ -30,15 +32,20 @@ import com.karolex.hytech.grid.api.EngineStats;
 import com.karolex.hytech.grid.api.GridQuery;
 import com.karolex.hytech.grid.api.Ids;
 
-/** The debug command {@code /hytech} ({@link Ids#COMMAND}): inspect, stats, rebuild, selftest. */
+/** The debug command {@code /hytech} ({@link Ids#COMMAND}): inspect, stats, rebuild, selftest, meter, analyzer. */
 final class HyTechCommand extends AbstractCommandCollection {
     HyTechCommand() {
-        super(Ids.COMMAND, "HyTech networks: inspect, stats, rebuild, selftest");
+        super(Ids.COMMAND, "HyTech networks: inspect, stats, rebuild, selftest, meter, analyzer");
         setPermissionGroups(HytalePermissionsProvider.GROUP_BUILDER);
         addSubCommand(new Inspect());
         addSubCommand(new Stats());
         addSubCommand(new Rebuild());
         addSubCommand(new SelfTestCommand());
+        addSubCommand(new Choice("meter", "Where the multimeter shows its value: on the held model, or in an overlay", "model", "overlay", Multimeters::onModel));
+        addSubCommand(new Choice("analyzer", "What the analyzer draws with: box characters, or plain ones if boxes do not show", "boxes", "plain", (player, boxes) -> {
+            if (boxes) ToolInteraction.Analyzer.BOXES.add(player);
+            else ToolInteraction.Analyzer.BOXES.remove(player);
+        }));
     }
 
     private static void send(PlayerRef player, List<String> lines) {
@@ -136,12 +143,35 @@ final class HyTechCommand extends AbstractCommandCollection {
         }
     }
 
+    /** A setting of the player with two values, until the server stops. */
+    static final class Choice extends AbstractPlayerCommand {
+        private final RequiredArg<String> value;
+        private final String on, off;
+        private final BiConsumer<UUID, Boolean> set;
+
+        Choice(String name, String what, String on, String off, BiConsumer<UUID, Boolean> set) {
+            super(name, what);
+            this.on = on;
+            this.off = off;
+            this.set = set;
+            value = withRequiredArg("value", on + " or " + off, ArgTypes.STRING);
+        }
+
+        @Override
+        protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world) {
+            String v = context.get(value);
+            boolean known = v.equalsIgnoreCase(on) || v.equalsIgnoreCase(off);
+            if (known) set.accept(player.getUuid(), v.equalsIgnoreCase(on));
+            player.sendMessage(Message.raw(known ? getName() + ": " + v : "Say " + on + " or " + off));
+        }
+    }
+
     /** Builds, checks and removes small test networks ({@link SelfTest}); works from the console too. */
     static final class SelfTestCommand extends AbstractWorldCommand {
         private final RequiredArg<String> mode = withRequiredArg("mode", "run, blocks, build, verify or clear", ArgTypes.STRING);
 
         SelfTestCommand() {
-            super("selftest", "Build, check and remove small test networks in the air at 8 200 8 (run, blocks, phases, build, verify, clear)");
+            super("selftest", "Build, check and remove small test networks in the air at 8 200 8 (run, blocks, phases, joints, meter, build, verify, clear)");
         }
 
         @Override

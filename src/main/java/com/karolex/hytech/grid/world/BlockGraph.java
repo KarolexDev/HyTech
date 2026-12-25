@@ -55,6 +55,10 @@ import com.karolex.hytech.grid.api.PortSpec;
  * Cables join only cables with as many phases. Torn pipes (ruptured = 1) link, but never merge. A {@link Line} hangs
  * between two poles: an element without blocks, linked to line ports the poles have for it; it goes with either pole.
  * <p>
+ * A joint can be {@link #setCut cut}: chain blocks remember the faces that connect no more. A wire or cable can lie
+ * inside a solid block ({@link #embed}): the view shows nothing of it, and it connects to whatever it could join. A
+ * {@link ElementKind#WALL_SWITCH} is no element; while it is off, the embedded wire behind it connects to nothing.
+ * <p>
  * Every operation returns the one {@link Change} that takes an engine from the old graph to the new
  * one. Elements whose kind, blocks, ports and block parameters stay the same keep their id; ids come
  * from a counter that is saved and never reused.
@@ -76,6 +80,8 @@ public final class BlockGraph {
         BlockPos low, high;
         /** The phase chosen for each local face (0: none chosen). */
         final int[] phase = new int[6];
+        /** Chain blocks: the faces that are cut. A joint of two chain blocks is cut on both. */
+        int cut;
 
         Block(BlockView.Info info) {
             set(info);
@@ -150,6 +156,8 @@ public final class BlockGraph {
     private final Map<PortKey, PortRef> ports = new HashMap<>();
     private final Map<Long, Set<Link>> links = new HashMap<>();
     private final Map<Long, Set<BlockPos>> sections = new HashMap<>();
+    /** The wires and cables inside other blocks. */
+    private final Set<BlockPos> embedded = new HashSet<>();
     private final List<GridEdit.SetParam> paramEdits = new ArrayList<>();
     /** The lines with their elements, and the lines of each pole (never empty). */
     private final TreeMap<Line, Long> lines = new TreeMap<>();
@@ -179,6 +187,7 @@ public final class BlockGraph {
 
     /** Forgets a block that was broken, whatever the view says. */
     public Change remove(BlockPos pos) {
+        embedded.remove(pos);
         Map<BlockPos, BlockView.Info> next = new HashMap<>();
         next.put(pos, null);
         return apply(next, List.of());
@@ -236,7 +245,7 @@ public final class BlockGraph {
         List<BlockPos> all = new ArrayList<>(blocks.keySet());
         Collections.sort(all);
         for (BlockPos p : all) {
-            if (grouped.contains(p)) continue;
+            if (grouped.contains(p) || !grouping(p)) continue;
             Group g = group(p);
             grouped.addAll(g.blocks());
             groups.add(g);
@@ -380,7 +389,7 @@ public final class BlockGraph {
         BlockPos o = originOf(pos);
         if (o == null || blocks.get(o).info.kind() != ElementKind.POLE) return "A line hangs between two electricity poles";
         int n = blocks.get(o).phases();
-        return n == phases ? null : "This pole takes " + n + "-phase lines, this reel is a " + phases + "-phase line";
+        return n == phases ? null : "This pole takes " + n + "-phase lines, the other one " + phases + "-phase lines";
     }
 
     /** Why no line can hang between the poles covering these positions (a short message), or null if one can. */
@@ -541,7 +550,131 @@ public final class BlockGraph {
         return c != Conductor.WATER && c != Conductor.WIRE;
     }
 
+    // ------------------------------------------------------------------ cuts
+
+    /** One joint between a chain block and a neighbour, as seen from the chain block. */
+    public record Joint(BlockPos pos, Face face) {
+    }
+
+    /** The joint through face `face` of `pos` if two blocks of ours would connect there, cut or not; else null. */
+    public Joint joint(BlockPos pos, Face face) {
+        if (joins(pos, face)) return new Joint(pos, face);
+        BlockPos n = pos.offset(face);
+        return joins(n, face.opposite()) ? new Joint(n, face.opposite()) : null;
+    }
+
+    public boolean cut(BlockPos pos, Face face) {
+        Joint j = joint(pos, face);
+        return j != null && (blocks.get(j.pos()).cut & j.face().bit) != 0;
+    }
+
+    /** Cuts the joint through a face, or joins it again; nothing happens where there is none. */
+    public Change setCut(BlockPos pos, Face face, boolean cut) {
+        Joint j = joint(pos, face);
+        if (j == null || cut(pos, face) == cut) return EMPTY;
+        BlockPos n = j.pos().offset(j.face());
+        setCut(blocks.get(j.pos()), j.face(), cut);
+        Block other = blocks.get(n);
+        if (other != null && other.info.kind().shape == Shape.CHAIN) setCut(other, j.face().opposite(), cut);
+        return apply(Map.of(), List.of(j.pos(), n));
+    }
+
+    private static void setCut(Block b, Face f, boolean cut) {
+        b.cut = cut ? b.cut | f.bit : b.cut & ~f.bit;
+        // the shape follows (see Shapes); until it is read again the joint counts as shown
+        if (!cut) b.info = b.info.withConnections(b.info.connections() | f.bit);
+    }
+
+    /** A block is gone or another one now: nothing remembers cuts at its faces. */
+    private void healAround(BlockPos origin, BlockView.Info info) {
+        for (BlockPos o : info.cells())
+            for (Face f : Face.values()) {
+                Block n = blocks.get(cell(origin, o).offset(f));
+                if (n != null) n.cut &= ~f.opposite().bit;
+            }
+    }
+
+    // ------------------------------------------------------------------ shown shapes
+
+    /** The faces on which chain block `pos` should show an arm: all it could join, but for the cut ones. */
+    public int wanted(BlockPos pos) {
+        Block b = blocks.get(pos);
+        if (b == null || b.info.kind().shape != Shape.CHAIN) return 0;
+        int bits = 0;
+        for (Face f : Face.values()) if (joins(pos, f)) bits |= f.bit;
+        return bits & ~b.cut;
+    }
+
+    /** The axis of a straight pipe, as its face towards the higher coordinate; null for every other block or shape. */
+    private Face straight(BlockPos pos) {
+        Block b = blocks.get(pos);
+        if (b == null || b.info.kind() != ElementKind.PIPE) return null;
+        int bits = wanted(pos);
+        for (Face f : List.of(Face.EAST, Face.UP, Face.SOUTH)) if (bits == (f.bit | f.opposite().bit)) return f;
+        return null;
+    }
+
+    /**
+     * The ends of a straight pipe that carry a flange, as face bits; -1 if the block is no straight pipe. Every second
+     * joint of a straight run has one, and every joint with anything but a straight pipe of the same block.
+     */
+    public int flanges(BlockPos pos) {
+        Face high = straight(pos);
+        if (high == null) return -1;
+        int along = high == Face.EAST ? pos.x() : high == Face.UP ? pos.y() : pos.z(), bits = 0;
+        for (Face f : List.of(high, high.opposite())) {
+            BlockPos n = pos.offset(f);
+            boolean even = ((f == high ? along : along - 1) & 1) == 0;
+            if (even || straight(n) != high || !blocks.get(n).info.block().equals(blocks.get(pos).info.block())) bits |= f.bit;
+        }
+        return bits;
+    }
+
+    // ------------------------------------------------------------------ wires inside blocks
+
+    /** Whether the wire or cable at `pos` lies inside another block. */
+    public boolean embedded(BlockPos pos) {
+        return embedded.contains(pos);
+    }
+
+    /** All wires and cables inside other blocks. */
+    public Set<BlockPos> embedded() {
+        return Collections.unmodifiableSet(embedded);
+    }
+
+    /** The known wire or cable at `pos` is inside a solid block from now on; it goes only by {@link #remove}. */
+    public Change embed(BlockPos pos) {
+        Block b = blocks.get(pos);
+        if (b == null || b.info.kind() != ElementKind.WIRE && b.info.kind() != ElementKind.CABLE || !embedded.add(pos)) return EMPTY;
+        return apply(Map.of(), List.of(pos));
+    }
+
+    /** The cell of the block a wall switch hangs on, or null if there is no wall switch at `pos`. */
+    public BlockPos host(BlockPos pos) {
+        Block b = blocks.get(pos);
+        return b == null || b.info.kind() != ElementKind.WALL_SWITCH ? null : pos.offset(b.info.orientation().toWorld(Face.NORTH));
+    }
+
+    /** Whether a wall switch keeps the embedded wire at `pos` open. */
+    public boolean open(BlockPos pos) {
+        if (!embedded.contains(pos)) return false;
+        for (Face f : Face.values()) {
+            BlockPos n = pos.offset(f);
+            if (pos.equals(host(n)) && !on(blocks.get(n).info)) return true;
+        }
+        return false;
+    }
+
+    private static boolean on(BlockView.Info info) {
+        return info.look().equals("On");
+    }
+
     // ------------------------------------------------------------------ regrouping
+
+    /** Whether the block at `p` belongs to an element. */
+    private boolean grouping(BlockPos p) {
+        return blocks.get(p).info.kind() != ElementKind.WALL_SWITCH;
+    }
 
     private Change apply(Map<BlockPos, BlockView.Info> next, List<BlockPos> also) {
         return apply(next, also, new HashSet<>());
@@ -574,7 +707,7 @@ public final class BlockGraph {
         Set<BlockPos> grouped = new HashSet<>();
         while (!todo.isEmpty()) {
             BlockPos p = todo.poll();
-            if (grouped.contains(p)) continue;
+            if (grouped.contains(p) || !grouping(p)) continue;
             Group g = group(p);
             groups.add(g);
             for (BlockPos q : g.blocks()) {
@@ -599,15 +732,24 @@ public final class BlockGraph {
             BlockPos p = e.getKey();
             Block b = blocks.get(p);
             if (e.getValue() == null) {
-                if (b == null) continue;
+                if (b == null || embedded.contains(p)) continue;
                 if (b.element != 0) oldIds.add(b.element);
                 unhang(lines(p), oldIds, dirty);
+                healAround(p, b.info);
+                BlockPos host = host(p);
+                if (host != null) dirty.add(host);
                 blocks.remove(p);
                 unindex(p);
                 uncover(p, b.info, dirty);
                 continue;
             }
             BlockView.Info info = normalize(e.getValue());
+            if (embedded.remove(p)) dirty.add(p);
+            boolean changed = b == null || !b.info.equals(info);
+            if (b != null && b.info.kind() != info.kind()) {
+                healAround(p, b.info);
+                b.cut = 0;
+            }
             if (b == null) {
                 blocks.put(p, new Block(info));
                 index(p);
@@ -619,8 +761,14 @@ public final class BlockGraph {
                     uncover(p, b.info, dirty);
                     cover(p, info, dirty);
                 } else if (!b.info.look().equals(info.look())) relook.add(p);
+                if (changed && host(p) != null) dirty.add(host(p));
                 b.set(info);
+                if (b.element != 0 && !grouping(p)) {
+                    oldIds.add(b.element);
+                    b.element = 0;
+                }
             }
+            if (changed && host(p) != null) dirty.add(host(p));
         }
         return dirty;
     }
@@ -874,7 +1022,7 @@ public final class BlockGraph {
         for (PortLayout.LocalPort lp : PortLayout.of(b.info.kind(), b.info.params())) {
             if (lp.face() != lf) continue;
             if (at == null) at = local(b.info.orientation(), new BlockPos(c.x() - origin.x(), c.y() - origin.y(), c.z() - origin.z()));
-            if (PortLayout.has(b.info.kind(), lp, at, b.low, b.high)) out.add(lp);
+            if (PortLayout.has(b.info.kind(), b.info.params(), lp, at, b.low, b.high)) out.add(lp);
         }
         return out;
     }
@@ -1093,13 +1241,24 @@ public final class BlockGraph {
 
     /** Whether chain block `p` connects through face `f` (see the class comment). */
     private boolean connects(BlockPos p, Face f) {
+        BlockPos q = p.offset(f);
+        if (!joins(p, f) || (blocks.get(p).cut & f.bit) != 0 || open(p) || open(q)) return false;
+        Block n = blocks.get(q);
+        boolean chain = n != null && n.info.kind().shape == Shape.CHAIN;
+        // the shape of a block that cannot see an embedded neighbour may lack that arm
+        if (embedded.contains(p) || embedded.contains(q)) return true;
+        return (blocks.get(p).info.connections() & f.bit) != 0 && (!chain || (n.info.connections() & f.opposite().bit) != 0);
+    }
+
+    /** Whether chain block `p` could connect through face `f`: something answers there. Shapes and cuts do not matter. */
+    private boolean joins(BlockPos p, Face f) {
         Block b = blocks.get(p);
-        if (b == null || b.info.kind().shape != Shape.CHAIN || (b.info.connections() & f.bit) == 0) return false;
+        if (b == null || b.info.kind().shape != Shape.CHAIN) return false;
         Block n = solid(p.offset(f));
         if (n == null) return false;
         ElementKind mine = b.info.kind(), theirs = n.info.kind();
         return switch (theirs.shape) {
-            case CHAIN -> theirs == mine && b.phases() == n.phases() && (n.info.connections() & f.opposite().bit) != 0;
+            case CHAIN -> theirs == mine && b.phases() == n.phases() && view.joins(b.info, n.info);
             case REGION -> mine == ElementKind.PIPE && theirs == ElementKind.TANK;
             case DEVICE -> {
                 for (PortLayout.LocalPort lp : facing(p.offset(f), f.opposite())) if (carries(b, lp.conductor())) yield true;
@@ -1161,17 +1320,18 @@ public final class BlockGraph {
     private static BlockView.Info normalize(BlockView.Info in) {
         ElementKind k = blockKind(in.kind());
         return switch (k.shape) {
-            case CHAIN -> new BlockView.Info(k, in.params(), in.connections() & 63, Orientation.NONE, in.look());
-            case REGION -> new BlockView.Info(k, in.params(), 0, Orientation.NONE, in.look());
+            case CHAIN -> new BlockView.Info(k, in.params(), in.connections() & 63, Orientation.NONE, in.look(), null, in.block());
+            case REGION -> new BlockView.Info(k, in.params(), 0, Orientation.NONE, in.look(), null, in.block());
             case DEVICE -> new BlockView.Info(k, in.params(), 0, in.orientation(), in.look(),
-                    new ArrayList<>(new TreeSet<>(in.cells())));
+                    new ArrayList<>(new TreeSet<>(in.cells())), in.block());
         };
     }
 
     /** Equal for the grouping; the look alone changes nothing. */
     private static boolean sameBlock(BlockView.Info a, BlockView.Info b) {
         return a.kind() == b.kind() && a.params().equals(b.params()) && a.connections() == b.connections()
-                && a.orientation().equals(b.orientation()) && a.cells().equals(b.cells());
+                && a.orientation().equals(b.orientation()) && a.cells().equals(b.cells())
+                && (a.block().equals(b.block()) || a.block().isEmpty() || b.block().isEmpty());
     }
 
     // ------------------------------------------------------------------ section index
@@ -1199,8 +1359,8 @@ public final class BlockGraph {
     // ------------------------------------------------------------------ serialization
 
     private static final int MAGIC = 0x48594752; // "HYGR"
-    /** Version 2 added the cells of each block (1: only one-cell blocks), 3 the phases chosen on faces and the lines. */
-    private static final int VERSION = 3;
+    /** Version 2 added the cells of each block (1: only one-cell blocks), 3 the phases chosen on faces and the lines, 4 cuts, embedded wires and block ids. */
+    private static final int VERSION = 4;
 
     /** The whole graph (blocks, elements, ports, links, id counter) for saving. */
     public byte[] write() {
@@ -1224,6 +1384,9 @@ public final class BlockGraph {
                 out.writeInt(b.info.cells().size());
                 for (BlockPos c : b.info.cells()) writePos(out, c);
                 for (int phase : b.phase) out.writeByte(phase);
+                out.writeByte(b.cut);
+                out.writeBoolean(embedded.contains(p));
+                out.writeUTF(b.info.block());
                 out.writeLong(b.element);
             }
             List<ElementSpec> specs = elements();
@@ -1286,8 +1449,13 @@ public final class BlockGraph {
             Map<String, Double> params = readParams(in);
             List<BlockPos> cells = new ArrayList<>();
             if (version >= 2) for (int j = in.readInt(); j > 0; j--) cells.add(readPos(in));
-            Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look, cells)));
-            if (version >= 3) for (int j = 0; j < 6; j++) b.phase[j] = in.readUnsignedByte();
+            int[] phase = new int[6];
+            if (version >= 3) for (int j = 0; j < 6; j++) phase[j] = in.readUnsignedByte();
+            int cut = version >= 4 ? in.readUnsignedByte() : 0;
+            if (version >= 4 && in.readBoolean()) g.embedded.add(p);
+            Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look, cells, version >= 4 ? in.readUTF() : "")));
+            System.arraycopy(phase, 0, b.phase, 0, 6);
+            b.cut = cut;
             b.element = in.readLong();
             for (BlockPos c : b.info.cells()) if (!cell(p, c).equals(p)) g.filler.put(cell(p, c), p);
             g.blocks.put(p, b);

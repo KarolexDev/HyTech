@@ -76,10 +76,10 @@ def main():
             model, tex, hit = look(bt, None if s == 'Disconnected' else shape_state(s))
             jobs.setdefault(model, (set(), s, hit, comp(bt)))[0].add(tex)
     # ------------------------------------------------------------ 1. holes, 2. hitboxes, 3. ends
-    todo = [(os.path.join(COMMON, m), [os.path.join(COMMON, sorted(j[0])[0])]) for m, j in jobs.items()]
+    todo = [(os.path.join(COMMON, m), [os.path.join(COMMON, sorted(j[0])[0])], 0) for m, j in jobs.items()]
     with ProcessPoolExecutor(3) as pool:
         studied = list(pool.map(holes, todo))
-    for (model, (texs, s, hit, c)), (path, _), (_, problems, _) in zip(jobs.items(), todo, studied):
+    for (model, (texs, s, hit, c)), (path, _, _), (_, problems, _) in zip(jobs.items(), todo, studied):
         for what, where, _ in problems:
             if what.startswith(('see through', 'slit', 'transparent')):
                 bad.append(f'{model}: {what} {where}')

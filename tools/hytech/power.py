@@ -1,15 +1,16 @@
 """Power: everything that makes or stores electricity: solar panels, wind and water machines, heat and fuel, batteries.
 
 Style: STYLE.md. Ports as in emit.PORTS: two-pole devices have a wire terminal west (minus, blue) and east (plus, red)
-and a cable socket on the back; wind turbines, the water wheel and the generator set have three-phase cable sockets."""
+and a cable socket on the back; wind turbines, the water wheel and the generator set have three-phase cable sockets.
+The gasoline canister, their fuel, is here too."""
 import math
 
 import numpy as np
 
-from .emit import CELL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, PARTS, SAP, SILVER, Animation, device
+from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, PARTS, SAP, SILVER, Animation, device, item
 from .kit import Model, Sheet, spin
 from .paint import RAMP_IDS, fins, light, plate, smooth
-from .parts import cable_socket, cylinder, lamp, terminal
+from .parts import cable_socket, cylinder, lamp, spinning, terminal, warning
 
 DIR = 'Blocks/HyTech/'
 PHASES = ('L1', 'L2', 'L3', 'N')
@@ -26,12 +27,9 @@ def poles(m, inner=8, z=0, width=1, back=True, socket_inner=None):
         cable_socket(m, 'N', at=(32 * i, 16, z), inner=inner if socket_inner is None else socket_inner, colours=DC)
 
 
-SPEEDS = {'Slow': 0.35, 'Normal': 1.0, 'Fast': 2.0}
-
-
-def turning(anim, sound):
+def turning(name, node, turns, sound):
     """The looks of a machine that turns with the wind or the water."""
-    return {'Off': {}, **{n: {'anim': anim, 'speed': v, 'sound': IDS[sound]} for n, v in SPEEDS.items()}}
+    return spinning(DIR + name + '_Spin.blockyanim', node, 'z', turns, {k: IDS[sound] for k in ('Slow', 'Normal', 'Fast')})
 
 
 # ==================================================================== solar
@@ -80,7 +78,7 @@ def solar():
     m.box('Slab', (-15.5, 21, -15.5), (15.5, 25, 15.5), slab(1, 4))
     device(IDS['SOLAR_PANEL'], 'SolarPanel', 'Solar Panel',
            'Makes 6 volts of direct current from light on its glass. Chain panels west to east for more voltage.', m,
-           [(CELL, 2), (IRON, 1)], boxes=[((-16, 20, -16), (16, 25, 16)), ((-14, 0, -14), (14, 21, 9))])
+           [(CELL, 2), (IRON, 1)], boxes=[((-16, 0, -16), (16, 25, 16))])
 
     m = Model('Solar_Panel_Tilted', sh)
     post(m, 0, 10.5)
@@ -92,7 +90,7 @@ def solar():
         m.box('Rail', (x, -4, -10), (x + 3, -2, 10), smooth('char', 0.4), parent=g, key='TiltedRail')
     device('HyTech_Solar_Panel_Tilted', 'SolarPanel', 'Tilted Solar Panel',
            'A solar panel on a stand, facing you as you place it. Makes 6 volts of direct current from light.', m,
-           [(CELL, 2), (IRON, 1)], boxes=[((-16, 10, -16), (16, 32, 4)), ((-16, 10, 4), (16, 23, 13)), ((-9, 0, -9), (9, 10, 9))])
+           [(CELL, 2), (IRON, 1)], boxes=[((-16, 0, -14), (16, 30, 0)), ((-16, 0, 0), (16, 20, 12))])
 
     # roofs: angle and height of the jam's (and the game's) roof slopes; they overlap their neighbours up the roof
     # name, text, size, slab length, sections, pivot (front edge or middle), angle, slab z range
@@ -144,7 +142,7 @@ def solar():
            'Two large panels on a steel frame. Makes 24 volts of direct current from light, at more amps than a small panel.', m,
            [(CELL, 8), (IRON, 5), (COPPER, 2)], size=(2, 2, 2), heavy=True,
            params={'volts': 24.0, 'rInternal': 0.2},
-           boxes=[((-16, 0, -16), (48, 52, 10)), ((-16, 0, 10), (48, 34, 44))])
+           boxes=[((-16, 0, -14), (48, 48, 16)), ((-16, 0, 16), (48, 32, 44))])
 
 
 # ==================================================================== wind
@@ -172,13 +170,11 @@ def wind():
         for name, lo, hi, d, ramp, v in (('Inner', (-3, 13), (7, 36), 1.5, white, 0.64), ('Outer', (-2.8, 35.8), (4.8, 57), 1.2, white, 0.66),
                                          ('Tip', (-2.6, 56.8), (3, 66), 0.9, 'safety', 0.55)):
             m.box(name, (*lo, -d), (*hi, d), smooth(ramp, v), parent=b, key=name)
-    a = Animation(DIR + 'Wind_Turbine/Wind_Turbine_Spin.blockyanim', spin('Rotor', 'z', -1, 240))
     device(IDS['WIND_TURBINE'], 'WindTurbine', 'Wind Turbine',
            'Makes three-phase current of up to 60 volts from wind. Build it high up and in the open; the blades need room.',
            {k: m for k in ('Off', 'Slow', 'Normal', 'Fast')},
            [(IRON, 12), (COIL, 3), (MAGNET, 2), (PARTS, 2)], size=(1, 5, 1), heavy=True, icon='Fast', params={'phases': 3.0},
-           looks=turning(a, 'SFX_WIND_TURBINE'),
-           boxes=[((-16, 0, -16), (16, 24, 16)), ((-10, 24, -10), (10, 121, 10)), ((-9, 121, -16), (9, 146, 16))])
+           looks=turning('Wind_Turbine/Wind_Turbine', 'Rotor', -1, 'SFX_WIND_TURBINE'), boxes=[((-10, 0, -10), (10, 143, 10))])
 
     sh = Sheet('Wind_Turbine_Small', DIR + 'Wind_Turbine/Wind_Turbine_Small_Texture.png')
     m = Model('Wind_Turbine_Small', sh)
@@ -197,13 +193,12 @@ def wind():
         b = m.group(f'Blade{i}', (0, 0, 2.5), [('y', -16), ('z', 120 * i)], parent=r)
         m.box('Inner', (-2, 3.5, -1), (4, 16, 1), smooth(white, 0.62), parent=b, key='Inner')
         m.box('Outer', (-1.8, 15.8, -0.75), (2, 27, 0.75), smooth(white, 0.64), parent=b, key='Outer')
-    a = Animation(DIR + 'Wind_Turbine/Wind_Turbine_Small_Spin.blockyanim', spin('Rotor', 'z', -1, 120))
     device('HyTech_Wind_Turbine_Small', 'WindTurbine', 'Small Wind Turbine',
            'Makes three-phase current of up to 24 volts from wind. Its vane turns it into the wind. Build it high up and in the open.',
            {k: m for k in ('Off', 'Slow', 'Normal', 'Fast')}, [(IRON, 5), (COIL, 1), (MAGNET, 1)],
-           size=(1, 3, 1), heavy=True, icon='Fast', looks=turning(a, 'SFX_WIND_TURBINE'),
+           size=(1, 3, 1), heavy=True, icon='Fast', looks=turning('Wind_Turbine/Wind_Turbine_Small', 'Rotor', -1, 'SFX_WIND_TURBINE'),
            params={'volts': 24.0, 'rInternal': 0.5, 'phases': 3.0},
-           boxes=[((-16, 0, -16), (16, 25, 16)), ((-5, 25, -5), (5, 62, 5)), ((-7, 62, -16), (7, 77, 14))])
+           boxes=[((-9, 0, -9), (9, 75, 9))])
 
 
 # ==================================================================== water wheel
@@ -235,12 +230,12 @@ def water_wheel():
         m.box('Bearing', (24, 40, a), (40, 56, b), plate('char', 0.42, False), key='Bearing' + side)
     cylinder(m, 'Generator', 'z', (32, 48, 0), 11.5, 9, 14.6, ramp='safety', v=0.55, cap=smooth('safety', 0.52), n=8)
     cylinder(m, 'Cover', 'z', (32, 48, 0), 8, 14.4, 15.8, ramp='char', v=0.42, n=8)
-    a = Animation(DIR + 'Water_Wheel/Water_Wheel_Spin.blockyanim', spin('Wheel', 'z', -1, 360))
     device(IDS['WATER_WHEEL'], 'WaterWheel', 'Water Wheel',
            'Makes three-phase current of up to 30 volts from flowing water. Stand its lower third in a stream.',
            {k: m for k in ('Off', 'Slow', 'Normal', 'Fast')},
            [(IRON, 10), (COIL, 2), (MAGNET, 2), (PARTS, 1)], size=(3, 3, 1), heavy=True, icon='Fast', params={'phases': 3.0},
-           looks=turning(a, 'SFX_WATER_WHEEL'), boxes=[((-16, 0, -16), (80, 24, 16)), ((-13, 24, -8), (77, 93, 8)), ((14, 24, -14), (50, 60, 16))])
+           looks=turning('Water_Wheel/Water_Wheel', 'Wheel', -1, 'SFX_WATER_WHEEL'),
+           boxes=[((-16, 0, -14), (80, 64, 14)), ((0, 64, -9), (64, 93, 9))])
 
 
 # ==================================================================== heat
@@ -288,7 +283,13 @@ def combustion():
             m.box('Louvre', (26, 34, z0), (64, 49, z1), {f: fins('char', 0.36, 4, False), 'all': smooth('char', 0.42)}, key='Louvre' + f)
         # control panel: a dark screen and the one light
         m.box('Panel', (-3, 34, 40.5), (17, 49, 42), {'front': smooth('char', 0.32), 'all': smooth('char', 0.42)}, key='Panel')
-        lamp(m, (1, 40, 41.6), (13, 44, 42.8), 'glow', look == 'On')
+        lamp(m, (1, 42, 41.6), (13, 46, 42.8), 'glow', look == 'On')
+        cylinder(m, 'StartRing', 'z', (7, 37.6, 0), 2.6, 41.8, 42.6, ramp='steel', v=0.5, n=8)
+        cylinder(m, 'Start', 'z', (7, 37.6, 0), 1.8, 42.2, 43.1 if look == 'On' else 44, ramp='green', v=0.6, cap=smooth('green', 0.62), n=8)
+        # the filler neck with its cap, and the sign beside it
+        cylinder(m, 'Filler', 'y', (6, 0, 28), 5, 56, 58.4, ramp='char', v=0.42, n=8)
+        cylinder(m, 'FuelCap', 'y', (6, 0, 28), 4, 58.2, 60.8, ramp='safety', v=0.55, cap=smooth('safety', 0.58), n=8)
+        m.box('CapGrip', (2.8, 60.6, 27.2), (9.2, 62, 28.8), smooth('char', 0.42))
         # radiator with its fan at the right end
         cylinder(m, 'Ring', 'x', (0, Y, Z), 11.8, 72.5, 76, ramp='char', v=0.42, cap=smooth('char', 0.14), n=12)
         f = m.group('Fan', (76.6, Y, Z))
@@ -300,8 +301,8 @@ def combustion():
     device(IDS['COMBUSTION_GENERATOR'], 'CombustionGenerator', 'Generator Set',
            'Burns fuel to make three-phase current of 120 volts. Use it with fuel in your hand to refill it.', ms,
            [(IRON, 14), (COPPER, 4), (COIL, 4), (MAGNET, 3), (PARTS, 3)], size=(3, 2, 2), heavy=True, params={'phases': 3.0},
-           looks={'On': {'anim': a, 'speed': 1.5, 'sound': IDS['SFX_ENGINE'], 'light': '#c72'}},
-           boxes=[((-16, 0, -16), (80, 27, 48)), ((-10, 27, -10), (78, 57, 43)), ((54, 57, 0), (62, 62, 8))])
+           looks={'Off': {'anim': a, 'speed': 0.0}, 'On': {'anim': a, 'speed': 2.0, 'light': '#c72'}},
+           boxes=[((-14, 0, -12), (78, 57, 44))])
 
 
 # ==================================================================== hand crank
@@ -320,12 +321,12 @@ def crank():
     a = Animation(DIR + 'Hand_Crank/Hand_Crank_Turn.blockyanim', spin('Crank', 'z', -1, 60))
     device(IDS['HAND_CRANK'], 'HandCrank', 'Hand Crank',
            'Use it to wind it up. It makes 12 volts of direct current until it runs down.', {'Off': m, 'On': m},
-           [(IRON, 2), (COIL, 1), (MAGNET, 1)], looks={'On': {'anim': a, 'speed': 1.0, 'sound': IDS['SFX_CRANK']}},
-           boxes=[((-16, 0, -16), (16, 29, 16))])
+           [(IRON, 2), (COIL, 1), (MAGNET, 1)], looks={'Off': {'anim': a, 'speed': 0.0}, 'On': {'anim': a, 'speed': 1.0, 'sound': IDS['SFX_CRANK']}},
+           boxes=[((-16, 0, -13), (16, 28, 13))])
 
 
 # ==================================================================== storage
-def batteries():
+def battery():
     sh = Sheet('Battery')
     m = Model('Battery', sh)
     m.box('Tray', (-13.5, 0, -9.5), (13.5, 3, 9.5), SOLE)
@@ -341,27 +342,62 @@ def batteries():
     poles(m, inner=12, socket_inner=7.5)
     device(IDS['BATTERY'], 'Battery', 'Battery',
            'Stores electricity and gives 12 volts of direct current. Connect the red side to plus to charge it. Too much current makes it explode.',
-           m, [(COPPER, 2), (IRON, 1), (SILVER, 1), (SAP, 2)], boxes=[((-16, 0, -10), (16, 28, 10)), ((-5, 11, -16), (5, 21, -9))])
+           m, [(COPPER, 2), (IRON, 1), (SILVER, 1), (SAP, 2)], boxes=[((-16, 0, -13), (16, 28, 10))])
 
+
+def battery_large():
+    """An open rack: two shelves of big round cells, joined by copper bars, a thick bus bar per pole at the ends."""
+    sh = Sheet('Battery_Large', DIR + 'Battery/Battery_Large_Texture.png')
     m = Model('Battery_Large', sh)
-    m.box('Sole', (-14, 0, -12), (46, 4, 12), SOLE)
-    m.box('Rack', (-12, 4, -10), (44, 60, 9), plate('char', 0.42, True, margin=3))
-    m.box('Lid', (-12.6, 58, -10.6), (44.6, 61, 11.6), smooth('char', 0.44))
-    m.box('Stripe', (-12.4, 55.5, -10.4), (44.4, 58.1, 11.4), {'top': None, 'all': smooth('safety', 0.55)})
-    for row in range(4):
-        for col in range(2):
-            x, y = -9.5 + 26 * col, 6 + 12.4 * row
-            m.box('Module', (x, y, 8.5), (x + 25, y + 11, 11), {'back': None, 'all': plate('iron', 0.56, False)}, key='Module')
-            m.box('Grip', (x + 8, y + 4.5, 10.8), (x + 17, y + 6.5, 12), smooth('char', 0.4), key='Grip')
-    for s, pole, x in ((-1, 'blue', -12), (1, 'valve', 44)):
-        a, b = sorted((x - s * 0.5, x + s * 1.2))
-        m.box('Busbar', (a, 5, -3.6), (b, 55, 3.6), smooth(pole, 0.52), key='Busbar' + pole)
-    poles(m, inner=12, width=2, socket_inner=9.5)
+    frame = smooth('char', 0.44)
+    m.box('Sole', (-14, 0, -12), (46, 3.5, 12), SOLE)
+    for x in (-13, 42):
+        for z in (-11.4, 8.4):
+            m.box('Post', (x, 3, z), (x + 3, 57, z + 3), frame, key='Post')
+    for y, h in ((4, 2), (30, 2.6)):                             # the shelves the cells stand on
+        m.box('Shelf', (-12.8, y, -11), (44.8, y + h, 11), smooth('char', 0.4), key=f'Shelf{h}')
+    top = plate('char', 0.42, False)
+
+    def vents(c):
+        top(c)
+        for x in (7, 35):
+            c.slots((x, 5, 18, c.h - 10), 4)
+    m.box('Roof', (-14, 56.5, -12.4), (46, 61, 12.4), {'top': vents, 'all': top})
+    # sixteen cells: a steel jacket with a dark collar and a stud each
+    for row, y in enumerate((5.8, 32.4)):
+        for i in range(4):
+            x = -5 + 14 * i
+            for z, back in ((4.2, ''), (-6.2, 'Back')):
+                r = 6 if z > 0 else 4.4
+                cylinder(m, 'Cell' + back, 'y', (x, 0, z), r, y, y + 17.5, ramp='iron', v=0.6, n=8)
+                cylinder(m, 'Collar' + back, 'y', (x, 0, z), r - 0.6, y + 17.3, y + 19, ramp='char', v=0.4, n=8)
+                cylinder(m, 'Band' + back, 'y', (x, 0, z), r + 0.3, y + 11, y + 13.5, ramp='safety', v=0.55, n=8)
+            m.box('Stud', (x - 1.4, y + 18.8, 2.8), (x + 1.4, y + 22, 5.6), smooth('steel', 0.58), key='Stud')
+        for i in (0, 1, 2):                                      # from cell to cell
+            x = -5 + 14 * i
+            m.box('Link', (x - 2.4, y + 20, 2.2), (x + 16.4, y + 21.6, 6.2), smooth('copper', 0.64), key=f'Link{i % 2}')
+    for s, pole, x in ((-1, 'blue', -11.6), (1, 'valve', 43.6)):  # the bus bars, and the plates of the terminals
+        a, b = sorted((x - s * 1, x + s * 1.6))
+        m.box('Bus', (a, 8, -4), (b, 56, 4), smooth(pole, 0.52), key='Bus' + pole)
+        for y in (25.4, 52.2):
+            a, b = sorted((x, x - s * 8.4))
+            m.box('Tap', (a, y, 2.4), (b, y + 2, 6), smooth(pole, 0.52), key=f'Tap{pole}')
+    m.box('BackPlate', (-10, 7, -12.2), (42, 25, -10.6), plate('char', 0.42, False))
+    poles(m, inner=11.4, width=2, socket_inner=11.5)
+    warning(m, (16, 31.4, 11.2), 17)
+
+    def charge(c):
+        c.fill('char', 0.1)
+        for i in range(5):
+            c.fill('lime', 0.62, (1 + 4 * i, 1, 3, c.h - 2))
+        c.light()
+    m.box('ChargeFrame', (21.5, 56, 12), (44.5, 61.5, 13), {'back': None, 'all': smooth('char', 0.36)})
+    m.box('Charge', (22.5, 57, 12.8), (43.5, 60.5, 13.5), {'front': charge, 'back': None, 'all': smooth('char', 0.2)}, shade='fullbright')
     device('HyTech_Battery_Large', 'Battery', 'Large Battery',
-           'A rack of eight battery modules. Gives 24 volts of direct current and holds much more than a battery. Too much current makes it explode.',
+           'A rack of sixteen large cells. Gives 24 volts of direct current and holds much more than a battery. Too much current makes it explode.',
            m, [(COPPER, 6), (IRON, 5), (SILVER, 2), (SAP, 6)], size=(2, 2, 1), heavy=True,
            params={'emptyVolts': 22.0, 'fullVolts': 26.0, 'capacity': 144000.0, 'maxCurrent': 120.0},
-           boxes=[((-16, 0, -12), (48, 61, 12)), ((-5, 11, -16), (37, 21, -12))])
+           boxes=[((-16, 0, -13), (48, 61, 13))])
 
 
 def capacitor():
@@ -374,7 +410,32 @@ def capacitor():
     poles(m, inner=8.8)
     device(IDS['CAPACITOR'], 'Capacitor', 'Capacitor',
            'Stores a little charge and gives it back at once. More than 300 volts burns it out.', m,
-           [(SILVER, 1), (COPPER, 1), (IRON, 1), (SAP, 1)], boxes=[((-11, 0, -11), (11, 30, 11)), ((-16, 11, -16), (16, 21, 5))])
+           [(SILVER, 1), (COPPER, 1), (IRON, 1), (SAP, 1)], boxes=[((-16, 0, -13), (16, 30, 11))])
+
+
+# ==================================================================== fuel
+def canister():
+    """A jerrycan: steel, three handles, a yellow cap and a yellow label with a flame."""
+    sh = Sheet('Gasoline_Canister', 'Items/HyTech/Gasoline_Canister_Texture.png')
+    m = Model('Gasoline_Canister', sh)
+    side = plate('iron', 0.54, False)
+
+    def label(c):
+        smooth('safety', 0.58)(c)
+        c.glyph('flame', (c.w - 5) // 2, (c.h - 5) // 2, 'char', 0.2)
+    m.box('Body', (-9, 0, -4.5), (9, 21, 4.5), {'front': plate('iron', 0.54, margin=2), 'back': plate('iron', 0.54, margin=2), 'all': side})
+    m.box('Seam', (-9.5, 1, -0.7), (9.5, 21.6, 0.7), smooth('iron', 0.42))
+    m.box('Shoulder', (-8, 20.8, -3.5), (8, 23, 3.5), smooth('iron', 0.56))
+    for s in (-1, 1):
+        m.box('Label', *(((-5, 6, 4.4), (5, 15, 5.1)) if s > 0 else ((-5, 6, -5.1), (5, 15, -4.4))), {'front' if s > 0 else 'back': label, 'all': smooth('safety', 0.5)}, key=f'Label{s}')
+    for z in (-3.1, -0.7, 1.7):
+        m.box('Handle', (-7, 25.6, z), (3, 27.2, z + 1.4), smooth('char', 0.46), key='Handle')
+    for x in (-7, 1.4):
+        m.box('Bracket', (x, 22.6, -3.2), (x + 1.6, 26, 3.2), smooth('char', 0.44), key='Bracket')
+    cylinder(m, 'Spout', 'y', (6, 0, 0), 2.2, 22.8, 25, ramp='steel', v=0.5, n=8)
+    cylinder(m, 'Cap', 'y', (6, 0, 0), 2.8, 24.8, 27.4, ramp='safety', v=0.56, cap=smooth('safety', 0.6), n=8)
+    item(IDS['GASOLINE'], 'Gasoline Canister', 'Fuel for the generator set. Use the generator set with it in your hand to fill it up.',
+         m, [(IRON, 2), (SAP, 2), (CHARCOAL, 2)], stack=16)
 
 
 def define():
@@ -384,5 +445,7 @@ def define():
     thermal()
     combustion()
     crank()
-    batteries()
+    battery()
+    battery_large()
     capacitor()
+    canister()

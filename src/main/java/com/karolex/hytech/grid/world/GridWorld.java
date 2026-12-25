@@ -42,9 +42,15 @@ public final class GridWorld {
         plugin.getChunkStoreRegistry().registerSystem(new GridSystems.Sections());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Worlds());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Around());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Quick());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Spinning());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Sounds());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Placing());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Scopes());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Meters());
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.USE, HyTechUseInteraction.class, HyTechUseInteraction.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.PROBE, HyTechProbeInteraction.class, HyTechProbeInteraction.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.PROBE_AIR, HyTechProbeInteraction.Air.class, HyTechProbeInteraction.Air.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.WRENCH_USE, ToolInteraction.Wrench.class, ToolInteraction.Wrench.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.CUT, ToolInteraction.Cutters.class, ToolInteraction.Cutters.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.ANALYZE, ToolInteraction.Analyzer.class, ToolInteraction.Analyzer.CODEC);

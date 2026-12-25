@@ -61,12 +61,15 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#37363c",
+    "ParticleColor": "#38373c",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "HyTech_Use"
     },
+    "CustomModelAnimation": "Blocks/HyTech/Hand_Crank/Hand_Crank_Turn.blockyanim",
+    "CustomModelAnimationSpeed": 0.0,
+    "Looping": true,
     "BlockEntity": {
       "Components": {
         "HyTech_Block": {
@@ -90,7 +93,10 @@
               "Texture": "Blocks/HyTech/Hand_Crank/Hand_Crank_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Hand_Crank/Hand_Crank_Turn.blockyanim",
+          "CustomModelAnimationSpeed": 0.0,
+          "Looping": true
         },
         "On": {
           "CustomModel": "Blocks/HyTech/Hand_Crank/Hand_Crank.blockymodel",
@@ -107,7 +113,7 @@
         }
       }
     },
-    "TextureComputedColor": "#37363c"
+    "TextureComputedColor": "#38373c"
   },
   "Tags": {
     "Type": [

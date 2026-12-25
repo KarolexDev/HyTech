@@ -29,4 +29,21 @@ public sealed interface GridEdit {
      */
     record Touch(long element, int port, UUID player, double ohms, double seconds) implements GridEdit {
     }
+
+    /** What a multimeter measures; its dial has these positions in this order. */
+    enum MeterMode { DC_VOLTS, AC_VOLTS, DC_AMPS, AC_AMPS, HERTZ, OHMS }
+
+    /**
+     * Connects the multimeter of `player` between two ports: + (red) at element a, - (black) at element b. It replaces the
+     * connection the player's meter had. Volts and hertz: 10 MOhm. Amps: 0.01 Ohm in the circuit behind a 10 A fuse, which
+     * blows for good (until the meter is connected with fuse = true again). Ohms: a small test current, and only between
+     * dead ports, else out of range. The connection ends by itself when one of the elements goes, or 5 s after the last
+     * {@link GridQuery.Meter} for it. The engine never saves it.
+     */
+    record Measure(UUID player, MeterMode mode, long a, int portA, long b, int portB, boolean fuse) implements GridEdit {
+    }
+
+    /** Takes a player's multimeter off. */
+    record StopMeasure(UUID player) implements GridEdit {
+    }
 }

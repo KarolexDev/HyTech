@@ -28,7 +28,7 @@ PORTS = {
     'FloatSwitch': 'WE:wire D:water', 'Splitter': 'W:cable NS:wire', 'Rectifier': 'WE:cable', 'Rcd': 'WE:cable',
     'Transformer': 'WE:cable', 'Inverter': 'WE:cable', 'WindTurbine': 'WENS:cable', 'CombustionGenerator': 'WENS:cable',
     'WaterWheel': 'NS:cable', 'Ground': 'WENSU:wire', 'Relay': 'WENS:wire',
-    'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
+    'Boiler': 'WE:water', 'WallSwitch': '', 'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
 }  # every other device: _LOAD
 SPECS = []
 
@@ -53,7 +53,7 @@ def recipe(inputs, out=1):
 
 
 def device(id, kind, name, desc, models, recipe, out=1, size=(1, 1, 1), boxes=None, params=None, looks=None,
-           heavy=False, sound=None, category=None, icon=None, group='Metal', yaw=0):
+           heavy=False, category=None, icon=None, group='Metal', yaw=0, block=None):
     """A block that is one device.
 
     id        block id (Ids.java, or a variant's own id); kind = ElementKind's id string, e.g. 'Battery'.
@@ -64,12 +64,15 @@ def device(id, kind, name, desc, models, recipe, out=1, size=(1, 1, 1), boxes=No
     boxes     hitboxes ((x0, y0, z0), (x1, y1, z1)) in MODEL units; default: the full cells. Their hull decides
               the cells the block covers, so it must reach into every cell of `size` and not beyond.
     params    overrides of the kind's default params (variants).
-    looks     {look: {'anim': Animation or None, 'speed': 1.0, 'sound': sound event id, 'light': '#rgb'}}, all optional.
+    looks     {look: {'anim': Animation or None, 'speed': 1.0, 'loop': True, 'sound': sound event id, 'light': '#rgb'}}, all optional.
               Light: each hex digit 0..15 is the level of red, green, blue.
-    icon      the look to draw as icon (default: the most lively, i.e. the last not in Burnt/Blown)."""
+    icon      the look to draw as icon (default: the most lively, i.e. the last not in Burnt/Blown).
+    block     more fields for the BlockType, e.g. how a wall-mounted block is placed."""
+    for m in models.values() if isinstance(models, dict) else [models]:
+        m.sheet.settled = True
     SPECS.append(dict(type='device', id=id, kind=kind, name=name, desc=desc, models=models, recipe=recipe, out=out,
-                      size=size, boxes=boxes, params=params or {}, looks=looks or {}, heavy=heavy, sound=sound,
-                      category=category, icon=icon, group=group, yaw=yaw))
+                      size=size, boxes=boxes, params=params or {}, looks=looks or {}, heavy=heavy,
+                      category=category, icon=icon, group=group, yaw=yaw, block=block or {}))
 
 
 def chain(id, kind, name, desc, shapes, texture, recipe, out=1, params=None, tag=None, joins=None, family=None, box=None,
@@ -77,14 +80,14 @@ def chain(id, kind, name, desc, shapes, texture, recipe, out=1, params=None, tag
     """A pipe, wire or cable: `shapes` maps each connected shape (SHAPES) to a Model or a model path (relative to
     Common); texture is a Sheet or a path. tag: the face tag this block offers; joins: the face tags it joins
     (devices offer TAGS[...]); family: ids of all chain blocks it joins, itself included. box: half the
-    thickness of the hitbox in model units: every shape gets boxes along its open directions. torn: a texture (Sheet
-    or path) for the same shapes, torn open: also makes the ruptured block (id + '_Ruptured', no recipe). Put the
-    ruptured ids into `family` too."""
+    thickness of the hitbox in model units: every shape gets boxes along its open directions. torn: (shapes, texture)
+    of the pipe torn open: also makes the ruptured block (id + '_Ruptured', no recipe). Put the ruptured ids into
+    `family` too. A straight shape may have further looks, see FLANGED: 'IFlatA' and so on in `shapes`."""
     SPECS.append(dict(type='chain', id=id, kind=kind, name=name, desc=desc, shapes=shapes, texture=texture, recipe=recipe,
                       out=out, params=params or {}, tag=tag, joins=joins, family=family, box=box, heavy=heavy,
                       category=category, icon=icon, group=group))
     if torn:
-        SPECS.append({**SPECS[-1], 'id': id + '_Ruptured', 'name': 'Ruptured ' + name, 'texture': torn, 'recipe': None,
+        SPECS.append({**SPECS[-1], 'id': id + '_Ruptured', 'name': 'Ruptured ' + name, 'shapes': torn[0], 'texture': torn[1], 'recipe': None,
                       'desc': 'Torn open by too much pressure: water pours out. Use a wrench to mend it.',
                       'params': {**(params or {}), 'ruptured': 1.0}, 'drop': id})
 
@@ -109,6 +112,7 @@ def chain_hitbox(shape, h):
 
 def item(id, name, desc, model, recipe, out=1, secondary=None, stack=100, tool=False, extra=None):
     """A held item or ingredient; `extra` is merged into the item JSON."""
+    model.sheet.settled = True
     SPECS.append(dict(type='item', id=id, name=name, desc=desc, model=model, recipe=recipe, out=out,
                       secondary=secondary, stack=stack, tool=tool, extra=extra or {}))
 
@@ -128,12 +132,19 @@ SHAPES = list(PIPE_TEMPLATE['Shapes'])  # Disconnected, StubUp, ..., in matching
 OPEN = {s: ''.join(k for k, (n, _) in DIRS.items() if n in PIPE_TEMPLATE['Shapes'][s]['FaceTags']) for s in SHAPES}
 
 
+# further looks of the straight shapes, the same shape for the templates: a flange only at the low end of the model's axis
+# (west or bottom), only at the high end, at none
+FLANGED = {'IFlat': 'ABN', 'IVert': 'ABN'}
+
+
 def shape_state(shape):
+    if shape[:-1] in FLANGED:
+        return shape_state(shape[:-1]) + shape[-1]
     return 'XT' + shape[2:].lower() if shape.startswith('XT') else shape[0] + shape[1:].lower()
 
 
-def variants(id):
-    return [id] + [f'*{id}_State_Definitions_{shape_state(s)}' for s in SHAPES if s != 'Disconnected']
+def variants(id, shapes=SHAPES):
+    return [id] + [f'*{id}_State_Definitions_{shape_state(s)}' for s in shapes if s != 'Disconnected']
 
 
 def chain_template(offer, joins, blocklist):
@@ -152,13 +163,14 @@ def chain_template(offer, joins, blocklist):
 
 
 def ports_of(kind, params=None, long=False):
-    """side letter -> conductors. long: a machine of more than two cells has no cable port on top."""
+    """side letter -> conductors. long: a machine of more than two cells has no cable port on top, one for large pipes
+    (bigPort) no water port above or below."""
     out = {}
     layout = 'DU:water' if (params or {}).get('vertical') else PORTS.get(kind, _LOAD)
     for part in layout.split():
         sides, c = part.split(':')
         for s in sides:
-            if not (long and s == 'U' and c == 'cable'):
+            if not (long and s == 'U' and c == 'cable' or (params or {}).get('bigPort') and s in 'UD' and c == 'water'):
                 out.setdefault(s, []).extend(c.split('+'))
     return out
 
@@ -180,7 +192,7 @@ def _path(x):
 def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
     colour = _colour(_image(texture))
     bid = s['id']
-    bt = {'Material': 'Solid', 'DrawType': 'Model', 'Opacity': 'Transparent', 'CustomModel': _path(model),
+    bt = {'Material': 'Empty' if s['kind'] in ('Wire', 'Cable') else 'Solid', 'DrawType': 'Model', 'Opacity': 'Transparent', 'CustomModel': _path(model),
           'CustomModelTexture': [{'Texture': _path(texture), 'Weight': 1}], 'HitboxType': hitbox}
     if rotation:
         bt['VariantRotation'] = rotation
@@ -239,20 +251,19 @@ def emit(specs):
                 d = {}
                 if e.get('anim'):
                     write_json(os.path.join(COMMON, e['anim'].path), e['anim'].data)
-                    d.update({'CustomModelAnimation': e['anim'].path, 'CustomModelAnimationSpeed': e.get('speed', 1.0), 'Looping': True})
+                    d.update({'CustomModelAnimation': e['anim'].path, 'CustomModelAnimationSpeed': e.get('speed', 1.0), 'Looping': e.get('loop', True)})
                 if e.get('sound'):
                     d['AmbientSoundEventId'] = e['sound']
                 if any('light' in x for x in s['looks'].values()):
                     d['Light'] = {'Color': e['light'], 'Radius': 0} if e.get('light') else None
                 return d
             extra = {k: v for k, v in fields(base).items() if v is not None}
-            if s['sound']:
-                extra['InteractionSoundEventId'] = s['sound']
+            extra.update(s['block'])
             states = {k: {'CustomModel': models[k].path, 'CustomModelTexture': [{'Texture': models[k].sheet.path, 'Weight': 1}], **fields(k)}
                       for k in looks} or None
             long = s['size'][0] > 2 and s['kind'] in ('Generator', 'ElectricPump')
             faces = ports_of(s['kind'], s['params'], long)
-            tid = 'HyTech_Ports_' + s['kind'] + ('_Vertical' if s['params'].get('vertical') else '_Long' if long else '')
+            tid = 'HyTech_Ports_' + s['kind'] + ('_Vertical' if s['params'].get('vertical') else '_Long' if long else '_Big' if s['params'].get('bigPort') else '')
             write_json(os.path.join(templates, tid + '.json'), {'ConnectsToOtherMaterials': True, 'Shapes': {'Ports': {
                 'FaceTags': {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in faces.items()}, 'PatternsToMatchAnyOf': []}}})
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid, 'TemplateShapeBlockPatterns': {
@@ -265,15 +276,15 @@ def emit(specs):
                        _block_item(s, models[base], sheet, bid if boxes else 'Full', 'NESW', extra, states, rule))
         elif s['type'] == 'chain':
             write_json(os.path.join(SERVER, 'BlockTypeList', bid + '_Joins.json'),
-                       {'Blocks': [v for f in s['family'] or [bid] for v in variants(f)]})
+                       {'Blocks': [v for f in s['family'] or [bid] for v in variants(f, s['shapes'])]})
             tid = bid + '_Template'
             write_json(os.path.join(templates, tid + '.json'), chain_template(s['tag'], s['joins'], bid + '_Joins'))
             tex = [{'Texture': _path(s['texture']), 'Weight': 1}]
             states = {shape_state(k): {'CustomModel': _path(s['shapes'][k]), 'CustomModelTexture': tex,
-                                       **({'HitboxType': chain_hitbox(k, s['box'])} if s['box'] else {})}
-                      for k in SHAPES if k != 'Disconnected'}
+                                       **({'HitboxType': chain_hitbox(k[:-1] if k[:-1] in FLANGED else k, s['box'])} if s['box'] else {})}
+                      for k in s['shapes'] if k != 'Disconnected'}
             rule = {'Type': 'CustomTemplate', 'TemplateShapeAssetId': tid,
-                    'TemplateShapeBlockPatterns': dict(zip(SHAPES, [bid if k == 'Disconnected' else f'*{bid}_State_Definitions_{shape_state(k)}' for k in SHAPES]))}
+                    'TemplateShapeBlockPatterns': {k: ','.join(variants(bid, [x for x in s['shapes'] if x == k or x[:-1] == k and k in FLANGED])[1:]) or bid for k in SHAPES}}
             if s['box']:
                 for k in SHAPES:
                     write_json(os.path.join(hit, chain_hitbox(k, s['box']) + '.json'), _hitbox(shape_boxes(k, s['box'])))
@@ -353,7 +364,7 @@ def check(s):
         return [f'{s["id"]}: no kind {s["kind"]}']
     lists = re.findall(r'List\.of\(([^)]*)\)', m.group(0))
     want = re.findall(r'"([^"]*)"', lists[-1]) if lists else []
-    have = [k for k in s['models']] if isinstance(s['models'], dict) else []
+    have = [k for k in s['models'] if not (k.endswith('Up') and k[:-2] in s['models'])] if isinstance(s['models'], dict) else []
     if want != have:
         bad.append(f'{s["id"]}: looks {have}, the kind has {want}')
     x, y, z = s['size']

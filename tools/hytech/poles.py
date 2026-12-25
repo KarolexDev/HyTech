@@ -8,7 +8,7 @@ import math
 from .emit import IDS, IRON, ROCK, device
 from .kit import Model, Sheet
 from .paint import plate, smooth
-from .parts import WIRE, cable_socket, cylinder
+from .parts import WIRE, cable_socket, cylinder, warning
 
 DIR = 'Blocks/HyTech/Pole/'
 ONE, THREE = ('L1', 'N'), ('L1', 'L2', 'L3', 'N')
@@ -47,14 +47,6 @@ def insulators(m, params, foot):
         m.box('Clamp', (x - 1.8, y - 1, z - 1.8), (x + 1.8, y + 1, z + 1.8), smooth('steel', 0.55), key='Clamp')
 
 
-def sign(m, lo, hi):
-    """The yellow plate that warns of high voltage."""
-    def bolt(c):
-        smooth('safety', 0.57)(c)
-        c.glyph('bolt', (c.w - 5) // 2, (c.h - 6) // 2, 'char', 0.2)
-    m.box('Sign', lo, hi, {'front': bolt, 'all': smooth('safety', 0.5)})
-
-
 def small():
     sh = Sheet('Pole_Small', DIR + 'Pole_Small_Texture.png')
     m = Model('Pole_Small', sh)
@@ -67,10 +59,10 @@ def small():
     cylinder(m, 'ShaftTop', 'y', (0, 0, 0), 4.5, 69.7, 118, ramp='white', v=0.46, n=8)
     m.box('Arm', (-14, 111, -3), (14, 115.5, 3), smooth('char', 0.44))
     insulators(m, p, 115.5)
-    sign(m, (-4, 48, 5), (4, 58, 6.4))
+    warning(m, (0, 53, 5.6), 11)
     device(IDS['POLE'], 'Pole', 'Small Pole', 'Holds a hanging line for one phase. Cables join at its foot. Use a line reel on one pole, then on the next.',
            m, [(IRON, 2), (ROCK, 1)], size=(1, 4, 1), heavy=True, params=p,
-           boxes=[((-16, 0, -16), (16, 25, 16)), ((-6, 25, -6), (6, 111, 6)), ((-14, 111, -4), (14, 127.5, 4))])
+           boxes=[((-7, 0, -7), (7, 118, 7))])
 
 
 def large():
@@ -108,10 +100,10 @@ def large():
         m.box('Tie', (s * (x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - 1, -1), (s * (x0 + x1) / 2 + w / 2, (y0 + y1) / 2 + 1, 1), steel,
               rot=('z', s * math.degrees(math.atan2(y1 - y0, x1 - x0))), key='Tie')
     insulators(m, p, 162)
-    sign(m, (-5, 60, half(66) + 1), (5, 72, half(66) + 2.4))
+    warning(m, (0, 66, half(60) + 1.8), 15)
     device('HyTech_Pole_Large', 'Pole', 'Large Pole', 'A lattice mast that holds a hanging three-phase line. Cables join at its foot. Use a three-phase line reel on one pole, then on the next.',
            m, [(IRON, 6), (ROCK, 2)], size=(1, 6, 1), heavy=True, params=p,
-           boxes=[((-16, 0, -16), (16, 26, 16)), ((-12, 26, -12), (12, 100, 12)), ((-9, 100, -9), (9, 191.5, 9)), ((-16, 161, -4), (16, 168, 4))])
+           boxes=[((-10, 0, -10), (10, 191, 10))])
 
 
 def wall():
@@ -126,7 +118,7 @@ def wall():
     m.box('Arm', (-13.5, 19, 2), (13.5, 22.5, 8.2), smooth('iron', 0.55))
     insulators(m, p, 22.5)
     device('HyTech_Pole_Wall', 'Pole', 'Wall Bracket', 'Holds a hanging line for one phase on a wall, facing you as you place it. Cables join on its sides, front and back.',
-           m, [(IRON, 1), (ROCK, 1)], heavy=True, params=p, boxes=[((-14, 2, -16), (14, 31, 9)), ((-16, 11, -5), (16, 21, 16))])
+           m, [(IRON, 1), (ROCK, 1)], heavy=True, params=p, boxes=[((-14, 3, -16), (14, 24, 9))])
 
 
 def define():

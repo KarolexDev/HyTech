@@ -70,9 +70,9 @@ public enum ElementKind {
      */
     TANK("Tank", Domain.WATER, Ids.TANK, Shape.REGION, "any face touching a water port",
             Map.of("area", 1.0, "burstHead", 15.0), List.of()),
-    /** Inline valve: resistance r / open (open = 1, 0.1, 0); closed is no flow. */
+    /** Inline valve: resistance r / open (open = 1, 0.3, 0.1, 0.03, 0); closed is no flow. */
     VALVE("Valve", Domain.WATER, Ids.VALVE, Shape.DEVICE, "WEST, EAST: water (vertical = 1: DOWN, UP)",
-            Map.of("r", 0.01, "open", 1.0, "vertical", 0.0), List.of("Open", "Half", "Closed"), "open", 1.0, 0.1, 0.0),
+            Map.of("r", 0.01, "open", 1.0, "vertical", 0.0), List.of("Open", "Q3", "Half", "Q1", "Closed"), "open", 1.0, 0.3, 0.1, 0.03, 0.0),
     /**
      * Pump: raises the head from port "in" to port "out" by `head` when on, behind resistance r.
      * It cannot suck air: no flow while the head at "in" is below the inlet.
@@ -114,6 +114,16 @@ public enum ElementKind {
      */
     FLOAT_SWITCH("FloatSwitch", Domain.ELECTRIC, Ids.FLOAT_SWITCH, Shape.DEVICE, "WEST, EAST: wire, DOWN: water \"sense\"",
             Map.of(), List.of("Open", "Closed")),
+    /**
+     * Boiler: a closed vessel of `volume` L between two water ports, like a vat of one block that also has a temperature.
+     * While it is `on` and has run time (fuel, see HAND_CRANK) it heats its water with `heat` W; it loses `loss` W/K to the
+     * surroundings at 23 degrees C; water flowing in arrives at 15 degrees C, water flowing out takes its heat along and is
+     * not tracked further. It stops heating at 100 degrees C and when it is less than a tenth full (dry-run protection);
+     * no steam yet. Stored: volume, temperature, run time. Values: "volume", "level", "temperature" (degrees C), "fuel"
+     * (s), "maxFuel", "on", "burning", "power" (W into the water), "pressure". Look On while it burns.
+     */
+    BOILER("Boiler", Domain.WATER, Ids.BOILER, Shape.DEVICE, "WEST, EAST: water",
+            Map.of("area", 1.0, "volume", 800.0, "burstHead", 40.0, "heat", 200000.0, "loss", 40.0, "maxFuel", 1200.0, "on", 1.0), List.of("Off", "On")),
     /**
      * Water turbine with generator. Water side, from "in" to "out": inductor `inertia` (the rotor)
      * and resistance r + friction. Electric side: EMF = emfPerFlow Q behind rInternal, RMS AC of
@@ -202,10 +212,10 @@ public enum ElementKind {
      */
     HAND_CRANK("HandCrank", Domain.ELECTRIC, Ids.HAND_CRANK, Shape.DEVICE, "WEST: wire \"minus\", EAST: wire \"plus\"",
             Map.of("volts", 12.0, "rInternal", 1.0, "maxFuel", 20.0), List.of("Off", "On")),
-    /** Fuel-burning generator: an AC source while it has run time (see HAND_CRANK), whatever the load. Explodes above maxPower. */
+    /** Fuel-burning generator: an AC source while it is `on` (the player's start/stop) and has run time (see HAND_CRANK), whatever the load. Explodes above maxPower. */
     COMBUSTION_GENERATOR("CombustionGenerator", Domain.ELECTRIC, Ids.COMBUSTION_GENERATOR, Shape.DEVICE,
             "WEST, EAST, NORTH, SOUTH: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
-            Map.of("volts", 120.0, "rInternal", 0.3, "freq", 50.0, "maxFuel", 1200.0, "maxPower", 6000.0, "phases", 1.0), List.of("Off", "On")),
+            Map.of("volts", 120.0, "rInternal", 0.3, "freq", 50.0, "maxFuel", 1200.0, "maxPower", 6000.0, "phases", 1.0, "on", 1.0), List.of("Off", "On")),
     /**
      * Battery (DC): U = emptyVolts + (fullVolts - emptyVolts) charge / capacity behind rInternal,
      * from "minus" to "plus". Empty: it only charges; full: it only discharges. Explodes above
@@ -289,7 +299,17 @@ public enum ElementKind {
             Map.of("phases", 1.0), List.of()),
     /** A line hung between two poles: resistance r per m and conductor. It has no blocks; its ports are its ends. */
     LINE("Line", Domain.ELECTRIC, null, Shape.CHAIN, "both ends: \"1L1\" ... \"1N\", \"2L1\" ... \"2N\"",
-            Map.of("r", 0.0005, "length", 1.0, "phases", 1.0, "maxCurrent", 800.0), List.of());
+            Map.of("r", 0.0005, "length", 1.0, "phases", 1.0, "maxCurrent", 800.0), List.of()),
+    /**
+     * Switch or push button on the side of a block with a wire or cable inside ({@link Ids#WALL_SWITCH}): no ports of its
+     * own; the block graph cuts the embedded wire open while it is Off. button = 1: springs back to Off after a second.
+     */
+    WALL_SWITCH("WallSwitch", Domain.ELECTRIC, Ids.WALL_SWITCH, Shape.DEVICE, "none", Map.of("on", 0.0, "button", 0.0), List.of("Off", "On"), "on", 0.0, 1.0),
+    /**
+     * A handheld multimeter between two ports of other elements (see {@link GridEdit.Measure}). Never in the block graph,
+     * never saved.
+     */
+    METER("Meter", Domain.ELECTRIC, null, Shape.DEVICE, "none", Map.of(), List.of());
 
     /** How blocks of this kind group into elements. */
     public enum Shape { CHAIN, REGION, DEVICE }

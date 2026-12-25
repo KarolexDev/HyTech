@@ -1048,6 +1048,24 @@ class BlockGraphTest {
     }
 
     @Test
+    void aMachineWithBigPortsHasOneWaterPortPerSide() {
+        view.device(ElementKind.GENERATOR, p(0, 0, 0), new Orientation(1, 0, 0), 7, 3, 3).params(p(0, 0, 0), Map.of("bigPort", 1.0, "phases", 3.0));
+        view.device(ElementKind.VAT, p(20, 0, 0), Orientation.NONE, 3, 3, 3).params(p(20, 0, 0), Map.of("bigPort", 1.0));
+        for (int x = 19; x <= 23; x++) for (int z = -1; z <= 3; z++) for (int y = 0; y <= 3; y++)
+            if (view.covering(p(x, y, z)) == null) view.open(PIPE, p(x, y, z));
+        update(view.blocks.keySet().toArray(BlockPos[]::new));
+        List<PortSpec> water = graph.elementAt(p(0, 0, 0)).ports().stream().filter(q -> q.conductor() == Conductor.WATER).toList();
+        assertEquals(2, water.size());
+        Orientation o = new Orientation(1, 0, 0);
+        Face in = o.toWorld(WEST), side = o.toWorld(SOUTH);
+        assertEquals(p(side.dx, 0, side.dz), water.get(0).block(), "the middle of the lowest row");
+        assertEquals(in, water.get(0).face());
+        assertEquals(Set.of(p(20, 0, 1), p(22, 0, 1), p(21, 0, 0), p(21, 0, 2)),
+                new HashSet<>(graph.elementAt(p(20, 0, 0)).ports().stream().map(PortSpec::block).toList()));
+        assertEquals(4, graph.elementAt(p(20, 0, 0)).ports().size());
+    }
+
+    @Test
     void chosenPhasesSurviveSaving() throws IOException {
         view.device(ElementKind.COMBUSTION_GENERATOR, p(0, 0, 0), Orientation.NONE).params(p(0, 0, 0), Map.of("phases", 3.0));
         cable(1, p(0, 0, -1));
@@ -1199,7 +1217,7 @@ class BlockGraphTest {
     @Test
     void everyDeviceHasItsPortsInTheKindsOrder() {
         for (ElementKind k : ElementKind.values()) {
-            if (k.shape != ElementKind.Shape.DEVICE) continue;
+            if (k.shape != ElementKind.Shape.DEVICE || k == ElementKind.WALL_SWITCH || k == ElementKind.METER) continue; // these have none
             List<PortLayout.LocalPort> ports = PortLayout.of(k);
             assertFalse(ports.isEmpty(), k.id);
             Set<String> seen = new HashSet<>();
@@ -1211,6 +1229,7 @@ class BlockGraphTest {
                     assertTrue(faces.add(lp.face() + "/" + lp.conductor()), k.id + " with " + n + " phases has two " + lp);
             }
         }
+        assertTrue(PortLayout.of(ElementKind.WALL_SWITCH).isEmpty() && PortLayout.of(ElementKind.METER).isEmpty());
         assertEquals(6, PortLayout.of(ElementKind.SPRING).size());
         assertEquals(5, PortLayout.of(ElementKind.GROUND).size());
         assertFalse(PortLayout.of(ElementKind.DRAIN).stream().anyMatch(lp -> lp.face() == Face.DOWN));

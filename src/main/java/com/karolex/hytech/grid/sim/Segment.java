@@ -122,8 +122,16 @@ final class Segment {
         }
     }
 
+    /** A watched variable at the states y (with their closing 1). */
+    double value(int var, double[] y) {
+        int k = index[var];
+        double s = c0[k];
+        for (int i = 0; i < n; i++) s += cx[k + i * mon.length] * y[i];
+        return s;
+    }
+
     /** The largest rate of the stored quantities at y. */
-    private double rate(double[] y) {
+    double rate(double[] y) {
         double r = 0;
         for (int i = 0; i < n; i++) {
             double s = 0;

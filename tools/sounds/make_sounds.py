@@ -2,7 +2,7 @@
 
 Every sound is built from numpy noise, sinusoids and filters with fixed seeds, so a run always
 writes the same files. The script writes 32-bit float WAVs to a scratch folder, encodes them with
-ffmpeg (libvorbis, mono, 48 kHz, 96 kbit/s like the game's own sounds) into
+ffmpeg (libvorbis, mono, 48 kHz, 96 kbit/s, the hums at the best quality, like the game's own sounds) into
 src/main/resources/Common/Sounds/HyTech/, and with --json also writes the SoundEvent JSON
 files into src/main/resources/Server/Audio/SoundEvents/HyTech/.
 
@@ -100,6 +100,15 @@ def wrap_metrics(x: np.ndarray) -> tuple[float, float]:
     others = np.concatenate([e[: n // 2 - 4 * w], e[n // 2 + 4 * w:]])
     burst = seam / max(np.percentile(others, 99.5), 1e-20)
     return float(jump), float(burst)
+
+
+def wrap_click(x: np.ndarray) -> float:
+    """What the seam of a loop adds above 2 kHz (in 2 ms around it), in dB relative to the whole loop. For pure tones, where
+    wrap_metrics compares the seam with next to nothing."""
+    n, w = len(x), int(0.002 * SR)
+    y = np.tile(np.roll(np.asarray(x, dtype=np.float64), n // 2), 2)
+    y = sosfilt(butter(4, 2000, btype="highpass", fs=SR, output="sos"), y)[n:]
+    return float(20 * np.log10(rms(y[n // 2 - w // 4: n // 2 + 3 * w // 4]) / rms(x) + 1e-12))
 
 
 # =============================================================================== building blocks
@@ -255,48 +264,33 @@ def finish_loop(x: np.ndarray) -> np.ndarray:
 
 
 # =============================================================================== loops
-def make_generator(variant: str, rng: np.random.Generator) -> np.ndarray:
-    """Turbine generator: rotor whir (band noise modulated at the shaft rate) plus electrical hum
-    at twice the shaft rate with a few harmonics; Fast adds a faint slot whine."""
-    p = {
-        "Slow": dict(rot=22.5, harm=[1.0, 0.28, 0.10, 0.04], hum=0.45, whir=0.60, rumble=0.55,
-                     brush=0.03, whine=0.0, am=0.45, bright=1300.0),
-        "Normal": dict(rot=25.0, harm=[1.0, 0.85, 0.30, 0.18, 0.08, 0.04], hum=0.85, whir=0.55,
-                       rumble=0.45, brush=0.05, whine=0.0, am=0.55, bright=1900.0),
-        "Fast": dict(rot=35.0, harm=[1.0, 0.95, 0.40, 0.25, 0.12, 0.07, 0.04], hum=0.90, whir=0.65,
-                     rumble=0.40, brush=0.07, whine=0.075, am=0.60, bright=2600.0),
+def make_hum(variant: str, rng: np.random.Generator) -> np.ndarray:
+    """Generator hum: a base tone with a few harmonics and nothing else, no noise. Each partial is a close pair that beats
+    once in the loop, so that it lives a little. At nominal speed (50 Hz current) the game plays it 6 semitones higher:
+    the base tones are then 150, 100 and 50 Hz, so machines of all sizes sound together in tune."""
+    f0, amps = {
+        "Small": (106.0, [1.0, 0.42, 0.20, 0.10, 0.05, 0.02]),
+        "Medium": (70.75, [1.0, 0.62, 0.34, 0.20, 0.11, 0.06, 0.03]),
+        "Large": (35.25, [0.75, 1.0, 0.72, 0.52, 0.30, 0.24, 0.15, 0.10, 0.06, 0.04, 0.02]),
     }[variant]
-    n = int(4.0 * SR)  # 4 s loop: 0.25 Hz grid, every frequency below is a multiple of it
+    n = int(4.0 * SR)  # 4 s loop: 0.25 Hz grid
     t = secs(n)
-    rot = p["rot"]
-    f_hum = 2 * rot
+    y = np.zeros(n)
+    for k, a in enumerate(amps, start=1):
+        f = k * f0
+        y += a * (np.sin(2 * np.pi * f * t + rng.uniform(0, 2 * np.pi)) + 0.10 * np.sin(2 * np.pi * (f + 0.25) * t + rng.uniform(0, 2 * np.pi)))
+    return finish_loop(y * (1 + 0.03 * plfo(rng, n, 1.0)))
 
-    # electrical hum: harmonics, slight saturation (adds the odd partials that small speakers
-    # can still reproduce), slow periodic wobble
-    hum = harmonics(n, f_hum, np.array(p["harm"]), rng.uniform(0, 2 * np.pi, len(p["harm"])))
-    hum = np.tanh(1.4 * hum / np.max(np.abs(hum)))
-    hum *= 1 + 0.06 * plfo(rng, n, 1.5)
 
-    # rotor whir: warm band noise, amplitude-modulated at the shaft rate and its 2nd harmonic
-    whir = pnoise(rng, n, mag_mul(mag_band(180, p["bright"], 2), mag_tilt(-2.0)))
-    am = 1 + p["am"] * np.cos(2 * np.pi * rot * t) + 0.3 * p["am"] * np.cos(2 * np.pi * 2 * rot * t + 1.1)
-    whir *= np.maximum(am, 0.05) * (1 + 0.12 * plfo(rng, n, 1.0))
-
-    # low rumble of the shaft and housing
-    rumble = pnoise(rng, n, mag_band(35, 220, 2)) * (1 + 0.3 * np.cos(2 * np.pi * rot * t + 0.4))
-
-    # brush/commutator hiss, gated at 8 segments per revolution
-    brush = pnoise(rng, n, mag_band(3000, 9000, 2)) * (0.6 + 0.4 * np.cos(2 * np.pi * 8 * rot * t)) ** 2
-
-    y = (p["hum"] * hum / rms(hum) + p["whir"] * whir / rms(whir)
-         + p["rumble"] * rumble / rms(rumble) + p["brush"] * brush / rms(brush))
-
-    if p["whine"]:
-        f_w = 30 * rot  # slot harmonic: 1050 Hz at 35 Hz shaft speed
-        ph = 2 * np.pi * f_w * t + (3.0 / 0.5) * np.sin(2 * np.pi * 0.5 * t)  # 3 Hz vibrato at 0.5 Hz
-        whine = (np.sin(ph) + 0.25 * np.sin(2 * ph)) * (1 + 0.3 * plfo(rng, n, 0.75))
-        y += p["whine"] * whine / rms(whine)
-    return finish_loop(y)
+def make_high_voltage(rng: np.random.Generator) -> np.ndarray:
+    """Corona near a high-voltage line: a thin 100 Hz buzz and a faint crackle that comes twice per period of the mains."""
+    n = int(4.0 * SR)
+    t = secs(n)
+    k = np.arange(1, 31)
+    buzz = harmonics(n, 100.0, k ** -0.6 * mag_band(220, 1600, 1)(k * 100.0), rng.uniform(0, 2 * np.pi, len(k)))
+    buzz *= 1 + 0.12 * plfo(rng, n, 4.0)
+    fizz = pnoise(rng, n, mag_band(2200, 6500, 2)) * ((1 + np.cos(2 * np.pi * 100 * t)) / 2) ** 3 * (1 + 0.5 * plfo(rng, n, 6.0))
+    return finish_loop(buzz / rms(buzz) + 0.16 * fizz / rms(fizz))
 
 
 def make_pump(rng: np.random.Generator) -> np.ndarray:
@@ -414,10 +408,9 @@ def make_siren(rng: np.random.Generator) -> np.ndarray:
 
 
 def make_wind_turbine(rng: np.random.Generator) -> np.ndarray:
-    """Three blades passing the pole (one soft swish per second), a slow wooden gear
-    hum and wind around the tower."""
+    """Three blades passing the pole (one soft swish per second), two creaks of the shaft and wind around the tower. The
+    generator's hum is a sound of its own."""
     n = int(6.0 * SR)
-    t = secs(n)
     y = np.zeros(n)
     blades = 6
     for i in range(blades):
@@ -431,9 +424,7 @@ def make_wind_turbine(rng: np.random.Generator) -> np.ndarray:
         sw = env * (lo / rms(lo) + 0.7 * smoothstep((x - 0.2) / 0.35) * smoothstep((0.95 - x) / 0.4) * hi / rms(hi))
         add_at(y, sw * (1.0 if i % 3 == 0 else rng.uniform(0.78, 0.92)), s, wrap=True)
     wind = pnoise(rng, n, mag_mul(mag_band(90, 700, 2), mag_tilt(-3))) * (1 + 0.35 * plfo(rng, n, 0.8))
-    hum = harmonics(n, 48.0, np.array([0.7, 1.0, 0.45, 0.25, 0.1]), rng.uniform(0, 2 * np.pi, 5))
-    hum *= 1 + 0.25 * np.cos(2 * np.pi * t + 0.8) + 0.08 * plfo(rng, n, 2.0)
-    y = y / rms(y) + 0.35 * wind / rms(wind) + 0.28 * hum / rms(hum)
+    y = y / rms(y) + 0.35 * wind / rms(wind)
     for c in (0.31, 0.83):  # the shaft creaks a little
         add_at(y, 0.45 * creak(rng, rng.uniform(210, 260), 0.35), int(c * n), wrap=True)
     return finish_loop(y)
@@ -484,27 +475,18 @@ def make_water_wheel(rng: np.random.Generator) -> np.ndarray:
 
 
 def make_engine(rng: np.random.Generator) -> np.ndarray:
-    """Small one-cylinder engine: nine puffs per second out of a short iron chimney, tappets,
-    a flywheel wobble and the generator's hum."""
+    """Four-cylinder generator set in its canopy: soft low beats, one a little stronger each round, over the generator's
+    hum. 18 beats per second here, 25 at nominal speed (6 semitones up)."""
     n = int(4.0 * SR)
-    t = secs(n)
     y = np.zeros(n)
-    fires = 36
-    for i in range(fires):
-        s = int(i * n / fires + rng.uniform(-0.0025, 0.0025) * SR)
-        a = rng.uniform(0.86, 1.06) * (1.0 if i % 2 == 0 else 0.8)
-        add_at(y, ring(rng.uniform(70, 76), 0.030, 0.2, amp=a, glide=-0.3, attack=0.002), s, wrap=True)
-        add_at(y, ring(rng.uniform(180, 196), 0.020, 0.12, amp=0.45 * a, glide=-0.15, attack=0.001), s, wrap=True)
-        add_at(y, burst(rng, 0.09, 0.018, sos_bp(200, 1100), amp=0.55 * a), s, wrap=True)  # the puff
-        for d, f in ((0.036, 2150), (0.071, 1750)):  # tappets
-            k = s + int((d + rng.uniform(-0.001, 0.001)) * SR)
-            add_at(y, ring(f * rng.uniform(0.98, 1.02), 0.006, 0.03, amp=0.10 * a), k, wrap=True)
-            add_at(y, burst(rng, 0.006, 0.0015, sos_bp(1500, 5000), amp=0.07 * a), k, wrap=True)
-    intake = pnoise(rng, n, mag_band(250, 1500, 2)) * (0.5 + 0.5 * np.cos(2 * np.pi * 9 * t + 2.4)) ** 2
-    rumble = pnoise(rng, n, mag_band(40, 200, 2)) * (1 + 0.3 * np.cos(2 * np.pi * 4.5 * t))
-    hum = harmonics(n, 54.0, np.array([0.5, 1.0, 0.3, 0.3, 0.1]), rng.uniform(0, 2 * np.pi, 5))
-    y = y / rms(y) + 0.20 * intake / rms(intake) + 0.18 * rumble / rms(rumble) + 0.18 * hum / rms(hum)
-    return finish_loop(y)
+    beats = 72
+    for i in range(beats):
+        s = int(round(i * n / beats + rng.uniform(-0.0006, 0.0006) * SR))
+        a = (1.0, 0.82, 0.92, 0.78)[i % 4] * rng.uniform(0.96, 1.04)
+        for f, d, g in ((54, 0.030, 1.0), (108, 0.022, 0.75), (198, 0.013, 0.45), (396, 0.007, 0.16)):
+            add_at(y, ring(f, d, amp=g * a, attack=0.0025), s, wrap=True)
+    hum = harmonics(n, 72.0, np.array([1.0, 0.6, 0.3, 0.15]), rng.uniform(0, 2 * np.pi, 4))
+    return finish_loop(y / rms(y) + 0.45 * hum / rms(hum))
 
 
 def make_tesla(rng: np.random.Generator) -> np.ndarray:
@@ -669,50 +651,53 @@ def make_burst(rng: np.random.Generator) -> np.ndarray:
 
 
 def make_valve(rng: np.random.Generator) -> np.ndarray:
-    """Hand wheel turning: a short metal squeak with stick-slip grain over a rumble of threads,
-    then a soft clunk as the valve seats (~0.55 s)."""
-    n = int(0.55 * SR)
+    """A valve's handle turns within 0.4 s, as in its animation: metal gliding on a greased thread, quickest in the middle,
+    a few soft detents, then it comes to rest with a dull tock. Nothing rings or squeaks."""
+    n = int(0.5 * SR)
     y = np.zeros(n)
-    s0 = int(0.02 * SR)
-    length = rng.uniform(0.22, 0.30)
-    m = int(length * SR)
-    tm = secs(m)
-    f0 = rng.uniform(520, 700)
-    wobble = sosfilt(sos_lp(12), rng.standard_normal(m)) * 2
-    f = f0 * (1 + 0.08 * np.sin(np.pi * tm / length) + 0.03 * wobble)
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    sq = sum(k ** -1.2 * np.sin(k * ph) for k in range(1, 9))
-    grab = 1 + 0.3 * np.sin(2 * np.pi * rng.uniform(30, 40) * tm)
-    swell = np.abs(sosfilt(sos_lp(10), rng.standard_normal(m)))
-    swell = 0.4 + swell / np.max(swell)
-    sq *= np.sin(np.pi * tm / length) ** 0.7 * grab * swell
-    sq = sosfilt(sos_bp(500, 5000), sq)
-    sq = sosfilt(sos_lp(5000, 2), sq + 0.8 * sosfilt(sos_bp(1700, 2200, 1), sq))
-    add_at(y, 0.30 * sq / np.max(np.abs(sq)), s0, wrap=False)
-    threads = sosfilt(sos_bp(150, 900), rng.standard_normal(m)) * (0.6 + 0.4 * np.cos(2 * np.pi * 28 * tm))
-    threads *= np.sin(np.pi * tm / length) ** 0.5
-    add_at(y, 0.20 * threads / np.max(np.abs(threads)), s0, wrap=False)
-    tc = s0 + m + int(0.03 * SR)
-    add_at(y, ring(110, 0.04, 0.2, amp=0.8, glide=-0.2, attack=0.0015), tc, wrap=False)
-    add_at(y, burst(rng, 0.03, 0.008, sos_bp(300, 1500), amp=0.6), tc, wrap=False)
-    add_at(y, ring(rng.uniform(1250, 1450), 0.05, amp=0.12), tc, wrap=False)
+    m = int(0.37 * SR)
+    x = np.arange(m) / m
+    speed = np.sin(np.pi * x)
+    glide = sosfilt(sos_bp(260, 1500), rng.standard_normal(m)) * speed ** 1.5
+    add_at(y, 0.30 * glide / np.max(np.abs(glide)), 0, wrap=False)
+    for c in (0.20, 0.36, 0.50, 0.64, 0.80):
+        s, a = int((c + rng.uniform(-0.02, 0.02)) * m), rng.uniform(0.16, 0.26)
+        add_at(y, burst(rng, 0.006, 0.0014, sos_bp(500, 2600), amp=a), s, wrap=False)
+        add_at(y, ring(rng.uniform(520, 640), 0.007, amp=0.8 * a, attack=0.0008), s, wrap=False)
+    s = int(0.375 * SR)
+    add_at(y, burst(rng, 0.012, 0.003, sos_bp(300, 2200), amp=0.62), s, wrap=False)
+    add_at(y, ring(rng.uniform(205, 235), 0.016, amp=0.55, attack=0.001), s, wrap=False)
+    add_at(y, ring(rng.uniform(820, 920), 0.008, amp=0.25), s, wrap=False)
     return finish_oneshot(y, fade=0.04)
 
 
-def make_click(rng: np.random.Generator) -> np.ndarray:
-    """Toggle switch: a light tick, then about 28 ms later the main clack (~0.13 s)."""
-    n = int(0.13 * SR)
+def make_click(rng: np.random.Generator, on: bool | None = None, body: float = 1.0) -> np.ndarray:
+    """One dry mechanical click, over within 60 ms: the spring lets go (a tiny tick), then the contact lands. On lands a
+    little brighter and harder, off lower and softer; None is the detent of a dial. body: pitch of the case, smaller = heavier."""
+    n = int(0.09 * SR)
     y = np.zeros(n)
-    a = int(0.004 * SR)
-    add_at(y, burst(rng, 0.002, 0.0004, sos_hp(2000), amp=0.45), a, wrap=False)
-    add_at(y, ring(rng.uniform(3000, 3600), 0.006, amp=0.30), a, wrap=False)
-    add_at(y, ring(rng.uniform(4900, 5400), 0.003, amp=0.18), a, wrap=False)
-    b = a + int(rng.uniform(0.022, 0.034) * SR)
-    add_at(y, burst(rng, 0.004, 0.0008, sos_bp(700, 5000), amp=0.9), b, wrap=False)
-    add_at(y, ring(rng.uniform(1600, 1900), 0.012, amp=0.55), b, wrap=False)
-    add_at(y, ring(rng.uniform(2500, 2800), 0.008, amp=0.32), b, wrap=False)
-    add_at(y, ring(rng.uniform(350, 410), 0.015, amp=0.35, attack=0.0008), b, wrap=False)
+    a = int(0.003 * SR)
+    lift = {True: 1.12, False: 0.88, None: 1.0}[on] * body
+    gap = {True: 0.011, False: 0.017, None: 0.005}[on] / body ** 0.5
+    add_at(y, burst(rng, 0.002, 0.0003, sos_hp(1800), amp=0.28), a, wrap=False)
+    b = a + int(gap * rng.uniform(0.9, 1.1) * SR)
+    add_at(y, burst(rng, 0.004, 0.0007, sos_bp(600 * lift, 4600 * lift), amp=0.9), b, wrap=False)
+    add_at(y, ring(rng.uniform(1650, 1800) * lift, 0.0035, amp=0.40), b, wrap=False)
+    add_at(y, ring(rng.uniform(430, 480) * lift, 0.0060, amp=0.45, attack=0.0005), b, wrap=False)
     return finish_oneshot(y, fade=0.02)
+
+
+def make_breaker(rng: np.random.Generator, on: bool) -> np.ndarray:
+    """A breaker's lever thrown by hand: the click of a switch, only heavier, with the thud of the big contacts in their case."""
+    n = int(0.16 * SR)
+    y = np.zeros(n)
+    click = make_click(rng, on, body=0.62)
+    add_at(y, click / np.max(np.abs(click)), 0, wrap=False)
+    b = int((0.019 if on else 0.027) * SR)
+    add_at(y, ring(150 if on else 125, 0.016, amp=0.70, glide=-0.2, attack=0.001), b, wrap=False)
+    add_at(y, burst(rng, 0.014, 0.0035, sos_bp(250, 1600), amp=0.55), b, wrap=False)
+    add_at(y, ring(rng.uniform(300, 330), 0.010, amp=0.35, attack=0.0008), b, wrap=False)
+    return finish_oneshot(y, fade=0.04)
 
 
 def make_trip(rng: np.random.Generator) -> np.ndarray:
@@ -874,6 +859,7 @@ class Sfx:
     loop_len: float = 4.0                     # loop period in seconds (loops only; checked)
     layer_volume: float | None = None         # layer Volume (dB); default -10 for loops, -4 otherwise
     design: str = ""
+    steps: bool = False                       # one event per semitone, id + _00 .. _24 (see step_json)
 
     def __post_init__(self) -> None:
         if self.layer_volume is None:
@@ -885,12 +871,16 @@ class Sfx:
 
 
 SOUNDS: list[Sfx] = [
-    Sfx("SFX_HyTech_Generator_Slow_Loop", ["Generator_Slow_Loop"], lambda r: make_generator("Slow", r), True,
-        -45.0, 3, 16, 4, design="22.5 Hz rotor whir, 45 Hz hum with weak harmonics, quiet"),
-    Sfx("SFX_HyTech_Generator_Normal_Loop", ["Generator_Normal_Loop"], lambda r: make_generator("Normal", r), True,
-        -41.0, 3, 16, 4, design="25 Hz rotor whir, clear 50/100 Hz hum, brush hiss"),
-    Sfx("SFX_HyTech_Generator_Fast_Loop", ["Generator_Fast_Loop"], lambda r: make_generator("Fast", r), True,
-        -38.0, 3, 16, 4, design="35 Hz rotor whir, 70/140 Hz hum, faint 1050 Hz slot whine"),
+    Sfx("SFX_HyTech_Hum_Small", ["Hum_Small_Loop"], lambda r: make_hum("Small", r), True,
+        -44.0, 2, 14, 6, steps=True, design="106 Hz and five harmonics"),
+    Sfx("SFX_HyTech_Hum_Medium", ["Hum_Medium_Loop"], lambda r: make_hum("Medium", r), True,
+        -40.0, 3, 20, 6, steps=True, design="70.75 Hz and six harmonics"),
+    Sfx("SFX_HyTech_Hum_Large", ["Hum_Large_Loop"], lambda r: make_hum("Large", r), True,
+        -36.0, 5, 30, 6, steps=True, design="35.25 Hz and ten harmonics, strongest at 70 Hz"),
+    Sfx("SFX_HyTech_Hum_Engine", ["Hum_Engine_Loop"], make_engine, True,
+        -37.0, 4, 24, 4, steps=True, design="18 soft beats per second of four cylinders, 72 Hz hum"),
+    Sfx("SFX_HyTech_High_Voltage_Loop", ["High_Voltage_Loop"], make_high_voltage, True,
+        -47.0, 1.5, 8, 3, design="thin 100 Hz buzz with a faint crackle"),
     Sfx("SFX_HyTech_Pump_Loop", ["Pump_Loop"], make_pump, True,
         -40.0, 3, 14, 6, pitch=(-1.0, 1.0), min_volume=-1.0,
         design="3.5 Hz piston thumps with valve clacks, water surges and bubbles"),
@@ -913,11 +903,29 @@ SOUNDS: list[Sfx] = [
         -21.0, 8, 36, 4, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=0.0,
         design="metal crack with pipe ringing and thud, water splash, spray and droplets"),
     Sfx("SFX_HyTech_Valve_Turn", ["Valve_Turn_01", "Valve_Turn_02", "Valve_Turn_03"], make_valve, False,
-        -29.0, 4, 16, 4, pitch=(-1.5, 1.5), min_volume=-1.5,
-        design="short stick-slip metal squeak over thread rumble, soft seating clunk"),
+        -31.0, 4, 16, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
+        design="greased glide with soft detents for 0.37 s, dull tock at rest"),
     Sfx("SFX_HyTech_Switch_Click", ["Switch_Click_01", "Switch_Click_02", "Switch_Click_03"], make_click, False,
-        -29.0, 3, 14, 6, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
-        design="light tick, then the main clack ~28 ms later"),
+        -35.0, 3, 14, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="one detent of a dial"),
+    Sfx("SFX_HyTech_Switch_On", ["Switch_On_01", "Switch_On_02", "Switch_On_03"], lambda r: make_click(r, True), False,
+        -32.5, 3, 14, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="tick, 11 ms later a bright dry clack"),
+    Sfx("SFX_HyTech_Switch_Off", ["Switch_Off_01", "Switch_Off_02", "Switch_Off_03"], lambda r: make_click(r, False), False,
+        -33.5, 3, 14, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="tick, 17 ms later a lower clack"),
+    Sfx("SFX_HyTech_Button_On", ["Button_On_01", "Button_On_02"], lambda r: make_click(r, True, 1.35), False,
+        -34.0, 3, 12, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="small light click"),
+    Sfx("SFX_HyTech_Button_Off", ["Button_Off_01", "Button_Off_02"], lambda r: make_click(r, False, 1.35), False,
+        -36.0, 3, 12, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="the same, lower and softer, as it springs back"),
+    Sfx("SFX_HyTech_Breaker_On", ["Breaker_On_01", "Breaker_On_02", "Breaker_On_03"], lambda r: make_breaker(r, True), False,
+        -27.0, 4, 18, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="heavy click with a 150 Hz thud"),
+    Sfx("SFX_HyTech_Breaker_Off", ["Breaker_Off_01", "Breaker_Off_02", "Breaker_Off_03"], lambda r: make_breaker(r, False), False,
+        -28.0, 4, 18, 6, pitch=(-0.5, 0.5), min_volume=-1.0, layer_volume=-2.0,
+        design="heavy click, lower, with a 125 Hz thud"),
     Sfx("SFX_HyTech_Breaker_Trip", ["Breaker_Trip_01", "Breaker_Trip_02", "Breaker_Trip_03"], make_trip, False,
         -25.0, 5, 20, 6, pitch=(-1.5, 1.5), min_volume=-1.5, layer_volume=-2.0,
         design="spring snap with metallic ping, heavier clack ~60 ms later, small bounce"),
@@ -929,13 +937,10 @@ SOUNDS: list[Sfx] = [
         design="mechanical siren, 410-710 Hz wail every 2 s, tin horn resonance, rotor breath"),
     Sfx("SFX_HyTech_Wind_Turbine_Loop", ["Wind_Turbine_Loop"], make_wind_turbine, True,
         -42.0, 6, 28, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
-        design="one blade swish per second, 48/96 Hz gear hum, wind, two shaft creaks"),
+        design="one blade swish per second, wind, two shaft creaks"),
     Sfx("SFX_HyTech_Water_Wheel_Loop", ["Water_Wheel_Loop"], make_water_wheel, True,
         -40.0, 4, 20, 4, pitch=(-1.0, 1.0), min_volume=-1.0, loop_len=6.0,
         design="paddle splashes with wooden thuds (1.33 per second), run-off drops, axle creaks"),
-    Sfx("SFX_HyTech_Engine_Loop", ["Engine_Loop"], make_engine, True,
-        -36.0, 4, 24, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
-        design="one-cylinder putter at 9 Hz, exhaust puffs, tappets, 54/108 Hz hum"),
     Sfx("SFX_HyTech_Tesla_Loop", ["Tesla_Loop"], make_tesla, True,
         -35.0, 5, 28, 4, pitch=(-0.7, 0.7), min_volume=-1.0,
         design="100 Hz spark gap, seven swelling arcs per loop with snaps and crackle"),
@@ -971,6 +976,8 @@ def event_json(s: Sfx) -> dict:
     if s.loop:
         rnd["MaxStartOffset"] = s.loop_len  # many emitters must not phase against each other
         layer["Looping"] = True
+        if s.steps:
+            layer["FadeIn"] = STEP_FADE
     elif len(s.files) > 1:
         layer["RoundRobinHistorySize"] = 1
     ev: dict = {
@@ -988,12 +995,35 @@ def event_json(s: Sfx) -> dict:
     return ev
 
 
+STEPS = 25          # semitones -12 .. +12, all the pitch of an event may shift (MachineSounds.STEPS)
+STEP_FADE = 0.35    # s; a new step fades in over the one before (MachineSounds.OVERLAP)
+STEP_QUIETER = 8.0  # dB the slowest step is quieter than the fastest
+
+
+def step_json(s: Sfx, step: int) -> dict:
+    """The event of one pitch step: the client cannot bend a sound that plays, so every semitone is an event of its own."""
+    return {"Parent": s.id, "Pitch": step - STEPS // 2, "Volume": round(STEP_QUIETER * (step / (STEPS - 1) - 1), 2)}
+
+
 # =============================================================================== main
-def encode(wav: str, ogg: str) -> None:
+def encode_tones(x: np.ndarray, wav: str, ogg: str, tries: int = 40) -> float:
+    """Encodes a loop of pure tones. Vorbis leaves a small step where the end meets the start, and nothing hides it there; so
+    the loop is cut open at many places and the best one kept. Returns its wrap_click."""
+    best = (0.0, 0)
+    for i in range(tries + 1):
+        cut = int(i * len(x) / (tries + 0.37)) if i < tries else best[1]
+        wavfile.write(wav, SR, np.roll(x, -cut).astype(np.float32))
+        encode(wav, ogg, "-q:a", "10")
+        out = subprocess.run(["ffmpeg", "-v", "error", "-i", ogg, "-f", "f32le", "-"], capture_output=True, check=True, stdin=subprocess.DEVNULL)
+        best = min(best, (wrap_click(np.frombuffer(out.stdout, dtype=np.float32)), cut))
+    return best[0]
+
+
+def encode(wav: str, ogg: str, *quality: str) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         sys.exit("ffmpeg not found on PATH")
-    subprocess.run([ffmpeg, "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-b:a", "96k",
+    subprocess.run([ffmpeg, "-v", "error", "-y", "-i", wav, "-c:a", "libvorbis", *(quality or ("-b:a", "96k")),
                     "-ar", str(SR), "-ac", "1", "-map_metadata", "-1",
                     "-fflags", "+bitexact", "-flags:a", "+bitexact", ogg],
                    check=True, stdin=subprocess.DEVNULL)
@@ -1030,8 +1060,12 @@ def main() -> int:
                 jump, burst_ratio = wrap_metrics(x)
                 extra = f"  wrap jump {jump:.2f} burst {burst_ratio:.2f}"
             wav = os.path.join(args.wav_dir, name + ".wav")
-            wavfile.write(wav, SR, x.astype(np.float32))
-            encode(wav, os.path.join(OGG_DIR, name + ".ogg"))
+            ogg = os.path.join(OGG_DIR, name + ".ogg")
+            if s.steps:
+                extra += f"  click {encode_tones(x, wav, ogg):.0f} dB"
+            else:
+                wavfile.write(wav, SR, x.astype(np.float32))
+                encode(wav, ogg)
             print(f"{name:24s} {len(x) / SR:5.2f} s  file {loudness(x, s.loop):6.1f} LUFS"
                   f"  peak {peak_db:5.1f} dBFS  -> event {s.target:5.1f} LUFS{extra}{flag}")
         if args.json:
@@ -1039,6 +1073,11 @@ def main() -> int:
             with open(os.path.join(JSON_DIR, s.id + ".json"), "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(event_json(s), fh, indent=2)
                 fh.write("\n")
+            for step in range(STEPS if s.steps else 0):
+                os.makedirs(os.path.join(JSON_DIR, "Hum"), exist_ok=True)
+                with open(os.path.join(JSON_DIR, "Hum", f"{s.id}_{step:02d}.json"), "w", encoding="utf-8", newline="\n") as fh:
+                    json.dump(step_json(s, step), fh, indent=2)
+                    fh.write("\n")
     if failed:
         print("ERROR: some sounds peak above the ceiling; lower their layer Volume or target.")
         return 1

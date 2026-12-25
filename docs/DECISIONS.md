@@ -38,3 +38,26 @@ Each one is easy to undo; tell me the number if you want it changed.
 34. **Cable strengths:** light 40 A, heavy 150 A (medium turbine), power cable 1000 A (large turbine, three-phase only).
 35. **A line reel** costs 8 cables and 1 iron.
 36. **Tool recipes** changed a little, because the tools show no wood or leather any more.
+37. **Machine windows:** using a machine, tank or source opens its window. Sneaking and using it acts directly: sources, pumps, resistors and transformers go to the next setting; generator set and boiler take the fuel in your hand, or start and stop if you hold none.
+38. **Valves, breakers and RCDs** still act directly; sneaking opens their window. Switches, buttons, float switches and the hand crank have none.
+39. **Fuel** goes in by clicking the item in the window, not by dragging it into a slot. Only fuel that fits wholly is taken. A gasoline canister runs the generator set for 10 minutes; the boiler does not burn gasoline.
+40. **Old worlds** are converted when a chunk loads: blocks and saved networks keep working under the new names. Items in inventories and chests are not converted; old ones, and old three-phase line reels, become unknown items.
+41. **"Steep pipes"** was read as steel pipes. Thin and large pipes exist in steel only for now.
+42. **Your friend** is credited without a name in CREDITS.md. Tell me the name if it should be there.
+43. **Large machines** (large turbine, large pumps, large vat) have one large flange per side in the middle of the lowest row. Pipes at other places of such machines no longer connect.
+44. **Flanges** sit on every second joint of a straight run, and always at bends, branches, ends, valves and machines.
+45. **Valves** have five positions: 100, 30, 10, 3 and 0 %.
+46. **Disconnecting:** wire cutters on a wire or cable, wrench on a pipe; the same click joins again. Sneaking takes the block up instead.
+47. **Wires inside blocks:** only full, solid, opaque blocks that are not ours. If the cell is changed to anything else, the wire drops.
+48. **One line reel.** A line costs one light cable per 2 m, twice that for 2 or 3 phases, and is given back when it is taken down.
+49. **Hanging lines** are thin rods now instead of beams. If they look like steps in the game, LineVisuals.LINE_STYLE = BEAMS brings the beams back.
+50. **Multimeter display:** shown as an overlay by default, because the game itself does it that way; "/hytech meter model" shows the number on the held model. The game applies only one appearance rule per item, so digits by player stats are impossible.
+51. **Multimeter fuse:** blows above 10 A and costs one wire to replace (sneak + left click). The old two-point mode is gone.
+52. **Analyzer drawing** uses plain characters by default, because the game's chat fonts have no box characters prepared. "/hytech analyzer boxes" switches to Unicode lines.
+53. **Boiler:** burns until 100 degrees and starts again at 95; a full tank of fuel almost heats 800 L from 23 to 100 degrees.
+54. **Hum of generators:** 25 pitch steps, half as steep as in reality, so that slow and fast machines both stay audible. Turbines, wind turbines, water wheels and generator sets hum; pumps and the hand crank keep their old sounds.
+55. **Buzzing** starts at 1000 V, within 8 blocks, at most three places at once.
+56. **Status lamps on turbines** are gone, because all speeds now share one model so that the rotation never jumps.
+57. **Large battery:** its charge bar is painted on; the real charge is in its window.
+58. **Large electric pump** got weaker values (0.15 m/A, 0.4 Ohm), so that the large turbine can drive it.
+59. **Hitboxes** are one simple box per machine, two where the shape needs it.

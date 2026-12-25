@@ -1,0 +1,25 @@
+// The fuels the player carries; MachinePage adds a MachineSlot.ui for each.
+Group {
+  LayoutMode: Top;
+  Anchor: (Height: 98, Top: 12);
+
+  Label #Hint {
+    Anchor: (Height: 24);
+    Style: (FontSize: 16, TextColor: #a8b2be);
+    Text: "";
+  }
+
+  Group {
+    LayoutMode: Left;
+    Anchor: (Height: 70);
+
+    Group #Flame {
+      Anchor: (Width: 60, Height: 64);
+    }
+
+    Group #Slots {
+      LayoutMode: Left;
+      Anchor: (Width: 440, Height: 64);
+    }
+  }
+}

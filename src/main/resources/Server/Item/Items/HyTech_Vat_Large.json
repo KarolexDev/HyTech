@@ -58,7 +58,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#495f62",
+    "ParticleColor": "#495f64",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -69,14 +69,16 @@
         "HyTech_Block": {
           "Kind": "Vat",
           "Params": {
-            "burstHead": 40.0
+            "burstHead": 40.0,
+            "size": 2.0,
+            "bigPort": 1.0
           }
         }
       }
     },
     "ConnectedBlockRuleSet": {
       "Type": "CustomTemplate",
-      "TemplateShapeAssetId": "HyTech_Ports_Vat",
+      "TemplateShapeAssetId": "HyTech_Ports_Vat_Big",
       "TemplateShapeBlockPatterns": {
         "Ports": "HyTech_Vat_Large,*HyTech_Vat_Large_State_Definitions_Fill0,*HyTech_Vat_Large_State_Definitions_Fill1,*HyTech_Vat_Large_State_Definitions_Fill2,*HyTech_Vat_Large_State_Definitions_Fill3,*HyTech_Vat_Large_State_Definitions_Fill4"
       }
@@ -130,7 +132,7 @@
         }
       }
     },
-    "TextureComputedColor": "#495f62"
+    "TextureComputedColor": "#495f64"
   },
   "Tags": {
     "Type": [

@@ -43,13 +43,16 @@ final class LinePath {
         return out;
     }
 
-    /** The corners of the pieces between two points; an even number of pieces, more for longer lines. */
+    /** Pieces are about this long (m), the outermost ones longer and the middle ones shorter by {@link #FINER}. */
+    private static final double PIECE = 2.3, FINER = 0.3;
+
+    /** The corners of the pieces between two points: an even number of pieces, shorter towards the middle, none much over 3 m. */
     static List<Point> sagging(Point a, Point b) {
         double d = a.distance(b);
-        int pieces = d < 6 ? 4 : d < 16 ? 6 : 8;
+        int half = Math.max(d < 4 ? 2 : 3, (int) Math.ceil(d / 2 / PIECE));
         List<Point> out = new ArrayList<>();
-        for (int i = 0; i <= pieces; i++) {
-            double t = (double) i / pieces;
+        for (int i = 0; i <= 2 * half; i++) {
+            double u = Math.min(i, 2 * half - i) / (double) half, near = u * (1 + FINER * (1 - u)) / 2, t = i <= half ? near : 1 - near;
             out.add(new Point(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y) - 4 * SAG * d * t * (1 - t), a.z + t * (b.z - a.z)));
         }
         return out;

@@ -42,7 +42,12 @@ final class Island {
     private int solvedVersion = -1;
     final List<Part> parts = new ArrayList<>();
     final List<LinkObj> links = new ArrayList<>();
+    /** The multimeters in circuits here, and the boilers, whose temperature follows the closed form. */
+    private final List<ElectricParts.Probe> meters = new ArrayList<>();
+    private final List<WaterParts.Boiler> boilers = new ArrayList<>();
     private int[] potEdge = new int[64];
+    /** The electric junctions that leak to earth (without the twins for imaginary parts). */
+    final IntList wires = new IntList();
     /** Electric nodes with a twin for the imaginary parts: that node + 1, else 0 (see {@link #zones}). */
     private int[] imOf = new int[64];
     /** Union-find over junctions joined by ideal edges: 0 = its own root, else parent + 1. */
@@ -61,6 +66,8 @@ final class Island {
     private int quick;
     private double minTauUntil = Double.NEGATIVE_INFINITY;
     private final Map<Integer, List<Part>> generators = new HashMap<>();
+    /** The AC islands as last computed; null: no AC. */
+    private Joiner acJoin;
     /** The right-hand side of the laws' own drives, for network version {@link #rhsVersion}. */
     private double[] rhsBase;
     private int rhsVersion = -1;
@@ -76,7 +83,11 @@ final class Island {
     void build(List<Part> ps, List<LinkObj> ls, double t) {
         parts.addAll(ps);
         zones(ls);
-        for (Part p : ps) p.build(this);
+        for (Part p : ps) {
+            p.build(this);
+            if (p instanceof ElectricParts.Probe m) meters.add(m);
+            if (p instanceof WaterParts.Boiler b) boilers.add(b);
+        }
         for (LinkObj l : ls) {
             links.add(l);
             l.build(this);
@@ -238,6 +249,35 @@ final class Island {
         return solve(rhs(x));
     }
 
+    /** The change of the solution when row `row` of a node's right-hand side rises by `by`, stored quantities held. */
+    double[] response(int[] nodes, int row, double... by) {
+        ensureSolver();
+        double[] e = new double[net.rowCount()];
+        for (int k = 0; k < nodes.length; k++) e[net.rowStart()[nodes[k]] + row] += by[k];
+        return solve(e);
+    }
+
+    /** The node through which a junction leaks: its row 0 raised by R drives 1 A (1 L/s) into the junction. */
+    int leakOf(int junction) {
+        return net.other(potEdge[junction], junction);
+    }
+
+    /** Adds the leakage to earth in the solution z to {out of the earth, into the earth}, A. */
+    void leakage(double[] z, double[] sum) {
+        for (int k = 0; k < wires.size; k++) {
+            int j = wires.get(k);
+            if (!net.alive(j)) continue;
+            double i = z[potVar(j)] / Part.LEAK_ELECTRIC;
+            sum[i < 0 ? 0 : 1] += Math.abs(i);
+        }
+    }
+
+    /** The AC island of a port (see {@link #computeAc}), or -1 if there is no AC. */
+    int acRoot(Part p, int port) {
+        int r = acJoin == null ? -1 : acJoin.root(p, port);
+        return generators.containsKey(r) ? r : -1;
+    }
+
     static View view(double[] z, double[] x) {
         return new View() {
             @Override
@@ -282,7 +322,8 @@ final class Island {
                 any = true;
                 continue;
             }
-            for (Part p : parts) ch |= p.trips(v, t);
+            for (ElectricParts.Probe m : meters) ch |= m.trips(v, t); // the quickest fuse of all
+            if (!ch) for (Part p : parts) ch |= p.trips(v, t);
             if (!ch) for (Part p : parts) ch |= p.limits(v, t);
             if (!ch) ch = tear(v, t);
             if (ch) {
@@ -362,6 +403,7 @@ final class Island {
         for (Part p : parts) some |= p instanceof ElectricLike e && !p.burnt && e.running();
         if (!some) {
             generators.clear();
+            acJoin = null;
             for (Part p : parts) {
                 p.ac = false;
                 p.acRoot = -1;
@@ -375,6 +417,7 @@ final class Island {
             if (!p.burnt) p.conduct(j);
         }
         for (LinkObj l : links) if (!l.water) j.join(l.a, l.pa, l.b, l.pb);
+        acJoin = j;
         generators.clear();
         Set<Integer> acRoots = new HashSet<>();
         for (Part p : parts) {
@@ -520,6 +563,7 @@ final class Island {
     void rebase(double t) {
         if (t == t0) return;
         cacheT = Double.NaN;
+        for (WaterParts.Boiler b : boilers) b.pass(t - t0);
         double[] x = stateAt(t);
         for (int i = 0; i < x.length && i < states.size(); i++) {
             Part.StateDef s = states.get(i);

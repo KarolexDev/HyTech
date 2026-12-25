@@ -3,6 +3,8 @@ package com.karolex.hytech.grid.world;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.AddReason;
+import com.hypixel.hytale.component.Archetype;
+import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
@@ -12,6 +14,8 @@ import com.hypixel.hytale.component.system.HierarchyScope;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.component.system.StoreSystem;
 import com.hypixel.hytale.component.system.DelayedSystem;
+import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.ChunkSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
@@ -135,6 +139,77 @@ final class GridSystems {
         }
     }
 
+    /** Push buttons spring back, and wires inside blocks are looked after. */
+    static final class Quick extends DelayedSystem<EntityStore> {
+        Quick() {
+            super(Embedding.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null) grid.quick();
+        }
+    }
+
+    /** The machines turn. */
+    static final class Spinning extends DelayedSystem<EntityStore> {
+        Spinning() {
+            super(Spin.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null && !grid.spin.idle()) grid.run(grid.spin::tick);
+        }
+    }
+
+    /** Machines hum, high voltage buzzes. */
+    static final class Sounds extends DelayedSystem<EntityStore> {
+        Sounds() {
+            super(MachineSounds.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null) grid.run(grid.sounds::tick);
+        }
+    }
+
+    /** Someone places a block: a wire in its place may go inside it. */
+    static final class Placing extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
+        Placing() {
+            super(PlaceBlockEvent.class);
+        }
+
+        @Override
+        public Query<EntityStore> getQuery() {
+            return Archetype.empty();
+        }
+
+        @Override
+        public void handle(int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store, CommandBuffer<EntityStore> buffer, PlaceBlockEvent event) {
+            WorldGrid grid = event.getChunkGrid().isMainChunkGrid() ? GridWorld.grid(store.getExternalData().getWorld()) : null;
+            Vector3i at = event.getTargetBlock();
+            if (grid != null) grid.embedding.place(new BlockPos(at.x, at.y, at.z), event.getItemInHand());
+        }
+    }
+
+    /** Multimeters show their values, and their leads follow the players. */
+    static final class Meters extends DelayedSystem<EntityStore> {
+        Meters() {
+            super(Multimeters.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null) grid.meters.tick();
+        }
+    }
+
     /** The open oscilloscope screens look at the engine. */
     static final class Scopes extends DelayedSystem<EntityStore> {
         Scopes() {
@@ -145,6 +220,7 @@ final class GridSystems {
         public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
             WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
             if (grid != null && !grid.scopes.isEmpty()) grid.scopes.values().removeIf(page -> !page.poll());
+            if (grid != null && !grid.machines.isEmpty()) grid.pollMachines();
         }
     }
 

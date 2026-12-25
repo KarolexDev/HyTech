@@ -54,6 +54,7 @@ RAMPS = {
 RAMP_RGB = {k: np.array([hexc(c) for c in v], float) for k, v in RAMPS.items()}
 RAMP_IDS = {k: i for i, k in enumerate(RAMPS)}
 RAMP_TABLE = np.stack([RAMP_RGB[k] for k in RAMPS])
+WORN = [RAMP_IDS[k] for k in ('iron', 'char', 'safety', 'valve', 'steel')]  # painted or bare metal: these show wear
 
 GLYPHS = {
     'plus': ['..#..', '..#..', '#####', '..#..', '..#..'],
@@ -106,6 +107,7 @@ class Canvas:
         self.r = np.full((h, w), RAMP_IDS[ramp])
         self.a = np.ones((h, w))       # 0 = hole (fully transparent)
         self.lit = np.zeros((h, w))    # 1 = ignores occlusion (light sources, glints)
+        self.worn = None               # which borders show wear: 'x' (left and right), 'y', 'xy'; None: a clean face
 
     # ------------------------------------------------------------ basics
     def _box(self, box):
@@ -469,6 +471,35 @@ class Canvas:
         self.lit[m] = 1
         return self
 
+    # ------------------------------------------------------------ wear
+    def scuff(self):
+        """The last coat: a few thin scratches, a shallow dent, edges rubbed lighter here and there; as much as on the
+        friend's pipes (wear.py measures both). Only on faces painted with plate, smooth or shell, and there only on
+        metal: no lights, dials, labels, glass or insulators."""
+        if self.worn is None or min(self.w, self.h) < 8:
+            return self
+        rng, (h, w) = np.random.default_rng(self.rng.integers(1 << 32)), self.v.shape
+        yy, xx = np.mgrid[0:h, 0:w] + 0.5
+        d = np.zeros((h, w))
+        for _ in range(rng.poisson(w * h / 850)):      # a cluster of two or three nearly parallel strokes
+            x, y, a = rng.uniform(2, w - 2), rng.uniform(2, h - 2), math.radians(rng.choice([-1, 1]) * rng.uniform(18, 50))
+            for _ in range(rng.integers(2, 4)):
+                x0, y0, t, n = x + rng.normal(0, 4), y + rng.normal(0, 2.5), a + rng.normal(0, 0.3), rng.uniform(3, 12)
+                u, q = (xx - x0) * math.cos(t) + (yy - y0) * math.sin(t), (yy - y0) * math.cos(t) - (xx - x0) * math.sin(t)
+                d += rng.uniform(0.05, 0.11) * np.clip(1 - np.abs(q) / 1.45, 0, 1) * np.clip((n / 2 + 0.5 - np.abs(u)) / 1.5, 0, 1)
+        for _ in range(rng.poisson(w * h / 950)):      # a dent: its upper side in shadow, a faint lip below
+            x, y, rx, ry = rng.uniform(3, w - 3), rng.uniform(3, h - 3), rng.uniform(2, 3.6), rng.uniform(1.6, 2.4)
+            r = np.hypot((xx - x) / rx, (yy - y) / ry)
+            d += np.clip(1.25 - r, 0, 0.8) * np.clip((yy - y) / ry, -1, 1) * 0.12
+        rim = np.zeros((h, w))
+        for across, n, dist, along in (('y', w, (yy, h - yy), xx), ('x', h, (xx, w - xx), yy)):
+            for side in dist if across in self.worn else ():        # rubbed edges
+                for _ in range(rng.poisson(n / 26)):
+                    c, k = rng.uniform(0, n), rng.uniform(2, 5)
+                    rim = np.maximum(rim, 0.085 * np.clip(1.6 - side, 0, 1) * np.clip((k - np.abs(along - c)) / 2, 0, 1))
+        self.v += (d + rim) * (np.isin(self.r, WORN) & (self.lit == 0) & (self.v > 0.27))
+        return self
+
     # ------------------------------------------------------------ output
     def rgba(self, ao):
         lit = np.maximum(self.lit, 0)
@@ -648,6 +679,7 @@ def plate(ramp='iron', v=0.5, frame=True, bolts=False, margin=2, brush=0.05):
         c.fill(ramp, v)
         c.brush(brush).glaze(0.055)
         c.edge()
+        c.worn = 'xy'
         if frame and min(c.w, c.h) >= 10:
             c.add(0.035).add(-0.035, (margin, margin, c.w - 2 * margin, c.h - 2 * margin)).inset(margin)
         if bolts:
@@ -659,6 +691,7 @@ def smooth(ramp='iron', v=0.5, brush=0.035):
     """A plain part: no lines at all, only soft strokes and an edge."""
     def f(c):
         c.fill(ramp, v).brush(brush).glaze(0.04).edge(0.06, 0.05)
+        c.worn = 'xy'
     return f
 
 
@@ -666,6 +699,7 @@ def shell(ramp='iron', v=0.5, vertical=False, ends=0.05):
     """One facet of a cylinder: no edge along the seams to its neighbours, only at its two ends."""
     def f(c):
         c.fill(ramp, v).brush(0.03)
+        c.worn = 'y' if vertical else 'x'
         n = c.h if vertical else c.w
         if n >= 6:
             for i, k in ((0, 1.0), (n - 1, -1.0)):
@@ -701,4 +735,5 @@ def screen(ramp='lime', v=0.10):
     """A dark display; draw on it with glyph() or px() in `ramp`, then light()."""
     def f(c):
         c.fill('char', v).glaze(0.03).light()
+        c.worn = None
     return f

@@ -15,9 +15,14 @@ import org.joml.Vector3ic;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.math.shape.Box;
+import com.hypixel.hytale.protocol.BlockMaterial;
+import com.hypixel.hytale.protocol.DrawType;
+import com.hypixel.hytale.protocol.Opacity;
 import com.hypixel.hytale.server.core.asset.type.blockhitbox.BlockBoundingBoxes;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
+import com.hypixel.hytale.server.core.asset.type.buildertool.config.BlockTypeListAsset;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlockRuleSet;
@@ -37,8 +42,8 @@ import com.karolex.hytech.grid.api.Face;
 /**
  * The block graph's view of one world: our blocks read from the chunk sections (world thread only).
  * A block is ours when its block type's block entity template carries {@link HyTechBlock}. Chain
- * connections are the face tags of the block's connected-block shape, turned by the block's rotation;
- * a chain block without a rule set or tags connects on all six faces.
+ * blocks are ready to connect on all six faces: which ones do follows from {@link #joins}, the ports
+ * around and the cuts, and {@link Shapes} shows it.
  */
 public final class WorldBlocks implements BlockView {
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
@@ -94,11 +99,31 @@ public final class WorldBlocks implements BlockView {
         ElementKind kind = kind(hytech, type);
         if (kind == null) return null;
         int rotation = section.getRotationIndex(x, y, z);
-        int connections = kind.shape == ElementKind.Shape.CHAIN ? connections(type, id, rotation) : 0;
         // chain and tank states are connected shapes, not looks
         String state = kind.shape == ElementKind.Shape.DEVICE ? type.getStateForBlock(type) : null;
-        return new Info(kind, hytech.params, connections, Orientation.ofIndex(rotation), state == null ? "default" : state,
-                kind.shape == ElementKind.Shape.DEVICE ? cells(id, rotation) : null);
+        return new Info(kind, hytech.params, kind.shape == ElementKind.Shape.CHAIN ? ALL_FACES : 0, Orientation.ofIndex(rotation),
+                Dispatch.look(kind, state), kind.shape == ElementKind.Shape.DEVICE ? cells(id, rotation) : null, Dispatch.base(type.getId()));
+    }
+
+    /** The faces on which the block at `pos` shows an arm; 0 if nothing of ours is loaded there. */
+    int shown(BlockPos pos) {
+        Ref<ChunkStore> s = section(pos.x(), pos.y(), pos.z());
+        BlockSection section = s == null ? null : blocks(s);
+        if (section == null) return 0;
+        int id = section.get(pos.x(), pos.y(), pos.z());
+        BlockType type = BlockType.getAssetMap().getAsset(id);
+        return hytech(type) == null ? 0 : connections(type, id, section.getRotationIndex(pos.x(), pos.y(), pos.z()));
+    }
+
+    /** By the lists the server's connected shapes use, one per block: "HyTech_Wire_Red_Joins". */
+    @Override
+    public boolean joins(Info a, Info b) {
+        return a.block().equals(b.block()) || lists(a.block(), b.block()) && lists(b.block(), a.block());
+    }
+
+    private static boolean lists(String block, String other) {
+        BlockTypeListAsset list = BlockTypeListAsset.getAssetMap().getAsset(block + "_Joins");
+        return list == null || other.isEmpty() || list.getBlockTypeKeys().contains(other);
     }
 
     /** Every cell a block covers (the server fills them by its hitbox), as offsets from its origin; null for one cell. */
@@ -208,6 +233,16 @@ public final class WorldBlocks implements BlockView {
             LOGGER.atWarning().log("Cannot read connected-block template shapes (%s); pipes connect on all faces", e);
             return null;
         }
+    }
+
+    /** Whether a block type fills its cell and hides what is in it: it can hold a wire. */
+    static boolean host(BlockType type) {
+        if (type == null || type.isUnknown() || type.getMaterial() != BlockMaterial.Solid || type.getOpacity() != Opacity.Solid || hytech(type) != null)
+            return false;
+        if (type.getDrawType() != DrawType.Cube && type.getDrawType() != DrawType.CubeWithModel) return false;
+        BlockBoundingBoxes box = BlockBoundingBoxes.getAssetMap().getAsset(type.getHitboxTypeIndex());
+        Box b = box == null || box.protrudesUnitBox() || box.get(0).hasDetailBoxes() ? null : box.get(0).getBoundingBox();
+        return b != null && b.min.equals(Box.UNIT.min) && b.max.equals(Box.UNIT.max);
     }
 
     /** Our block positions in one loaded section (for /hytech rebuild). */

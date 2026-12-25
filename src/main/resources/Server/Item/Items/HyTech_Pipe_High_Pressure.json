@@ -62,7 +62,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#3c3a40",
+    "ParticleColor": "#3f3e44",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -87,8 +87,8 @@
         "StubUp": "*HyTech_Pipe_High_Pressure_State_Definitions_Stubup",
         "StubDown": "*HyTech_Pipe_High_Pressure_State_Definitions_Stubdown",
         "StubSide": "*HyTech_Pipe_High_Pressure_State_Definitions_Stubside",
-        "IFlat": "*HyTech_Pipe_High_Pressure_State_Definitions_Iflat",
-        "IVert": "*HyTech_Pipe_High_Pressure_State_Definitions_Ivert",
+        "IFlat": "*HyTech_Pipe_High_Pressure_State_Definitions_Iflat,*HyTech_Pipe_High_Pressure_State_Definitions_IflatA,*HyTech_Pipe_High_Pressure_State_Definitions_IflatB,*HyTech_Pipe_High_Pressure_State_Definitions_IflatN",
+        "IVert": "*HyTech_Pipe_High_Pressure_State_Definitions_Ivert,*HyTech_Pipe_High_Pressure_State_Definitions_IvertA,*HyTech_Pipe_High_Pressure_State_Definitions_IvertB,*HyTech_Pipe_High_Pressure_State_Definitions_IvertN",
         "LUp": "*HyTech_Pipe_High_Pressure_State_Definitions_Lup",
         "LDown": "*HyTech_Pipe_High_Pressure_State_Definitions_Ldown",
         "LFlat": "*HyTech_Pipe_High_Pressure_State_Definitions_Lflat",
@@ -151,8 +151,68 @@
           ],
           "HitboxType": "HyTech_Chain_8_IFlat"
         },
+        "IflatA": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IflatA.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IFlat"
+        },
+        "IflatB": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IflatB.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IFlat"
+        },
+        "IflatN": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IflatN.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IFlat"
+        },
         "Ivert": {
           "CustomModel": "Blocks/HyTech/Pipe/pipe_Ivert.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IVert"
+        },
+        "IvertA": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IvertA.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IVert"
+        },
+        "IvertB": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IvertB.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_8_IVert"
+        },
+        "IvertN": {
+          "CustomModel": "Blocks/HyTech/Pipe/pipe_IvertN.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/HyTech/Pipe/Pipe_High_Pressure.png",
@@ -343,7 +403,7 @@
         }
       }
     },
-    "TextureComputedColor": "#3c3a40"
+    "TextureComputedColor": "#3f3e44"
   },
   "Tags": {
     "Type": [

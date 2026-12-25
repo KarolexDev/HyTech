@@ -316,6 +316,15 @@ final class WaterParts {
             return top() - vTop() / STIFF;
         }
 
+        /** One junction for all ports, leaking to the lowest of them; each link's crest does the rest. */
+        final int shared() {
+            double target = yLow;
+            for (PortSpec p : ports) if (!Double.isNaN(p.elevation())) target = Math.min(target, p.elevation());
+            int j = junction(target, outside);
+            java.util.Arrays.fill(portNode, j);
+            return j;
+        }
+
         double level(double V) {
             return alpha(0) * V + beta(0);
         }
@@ -366,6 +375,7 @@ final class WaterParts {
             double L = burnt ? yLow : level(V);
             m.put("level", L);
             m.put("volume", V);
+            m.put("capacity", vTop());
             m.put("fill", vTop() > 0 ? Math.max(0, Math.min(1, V / vTop())) : 0);
             m.put("pressure", kPa(L - yLow));
         }
@@ -519,10 +529,7 @@ final class WaterParts {
 
         @Override
         void buildPorts() {
-            double target = yLow;
-            for (PortSpec p : ports) if (!Double.isNaN(p.elevation())) target = Math.min(target, p.elevation());
-            jT = junction(target, outside);
-            java.util.Arrays.fill(portNode, jT);
+            jT = shared();
         }
 
         @Override
@@ -554,9 +561,247 @@ final class WaterParts {
         }
     }
 
+    /**
+     * BOILER: a vessel like a one-layer tank (V up to `volume` on `area`, then the stiff piece) whose water, well mixed,
+     * has a temperature T. With C the heat capacity of a litre and Q_in, Q_out the flows through the ports,
+     *
+     *     C V dT/dt = C Q_in (15 - T) + heat - loss (T - 23),
+     *
+     * heat being 0 unless it burns: it is on, has run time, is at least a tenth full, and its thermostat
+     * calls for heat (off at 100 degrees, on again at 95). Nothing in the network depends on T, so T is no quantity of
+     * the network: {@link #follow} integrates it along the island's closed form when somebody asks, and
+     * the next move of the thermostat is a timer.
+     *
+     * Stored: volume; T and the run time left, both at the island's base time; 1 while the thermostat is off.
+     */
+    static final class Boiler extends Store {
+        /** Heat capacity of water, J per L and K. */
+        static final double C = 4186;
+        static final double INLET = 15, AMBIENT = 23, HOT = 100, COOL = 95, DRY = 0.1;
+        /** Change of the flows in one step of the integration, in vessel volumes. */
+        private static final double STEP = 1e-5;
+        private int j = -1;
+        private boolean wet;
+        private IntList flows = new IntList();
+        private double[] signs = new double[0];
+        /** Seconds after the base time at which {@link #follow} met its target; the time of the thermostat's next move. */
+        private double met = INF, moveAt = INF;
+
+        Boiler(ElementSpec s) {
+            super(s, 3);
+            st[1] = AMBIENT;
+            layout();
+        }
+
+        private void layout() {
+            cap = new double[]{1000 * p("area")};
+            vAt = new double[]{0, p("volume")};
+        }
+
+        @Override
+        double top() {
+            return yLow + vTop() / cap[0];
+        }
+
+        @Override
+        void buildPorts() {
+            j = shared();
+        }
+
+        @Override
+        void buildInside() {
+            store(j);
+        }
+
+        @Override
+        void refresh() {
+            layout();
+        }
+
+        private boolean burning() {
+            return !burnt && wet && p("on") > 0.5 && st[2] > 0 && st[3] < 0.5;
+        }
+
+        // -------------------------------------------------------------- temperature
+        /**
+         * T at `tau` seconds after the base time. Every step takes the flows as constant with the volumes exact at
+         * its ends; then V is linear in time and, with s the integral of dt / V, dT/ds = a - b T has a closed
+         * form that conserves the heat. Sets {@link #met} to the time at which T reaches `target`, if it
+         * does (NaN: no target); once the water rests it looks ahead without limit.
+         */
+        private double follow(double tau, double target) {
+            met = INF;
+            double T = st[1];
+            Segment s = isl == null ? null : isl.seg;
+            if (burnt || s == null || !(tau > 0)) return T;
+            double k = p("loss") / C, heat = burning() ? p("heat") / C : 0;
+            double[] y = java.util.Arrays.copyOf(isl.x0, s.w), y1 = new double[s.w];
+            y[s.n] = 1;
+            double done = 0;
+            int e = Segment.K0;
+            double[] q = through(s, y);
+            while (done < tau) {
+                boolean rest = s.rate(y) < Segment.REST;
+                double h = tau - done, V = Math.max(1e-6, y[slot]), V1 = V;
+                double[] q1 = q;
+                if (!rest) {
+                    while (e > Segment.KMIN && Math.scalb(1.0, e) > h) e--;
+                    if (Math.scalb(1.0, e) > h) break; // finer than the clock of the closed form
+                    double change;
+                    while (true) {
+                        h = Math.scalb(1.0, e);
+                        com.karolex.hytech.solver.num.Expm.mulVec(s.phi(e), s.w, y, y1);
+                        q1 = through(s, y1);
+                        change = (Math.abs(q1[0] - q[0]) + Math.abs(q1[1] - q[1])) * h / Math.max(1, V);
+                        if (change <= STEP || e <= Segment.K0) break;
+                        e--;
+                    }
+                    V1 = Math.max(1e-6, y1[slot]);
+                    if (change < STEP / 8 && 2 * h <= Math.max(0.5, done / 4)) e++;
+                }
+                double d = (V1 - V) / h, in = q[1] + q1[1] == 0 ? Math.max(0, d) : (q[0] + q1[0]) / 2;
+                double a = in * INLET + heat + k * AMBIENT, b = in + k;
+                double T1 = T + (a - b * T) * grow(-b, d == 0 ? h / V : Math.log1p(d * h / V) / d);
+                if (!Double.isNaN(target)) {
+                    double x = (target - T) / (a - b * T), S = b == 0 ? x : -Math.log1p(-b * x) / b;
+                    double at = S >= 0 ? d == 0 ? V * S : V * Math.expm1(d * S) / d : INF;
+                    if (at <= h || rest && at < INF) {
+                        met = done + at;
+                        return target;
+                    }
+                }
+                T = T1;
+                if (rest) break;
+                done += h;
+                double[] was = y;
+                y = y1;
+                y1 = was;
+                q = q1;
+            }
+            return T;
+        }
+
+        /** The integral of exp(c s) from 0 to s. */
+        private static double grow(double c, double s) {
+            return c == 0 ? s : Math.expm1(c * s) / c;
+        }
+
+        /** The flows {in, out} through the ports. */
+        private double[] through(Segment s, double[] y) {
+            double[] q = new double[2];
+            for (int k = 0; k < flows.size; k++) {
+                double f = signs[k] * s.value(flows.get(k), y);
+                q[f > 0 ? 0 : 1] += Math.abs(f);
+            }
+            return q;
+        }
+
+        /** The base time moves on by tau: T and the run time follow. */
+        void pass(double tau) {
+            double T = follow(tau, Double.NaN);
+            st[2] = left(tau);
+            st[1] = T;
+        }
+
+        private double left(double tau) {
+            double s = isl != null && isl.seg != null && burning() ? st[2] - tau : st[2];
+            return s < 1e-9 ? 0 : s;
+        }
+
+        // -------------------------------------------------------------- events
+        @Override
+        double timer() {
+            moveAt = INF;
+            double t = super.timer();
+            if (burnt) return t;
+            boolean fire = burning();
+            if (fire || st[3] > 0.5) {
+                follow(Segment.HORIZON, fire ? HOT : COOL);
+                moveAt = isl.t0 + met;
+            }
+            if (fire) t = Math.min(t, isl.t0 + st[2]);
+            return Math.min(t, moveAt);
+        }
+
+        @Override
+        boolean timers(double t) {
+            if (t >= moveAt) st[3] = 1 - st[3];
+            moveAt = INF;
+            return super.timers(t);
+        }
+
+        private double wetMargin(double V) {
+            double m = V - DRY * vTop();
+            return (wet ? m : -m) + EPS_X;
+        }
+
+        @Override
+        public boolean fixPieces(View v) {
+            boolean ch = super.fixPieces(v);
+            if (burnt || wetMargin(x(v, 0)) >= 0) return ch;
+            wet = !wet;
+            return true;
+        }
+
+        @Override
+        public double margin(View v) {
+            return burnt ? INF : Math.min(super.margin(v), wetMargin(x(v, 0)));
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            super.monitor(vars);
+            flows = new IntList();
+            signs = new double[ports.size()];
+            if (burnt) return;
+            for (int i = 0; i < signs.length; i++) {
+                if (linkEdge[i] < 0) continue;
+                signs[flows.size] = isl.net.sign(portNode[i], linkEdge[i]);
+                flows.add(isl.net.varI(linkEdge[i]));
+            }
+            vars.addAll(flows);
+        }
+
+        @Override
+        void looks(View v, double t) {
+            if (!burnt) want = burning() ? "On" : "Off";
+        }
+
+        @Override
+        boolean addFuel(double seconds, double t) {
+            st[2] = Math.min(st[2] + seconds, p("maxFuel"));
+            return false;
+        }
+
+        @Override
+        void inherit(Part old) {
+            super.inherit(old);
+            System.arraycopy(old.st, 1, st, 1, 3);
+            params.put("on", old.p("on"));
+        }
+
+        @Override
+        void spread(Map<BlockPos, Content> m) {
+            spreadWater(m, st[0], vTop());
+        }
+
+        @Override
+        void values(View v, double t, Map<String, Double> m) {
+            super.values(v, t, m);
+            boolean fire = burning();
+            m.put("temperature", follow(t - isl.t0, Double.NaN));
+            m.put("fuel", left(t - isl.t0));
+            m.put("maxFuel", p("maxFuel"));
+            m.put("on", p("on"));
+            m.put("burning", fire ? 1.0 : 0.0);
+            m.put("power", fire ? p("heat") : 0);
+        }
+    }
+
     /** VALVE: H_1 - H_2 = (r / open) Q; closed (open = 0): Q = 0. */
     static final class Valve extends Part {
         private int law = -1;
+        private Cur q, u1, u2;
 
         Valve(ElementSpec s) {
             super(s, 0);
@@ -571,6 +816,9 @@ final class WaterParts {
         void buildInside() {
             int a = at(port("", Conductor.WATER, 0)), b = at(port("", Conductor.WATER, 1));
             law = between(law(), a, b);
+            q = cur(law, 0);
+            u1 = new Cur(isl.potVar(a), 1, -1, 0);
+            u2 = new Cur(isl.potVar(b), 1, -1, 0);
         }
 
         @Override
@@ -581,6 +829,8 @@ final class WaterParts {
         @Override
         void values(View v, Map<String, Double> m) {
             m.put("open", p("open"));
+            m.put("flow", q.of(v));
+            m.put("drop", u1.of(v) - u2.of(v));
         }
     }
 
@@ -649,7 +899,10 @@ final class WaterParts {
         @Override
         void values(View v, Map<String, Double> m) {
             m.put("on", p("on"));
-            if (!burnt) m.put("flow", Crest.flow(v.v(u1), v.v(u2), h, p("r")));
+            double Q = Crest.flow(v.v(u1), v.v(u2), h, p("r"));
+            m.put("flow", Q);
+            m.put("head", head());
+            m.put("power", G * head() * Q);
         }
     }
 
@@ -962,9 +1215,9 @@ final class WaterParts {
             return a;
         }
 
-        /** The voltage the flow asks for before current flows. */
+        /** The voltage the flow asks for before current flows (0 while the crest's piece is wrong and the flow runs back). */
         private double back(View v) {
-            return G * lift() * q.of(v);
+            return G * lift() * Math.max(0, q.of(v));
         }
 
         private double waterMargin(View v) {
@@ -1075,6 +1328,9 @@ final class WaterParts {
             m.put("volts", star != null ? star.meanVolts(v) : volts(v));
             m.put("current", star != null ? star.maxAmps(v) : i.of(v));
             m.put("power", power(v));
+            m.put("maxPower", p("maxPower"));
+            m.put("on", lit ? 1.0 : 0.0);
+            m.put("phases", (double) phases());
         }
     }
 
@@ -1253,6 +1509,11 @@ final class WaterParts {
         }
 
         @Override
+        int base(int port) {
+            return !burnt && star == null ? Star.base(this, port) : port;
+        }
+
+        @Override
         public double power(View v) {
             if (burnt) return 0;
             return ke() * x(v, 0) * current(v);
@@ -1313,6 +1574,14 @@ final class WaterParts {
             m.put("frequency", frequency(v));
             m.put("emf", ke() * q);
             m.put("power", power(v));
+            m.put("maxPower", p("maxPower"));
+            m.put("phases", (double) phases());
+            if (burnt) return;
+            m.put("flow", q);
+            m.put("headIn", v.v(uin) - yLow);
+            m.put("headOut", v.v(uout) - yLow);
+            m.put("volts", star != null ? star.meanVolts(v) : ke() * q - p("rInternal") * current(v));
+            m.put("current", star != null ? star.maxAmps(v) : current(v));
         }
 
         @Override

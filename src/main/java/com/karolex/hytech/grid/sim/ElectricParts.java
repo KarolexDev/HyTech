@@ -395,6 +395,7 @@ final class ElectricParts {
         @Override
         void values(View v, Map<String, Double> m) {
             m.put(kind == ElementKind.SWITCH ? "on" : "closed", closed() ? 1.0 : 0.0);
+            if (kind != ElementKind.SWITCH) m.put("tripCurrent", p("tripCurrent"));
             if (!burnt) m.put("current", amps(v));
         }
     }
@@ -497,6 +498,7 @@ final class ElectricParts {
         @Override
         void values(View v, Map<String, Double> m) {
             m.put("closed", closed() ? 1.0 : 0.0);
+            m.put("tripImbalance", p("tripImbalance"));
             if (!burnt) m.put("imbalance", imbalance(v));
         }
     }
@@ -718,7 +720,8 @@ final class ElectricParts {
      * voltage. While only L1 of three phases has a cable it is the one-phase machine above.
      *
      * The stored quantity of the fuelled ones is the engine time at which the run time ends (0: none):
-     * it passes whatever the load, so a timer is all it needs.
+     * it passes whatever the load, so a timer is all it needs. While a COMBUSTION_GENERATOR is switched off (`on`) it
+     * is minus the run time left.
      */
     static final class Driven extends Source {
         private static final double[] TURNS = {0.05, 0.35, 0.7}, HEAT = {0.05};
@@ -735,6 +738,26 @@ final class ElectricParts {
         @Override
         int stateCount() {
             return 0; // not a quantity of the network
+        }
+
+        /** Whether it is switched on (kinds without a switch are). */
+        private boolean switchedOn() {
+            return kind != ElementKind.COMBUSTION_GENERATOR || p("on") > 0.5;
+        }
+
+        /** The run time left at time t. */
+        private double left(double t) {
+            return st[0] > 0 ? Math.max(0, st[0] - t) : -st[0];
+        }
+
+        private void setLeft(double seconds, double t) {
+            st[0] = seconds <= 0 ? 0 : switchedOn() ? t + seconds : -seconds;
+        }
+
+        @Override
+        void refresh() {
+            if (fuelled && st[0] != 0 && st[0] > 0 != switchedOn()) setLeft(left(isl.t0), isl.t0);
+            super.refresh();
         }
 
         private double drive() {
@@ -791,6 +814,11 @@ final class ElectricParts {
         }
 
         @Override
+        int base(int port) {
+            return !burnt && star == null && machine() && !idle() ? Star.base(this, port) : port;
+        }
+
+        @Override
         public boolean running() {
             return acKind && !idle();
         }
@@ -844,8 +872,7 @@ final class ElectricParts {
         boolean addFuel(double seconds, double t) {
             if (!fuelled) return false;
             boolean was = st[0] > 0;
-            st[0] = Math.min((was ? st[0] : t) + seconds, t + p("maxFuel"));
-            if (st[0] <= 0) st[0] = 0;
+            setLeft(Math.min(left(t) + seconds, p("maxFuel")), t);
             if (was == st[0] > 0) return false;
             refresh();
             return true;
@@ -869,15 +896,22 @@ final class ElectricParts {
         @Override
         void inherit(Part old) {
             super.inherit(old);
-            if (fuelled) st[0] = old.st[0];
+            if (kind == ElementKind.COMBUSTION_GENERATOR) params.put("on", old.p("on")); // stopped stays stopped
+            if (fuelled) setLeft(((Driven) old).left(old.isl.t0), old.isl.t0);
             else params.put("drive", old.p("drive"));
         }
 
         @Override
         void values(View v, double t, Map<String, Double> m) {
             super.values(v, t, m);
-            if (fuelled) m.put("fuel", st[0] > 0 ? Math.max(0, st[0] - t) : 0);
-            else m.put("drive", drive());
+            if (fuelled) {
+                m.put("fuel", left(t));
+                m.put("maxFuel", p("maxFuel"));
+                m.put("on", switchedOn() ? 1.0 : 0.0);
+            } else {
+                m.put("drive", drive());
+            }
+            if (machine()) m.put("phases", (double) phases());
             m.put("emf", emf());
         }
     }
@@ -1052,6 +1086,7 @@ final class ElectricParts {
             double c = Math.max(0, Math.min(cap, q));
             m.put("charge", c);
             m.put("soc", c / cap);
+            m.put("capacity", cap);
             m.put("emf", emf(c));
         }
 
@@ -1298,8 +1333,11 @@ final class ElectricParts {
             for (int k = 0; k < is.length; k++) P -= power(v, u3[k], u4, is[k]);
             m.put("primaryVolts", shownVolts(v, u1[0], u2));
             m.put("volts", shownVolts(v, u3[0], u4));
-            m.put("current", is.length > 1 || is[0].imVar() >= 0 ? amps(v) : -is[0].of(v));
+            double I = is.length > 1 || is[0].imVar() >= 0 ? amps(v) : -is[0].of(v);
+            m.put("current", I);
+            m.put("primaryCurrent", I / p("ratio"));
             m.put("power", P);
+            m.put("ratio", p("ratio"));
         }
     }
 
@@ -1714,7 +1752,7 @@ final class ElectricParts {
         }
     }
 
-    /** POLE: every conductor is one terminal, at its foot and in its lines; nothing between them. */
+    /** POLE: every conductor is one terminal, at its foot and in its lines; nothing between them. A WALL_SWITCH has no ports at all. */
     static final class Pole extends Part {
         Pole(ElementSpec s) {
             super(s, 0);
@@ -1764,6 +1802,78 @@ final class ElectricParts {
                 IntList f = faces(k);
                 for (int i = 1; i < f.size; i++) j.join(this, f.get(0), f.get(i));
             }
+        }
+    }
+
+    /**
+     * METER: a player's multimeter in the circuit ({@link Meters}), + at its port 0. For amps a resistor of 0.01 Ohm whose
+     * fuse blows above 10 A, before any other protection; for ohms a test source of {@link #TEST} V behind 100 kOhm,
+     * which drives its current out through +.
+     */
+    static final class Probe extends Part {
+        static final double SHUNT = 0.01, FUSE = 10, TEST = 1, R_TEST = 1e5;
+        private final boolean ohms;
+        private int law = -1;
+        private Cur minus, plus;
+        boolean blown;
+
+        Probe(ElementSpec s) {
+            super(s, 0);
+            ohms = p("ohms") > 0.5;
+        }
+
+        private Law law() {
+            return ohms ? new Emf(TEST, R_TEST) : blown ? new Switch(false) : new Resistor(SHUNT);
+        }
+
+        @Override
+        void buildInside() {
+            law = between(law(), portNode[1], portNode[0]);
+            minus = cur(law, 0);
+            plus = cur(law, 1);
+        }
+
+        /** The current through the meter from + to -. */
+        Cur amps() {
+            return plus;
+        }
+
+        /** What the test source alone does to the network, per volt of it. */
+        double[] test() {
+            return isl.response(new int[]{law}, 1, 1);
+        }
+
+        /** The test current out through + in a solution. */
+        double testAmps(View v) {
+            return minus.of(v);
+        }
+
+        @Override
+        public double margin(View v) {
+            return ohms || blown ? INF : FUSE - plus.mag(v);
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            vars.addAll(probes);
+        }
+
+        @Override
+        boolean trips(View v, double t) {
+            if (margin(v) >= 0) return false;
+            blown = true;
+            change(law, law());
+            return true;
+        }
+
+        @Override
+        void conduct(Island.Joiner j) {
+            if (!ohms && !blown) couple(j);
+        }
+
+        @Override
+        void couple(Island.Joiner j) {
+            j.join(this, 0, 1);
         }
     }
 

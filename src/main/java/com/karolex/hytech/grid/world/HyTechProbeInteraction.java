@@ -1,13 +1,11 @@
 package com.karolex.hytech.grid.world;
 
-import java.util.concurrent.CompletableFuture;
-
+import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.server.core.Message;
@@ -15,83 +13,102 @@ import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.config.SimpleInstantInteraction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.client.SimpleBlockInteraction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.karolex.hytech.grid.api.BlockPos;
 import com.karolex.hytech.grid.api.Domain;
 import com.karolex.hytech.grid.api.ElementSpec;
+import com.karolex.hytech.grid.api.Face;
+import com.karolex.hytech.grid.api.GridEdit.MeterMode;
 import com.karolex.hytech.grid.api.GridQuery;
 import com.karolex.hytech.grid.api.Ids;
-import com.karolex.hytech.grid.api.Reading;
 
 /**
- * The multimeter ({@link Ids#PROBE}): potential to earth and current (or head, pressure and flow) at
- * the port nearest the probed block. Sneak + use stores a reference; the next use shows the difference
- * to it; sneak + use again clears it.
+ * The multimeter ({@link Ids#PROBE}) used on a block: left click puts the black pin there, right click the red one; on water
+ * blocks it tells head, pressure and flow. Crouching, wherever one clicks: right turns the dial, left takes the pins off.
  */
 public final class HyTechProbeInteraction extends SimpleBlockInteraction {
     public static final BuilderCodec<HyTechProbeInteraction> CODEC =
             BuilderCodec.builder(HyTechProbeInteraction.class, HyTechProbeInteraction::new, SimpleBlockInteraction.CODEC).build();
 
+    /** The same where no block was hit ({@link Ids#PROBE_AIR}): only the crouching clicks do something. */
+    public static final class Air extends SimpleInstantInteraction {
+        public static final BuilderCodec<Air> CODEC = BuilderCodec.builder(Air.class, Air::new, SimpleInstantInteraction.CODEC).build();
+
+        @Override
+        protected void firstRun(InteractionType type, InteractionContext context, CooldownHandler cooldownHandler) {
+            CommandBuffer<EntityStore> buffer = context.getCommandBuffer();
+            WorldGrid grid = buffer == null ? null : GridWorld.grid(buffer.getExternalData().getWorld());
+            if (grid != null && sneaking(context, buffer)) dial(grid, type, context, buffer);
+        }
+    }
+
     @Override
     protected void interactWithBlock(World world, CommandBuffer<EntityStore> buffer, InteractionType type, InteractionContext context,
                                      ItemStack itemInHand, ChunkGrid chunkGrid, Vector3i target, CooldownHandler cooldownHandler) {
         WorldGrid grid = GridWorld.grid(world);
-        BlockPos pos = new BlockPos(target.x, target.y, target.z);
         PlayerRef player = HyTechUseInteraction.player(context, buffer);
-        if (grid == null || player == null || !chunkGrid.isMainChunkGrid() || grid.view.at(pos) == null) {
-            context.getState().state = InteractionState.Failed;
+        MeterMode mode = Multimeters.mode(itemInHand);
+        if (grid == null || player == null || mode == null) return;
+        if (sneaking(context, buffer)) {
+            dial(grid, type, context, buffer);
             return;
         }
+        BlockPos pos = new BlockPos(target.x, target.y, target.z);
+        if (!chunkGrid.isMainChunkGrid()) return;
         grid.flush();
         ElementSpec spec = grid.graph().elementAt(pos);
-        if (spec == null || spec.ports().isEmpty()) return;
-        int port = Readouts.nearestPort(spec, pos);
-        Domain domain = spec.kind().domain;
-        int beep = WorldActions.soundIndex(Ids.SFX_PROBE);
-        if (beep != 0) SoundUtil.playSoundEvent2dToPlayer(player, beep, SoundCategory.SFX);
-
-        Dispatch.ProbeMemory memory = grid.probes;
-        switch (memory.step(player.getUuid(), sneaking(context, buffer))) {
-            case CLEAR -> {
-                memory.clear(player.getUuid());
-                player.sendMessage(Message.raw("Reference cleared"));
-            }
-            case STORE -> read(grid, player, spec.id(), r -> {
-                double v = Readouts.probeValue(r, port);
-                memory.store(player.getUuid(), new Dispatch.Reference(pos, spec.id(), port, domain, v, Readouts.probeIm(r, port)));
-                return Readouts.ac(r) ? "Reference set: " + Readouts.phasor(v, Readouts.probeIm(r, port)) : Readouts.probeStored(domain, v);
+        if (spec == null) return;
+        boolean red = type == InteractionType.Secondary;
+        if (spec.kind().domain == Domain.WATER && spec.ports().stream().noneMatch(p -> p.conductor().domain == Domain.ELECTRIC)) {
+            int port = Readouts.nearestPort(spec, pos);
+            if (port < 0) return;
+            grid.core.query(new GridQuery.Element(spec.id())).whenComplete((r, t) -> grid.run(() ->
+                    player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : Readouts.probe(spec, r, port, pos.y())))));
+        } else {
+            BlockPos cell = ToolInteraction.cell(context, pos);
+            Face face = ToolInteraction.face(context);
+            Vector3d hit = ToolInteraction.point(context);
+            Vector3d point = hit != null && Aim.on(cell, hit) ? hit : MeterPin.middle(cell, face);
+            // the handle leans from the surface towards the player
+            Vector3d out = new Vector3d(TargetUtil.getLook(context.getOwningEntity(), buffer).getPosition()).sub(point).normalize();
+            if (face != null) out.add(face.dx, face.dy, face.dz);
+            if (out.lengthSquared() < 1e-6) out.set(0, 1, 0);
+            grid.run(() -> {
+                if (!grid.meters.touch(player, mode, red, cell, point, out)) player.sendMessage(Message.raw("Nothing to measure here"));
             });
-            case MEASURE -> read(grid, player, spec.id(), r -> Readouts.probe(spec, r, port, pos.y()));
-            case DIFFERENCE -> {
-                Dispatch.Reference ref = memory.get(player.getUuid());
-                if (ref.domain() != domain) {
-                    player.sendMessage(Message.raw("The reference is in the other kind of network"));
-                    return;
-                }
-                CompletableFuture<Reading> here = grid.core.query(new GridQuery.Element(spec.id()));
-                CompletableFuture<double[]> there = grid.core.query(new GridQuery.Element(ref.element()))
-                        .thenApply(r -> new double[]{Readouts.probeValue(r, ref.port()), Readouts.probeIm(r, ref.port())})
-                        .exceptionally(t -> new double[]{ref.value(), ref.im()});
-                here.thenCombine(there, (r, v) -> Readouts.ac(r)
-                                ? Readouts.probeDifference(Readouts.probeValue(r, port), Readouts.probeIm(r, port), v[0], v[1])
-                                : Readouts.probeDifference(domain, Readouts.probeValue(r, port), v[0]))
-                        .whenComplete((text, t) -> grid.run(() -> player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : text))));
-            }
         }
+        click(player, Ids.SFX_PROBE);
     }
 
-    private interface Text {
-        String of(Reading r);
+    /** Crouching: right click turns the dial, left click takes the pins off. */
+    private static void dial(WorldGrid grid, InteractionType type, InteractionContext context, CommandBuffer<EntityStore> buffer) {
+        PlayerRef player = HyTechUseInteraction.player(context, buffer);
+        ItemStack held = context.getHeldItem();
+        if (player == null || Multimeters.mode(held) == null) return;
+        if (type == InteractionType.Secondary) {
+            if (context.getHeldItemContainer() == null) return;
+            ItemStack turned = Multimeters.turned(held);
+            context.getHeldItemContainer().setItemStackForSlot(context.getHeldItemSlot(), turned);
+            context.setHeldItem(turned);
+        } else {
+            Ref<EntityStore> who = context.getOwningEntity();
+            grid.run(() -> {
+                if (who != null && who.isValid()) grid.meters.takeOff(player, who, held);
+            });
+        }
+        click(player, Ids.SFX_CLICK);
     }
 
-    private static void read(WorldGrid grid, PlayerRef player, long element, Text text) {
-        grid.core.query(new GridQuery.Element(element)).whenComplete((r, t) ->
-                grid.run(() -> player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : text.of(r)))));
+    private static void click(PlayerRef player, String sound) {
+        int i = WorldActions.soundIndex(sound);
+        if (i != 0) SoundUtil.playSoundEvent2dToPlayer(player, i, SoundCategory.SFX);
     }
 
     static boolean sneaking(InteractionContext context, CommandBuffer<EntityStore> buffer) {

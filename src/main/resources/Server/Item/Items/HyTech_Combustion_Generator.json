@@ -76,6 +76,9 @@
     "Interactions": {
       "Use": "HyTech_Use"
     },
+    "CustomModelAnimation": "Blocks/HyTech/Combustion_Generator/Combustion_Generator_Run.blockyanim",
+    "CustomModelAnimationSpeed": 0.0,
+    "Looping": true,
     "BlockEntity": {
       "Components": {
         "HyTech_Block": {
@@ -103,6 +106,9 @@
               "Weight": 1
             }
           ],
+          "CustomModelAnimation": "Blocks/HyTech/Combustion_Generator/Combustion_Generator_Run.blockyanim",
+          "CustomModelAnimationSpeed": 0.0,
+          "Looping": true,
           "Light": null
         },
         "On": {
@@ -114,9 +120,8 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Combustion_Generator/Combustion_Generator_Run.blockyanim",
-          "CustomModelAnimationSpeed": 1.5,
+          "CustomModelAnimationSpeed": 2.0,
           "Looping": true,
-          "AmbientSoundEventId": "SFX_HyTech_Engine_Loop",
           "Light": {
             "Color": "#c72",
             "Radius": 0

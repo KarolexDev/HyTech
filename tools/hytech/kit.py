@@ -20,8 +20,9 @@ import zlib
 
 import numpy as np
 
-from .base import read_png, write_png, write_json, quat, qmul, qmat, r5
+from .base import write_png, write_json, quat, qmul, qmat, r5
 from .paint import Canvas
+from .zfight import fights
 
 FACES = ('front', 'back', 'right', 'left', 'top', 'bottom')
 SIDES = ('front', 'back', 'right', 'left')
@@ -31,6 +32,8 @@ COMMON = os.path.join(RES, 'Common')
 SERVER = os.path.join(RES, 'Server')
 AO_RAYS, AO_DIST = 48, 9.0
 AO_FLOOR = 0.42   # the darkest a visible texel gets
+GAP = 0.06        # between two faces that would else lie in one plane
+AXIS_OF = {'right': 0, 'left': 0, 'top': 1, 'bottom': 1, 'front': 2, 'back': 2}
 SKY = 0.17        # how much brighter a face looking up is than one looking sideways
 
 
@@ -68,6 +71,7 @@ class Sheet:
         self.regions = {}
         self.models = []
         self.image = None
+        self.settled = False    # True: faces that would flicker are moved apart before painting (Model.settle)
 
     def build(self):
         """Paints and packs everything; call once, after all models on the sheet are complete."""
@@ -114,9 +118,10 @@ class Sheet:
 
 
 class Node:
-    def __init__(self, name, pos, rot, size=None, paint=None, shade='flat', key=None, ao=True, double=False):
+    def __init__(self, name, pos, rot, size=None, paint=None, shade='flat', key=None, ao=True, double=False, dense=1):
         self.name, self.pos, self.rot, self.size = name, np.array(pos, float), rotation(rot), size
         self.paint, self.shade, self.key, self.ao, self.double = paint, shade, key or name, ao, double
+        self.dense = dense      # texture pixels per unit
         self.children, self.layout = [], {}
 
 
@@ -142,20 +147,20 @@ class Model:
         (parent or self.root).children.append(n)
         return n
 
-    def box(self, name, lo, hi, paint, parent=None, rot=None, shade='flat', key=None, ao=True):
+    def box(self, name, lo, hi, paint, parent=None, rot=None, shade='flat', key=None, ao=True, dense=1):
         """A box from corner lo to corner hi. rot: turns it about its centre, ('z', 45) or a list of turns.
 
         paint: a painter function(canvas), or a dict: face name, 'side' (the four sides), 'ends' (left and
         right) or 'all' -> painter; the most specific key wins; a face mapped to None is left out.
         shade: 'flat', 'standard' (soft light by normal), 'fullbright' (light sources, always at full light).
-        ao=False: no baked occlusion (lit parts)."""
+        ao=False: no baked occlusion (lit parts). dense=2: twice as many pixels, for signs only."""
         size = tuple(float(b) - float(a) for a, b in zip(lo, hi))
         assert min(size) > 0.2, (self.name, name, lo, hi)
         for s in size:
             k = s / max(1, round(s))
             assert 0.7 <= k <= 1.3 or s < 1.5, f'{self.name}/{name}: size {size} stretches pixels by {k:.2f} (keep 0.7..1.3)'
         real = self._name(name)
-        n = Node(real, [(a + b) / 2 for a, b in zip(lo, hi)], rot, size, paint, shade, key or real, ao)
+        n = Node(real, [(a + b) / 2 for a, b in zip(lo, hi)], rot, size, paint, shade, key or real, ao, dense=dense)
         (parent or self.root).children.append(n)
         return n
 
@@ -178,30 +183,62 @@ class Model:
                for s in np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).T.reshape(-1, 3)]
         return np.min(pts, 0), np.max(pts, 0)
 
+    def painter(self, n, f):
+        """The paint of a face, None: left out."""
+        p = n.paint
+        if isinstance(p, dict):
+            for k in (f, 'ends' if f in ('left', 'right') else None, 'side' if f in SIDES else None, 'all'):
+                if k in p:
+                    return p[k]
+            raise KeyError(f'{self.name}/{n.name}: no paint for {f}')
+        return p
+
+    def settle(self):
+        """Moves faces that lie in one plane apart by GAP: the smaller box grows outwards, or, at the border of a cell,
+        the larger one shrinks, so that details stay visible and nothing leaves its cell."""
+        for _ in range(12):
+            boxes = self._boxes()
+            pairs = fights([(np.array(n.size) / 2, R, T, [f for f in FACES if self.painter(n, f)], n.double) for n, R, T in boxes])
+            if not pairs:
+                return
+            moved = set()
+            for a, fa, b, fb, _ in pairs:
+                if a in moved or b in moved:
+                    continue
+                small, large = sorted(((a, fa), (b, fb)), key=lambda x: np.prod(face_px(boxes[x[0]][0].size, x[1])))
+                n, R, T = boxes[small[0]]
+                out = R @ _frame(n.size, small[1])[3]
+                k = int(np.argmax(np.abs(out)))
+                edge = (T + out * np.array(n.size)[AXIS_OF[small[1]]] / 2)[k] + (0 if k == 1 else 16)
+                border = abs(out[k]) > 0.999 and abs(edge / 32 - round(edge / 32)) < 0.003
+                (i, f), d = (large, -GAP) if border else (small, GAP)
+                n, axis = boxes[i][0], AXIS_OF[f]
+                size = list(n.size)
+                size[axis] += d
+                n.pos = n.pos + qmat(n.rot) @ (_frame(n.size, f)[3] * d / 2)
+                n.size = tuple(size)
+                moved |= {a, b}
+
     def _paint(self):
         if self.painted:
             return
         self.painted = True
+        if self.sheet.settled:
+            self.settle()
         boxes = self._boxes()
         regions = self.sheet.regions
         todo = []
         for n, R, T in boxes:
             for f in FACES:
-                p = n.paint
-                if isinstance(p, dict):
-                    for k in (f, 'ends' if f in ('left', 'right') else None, 'side' if f in SIDES else None, 'all'):
-                        if k in p:
-                            p = p[k]
-                            break
-                    else:
-                        raise KeyError(f'{self.name}/{n.name}: no paint for {f}')
+                p = self.painter(n, f)
                 if p is None:
                     continue
-                w, h = face_px(n.size, f)
+                w, h = face_px(np.array(n.size) * n.dense, f)
                 key = (n.key, f, w, h)
                 if key not in regions:
                     c = Canvas(w, h, f, zlib.crc32(repr((self.sheet.name,) + key).encode()))
                     p(c)
+                    c.scuff()
                     regions[key] = Region(w, h, c, np.ones((h, w)))
                     if n.ao and n.shade != 'fullbright':
                         todo.append((regions[key], n, R, T, f))
@@ -219,7 +256,7 @@ class Model:
                   'settings': {'isPiece': False}, 'textureLayout': {}, 'unwrapMode': 'custom', 'visible': True,
                   'doubleSided': n.double, 'shadingMode': n.shade}
             if n.size:
-                px = [max(1, int(round(s))) for s in n.size]
+                px = [max(1, int(round(s * n.dense))) for s in n.size]
                 sh['settings']['size'] = dict(zip('xyz', px))
                 sh['stretch'] = {a: r5(s / p) for a, s, p in zip('xyz', n.size, px)}
                 for f, r in n.layout.items():
@@ -254,7 +291,7 @@ def _hemisphere(n):
 def _bake(todo, boxes):
     """Ambient occlusion per texel: rays against every other box and, half as dark, the floor."""
     dirs = _hemisphere(AO_RAYS)
-    P, D, owner, count = [], [], [], []
+    P, D, N, owner, count = [], [], [], [], []
     ids = {id(b[0]): i for i, b in enumerate(boxes)}
     for reg, n, R, T, f in todo:
         o, u, v, nn = _frame(n.size, f)
@@ -268,9 +305,10 @@ def _bake(todo, boxes):
         d = dirs @ np.stack([tx, np.cross(nw, tx), nw])
         P.append(np.repeat(p, AO_RAYS, 0))
         D.append(np.tile(d, (len(p), 1)))
+        N.append(np.tile(nw, (len(p), 1)))
         owner.append(np.full(len(p) * AO_RAYS, ids[id(n)]))
         count.append(len(p))
-    P, D, owner = np.concatenate(P), np.concatenate(D), np.concatenate(owner)
+    P, D, N, owner = np.concatenate(P), np.concatenate(D), np.concatenate(N), np.concatenate(owner)
     near = np.full(len(P), AO_DIST)
     texel, own = P[::AO_RAYS], owner[::AO_RAYS]
     for i, (n, R, T) in enumerate(boxes):
@@ -279,6 +317,7 @@ def _bake(todo, boxes):
         hs = np.array(n.size) / 2
         reach = np.linalg.norm(hs) + AO_DIST
         t = np.nonzero((own != i) & (((texel - T) ** 2).sum(1) < reach * reach))[0]
+        t = t[((T - texel[t]) * N[t]).sum(1) + np.abs(N[t] @ R) @ hs > 0]   # the box reaches in front of the face
         if not len(t):
             continue
         sel = (t[:, None] * AO_RAYS + np.arange(AO_RAYS)).ravel()

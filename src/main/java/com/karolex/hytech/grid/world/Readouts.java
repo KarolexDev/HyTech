@@ -239,6 +239,7 @@ public final class Readouts {
             case CAPACITOR -> name + ": " + num(value(r, "volts")) + " V, " + num(Math.abs(q0)) + " A";
             case BATTERY -> name + ": " + num(Math.abs(value(r, "volts"))) + " V, "
                     + num(100 * value(r, "soc")) + " % charged, " + num(Math.abs(q0)) + " A";
+            case BOILER -> name + ": " + num(value(r, "temperature")) + " degrees, " + num(value(r, "volume")) + " L, burns for " + num(value(r, "fuel")) + " s";
             case GENERATOR -> name + ": " + num(value(r, "frequency")) + " Hz, " + num(value(r, "power")) + " W";
             case DRAIN -> name + ": " + num(Math.max(0, sum(r.flow()))) + " L/s out";
             case GROUND -> name + ": " + num(Math.abs(sum(r.flow()))) + " A to earth";
@@ -297,11 +298,6 @@ public final class Readouts {
 
     // ------------------------------------------------------------------ probe
 
-    /** The value two-point mode compares: U to earth, or head. */
-    public static double probeValue(Reading r, int port) {
-        return at(r.potential(), port);
-    }
-
     /** One probe reading at port `port` of an element, taken on block row `y`. */
     public static String probe(ElementSpec spec, Reading r, int port, int y) {
         double u = at(r.potential(), port), q = Math.abs(at(r.flow(), port));
@@ -310,33 +306,6 @@ public final class Readouts {
         String s = isCable(spec, port) ? conductors(spec, r, port) : electric(spec, r, port);
         if (ac(r)) s += ", " + num(value(r, "frequency")) + " Hz";
         return s;
-    }
-
-    public static String probeDifference(Domain domain, double here, double reference) {
-        String unit = domain == Domain.WATER ? " m" : " V";
-        String what = domain == Domain.WATER ? "Head difference " : "Voltage ";
-        return what + num(here - reference) + unit + " (here " + num(here) + unit + ", reference " + num(reference) + unit + ")";
-    }
-
-    /** The same for two phasors (RMS volts): the voltage between two phases is no plain difference. */
-    public static String probeDifference(double hereRe, double hereIm, double referenceRe, double referenceIm) {
-        double re = hereRe - referenceRe, im = hereIm - referenceIm;
-        return "Voltage ~" + num(Math.hypot(re, im)) + " V at " + degrees(Math.atan2(im, re)) + " (here " + phasor(hereRe, hereIm)
-                + ", reference " + phasor(referenceRe, referenceIm) + ")";
-    }
-
-    static String phasor(double re, double im) {
-        double u = Math.hypot(re, im);
-        return "~" + num(u) + " V" + (u > 1e-3 ? " at " + degrees(Math.atan2(im, re)) : "");
-    }
-
-    /** The imaginary part that goes with {@link #probeValue}; 0 off AC. */
-    public static double probeIm(Reading r, int port) {
-        return ac(r) && r.potentialIm() != null && port < r.potentialIm().length ? r.potentialIm()[port] : 0;
-    }
-
-    public static String probeStored(Domain domain, double value) {
-        return "Reference set: " + num(value) + (domain == Domain.WATER ? " m" : " V");
     }
 
     // ------------------------------------------------------------------ debug command

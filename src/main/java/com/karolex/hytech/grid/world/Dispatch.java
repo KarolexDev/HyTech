@@ -1,15 +1,13 @@
 package com.karolex.hytech.grid.world;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-import com.karolex.hytech.grid.api.BlockPos;
-import com.karolex.hytech.grid.api.Domain;
 import com.karolex.hytech.grid.api.ElementKind;
 import com.karolex.hytech.grid.api.Ids;
 
-/** What the player's use and the multimeter's probe do, apart from the world calls. */
+/** What the player's use does, apart from the world calls. */
 public final class Dispatch {
     private Dispatch() {
     }
@@ -22,9 +20,11 @@ public final class Dispatch {
         GAUGE,
         /** Touch the bare wire: the engine answers with a shock. */
         TOUCH,
+        /** Open the machine's window. */
+        WINDOW,
         /** Show level and volume. */
         TANK,
-        /** Put the held fuel in, or show a reading. */
+        /** Put the held fuel in; without fuel in hand, start or stop. */
         FUEL,
         /** Turn the hand crank. */
         CRANK,
@@ -36,13 +36,28 @@ public final class Dispatch {
         READ
     }
 
+    /**
+     * What using a block does. Machines and sources open their window, and sneaking acts on them directly; valves and
+     * breakers act directly, and sneaking opens the window.
+     */
+    public static Use use(ElementKind kind, boolean sneaking) {
+        boolean window = switch (kind) {
+            case VALVE, BREAKER, RCD -> sneaking;
+            case SWITCH, WALL_SWITCH -> false;
+            case COMBUSTION_GENERATOR, BOILER, BATTERY, GENERATOR, ELECTRIC_PUMP, TANK, VAT, FUSE -> !sneaking;
+            default -> kind.lookParam != null && !sneaking;
+        };
+        return window ? Use.WINDOW : use(kind);
+    }
+
+    /** What using a block does directly, without a window. */
     public static Use use(ElementKind kind) {
         if (kind.lookParam != null) return Use.CYCLE;
         return switch (kind) {
             case GAUGE -> Use.GAUGE;
             case WIRE, WIRE_JUNCTION -> Use.TOUCH;
             case TANK, VAT -> Use.TANK;
-            case COMBUSTION_GENERATOR -> Use.FUEL;
+            case COMBUSTION_GENERATOR, BOILER -> Use.FUEL;
             case HAND_CRANK -> Use.CRANK;
             case FUSE -> Use.FUSE;
             case OSCILLOSCOPE -> Use.SCOPE;
@@ -57,10 +72,39 @@ public final class Dispatch {
 
     /** The look a block state shows: the base state is the kind's first look. */
     public static String lookName(ElementKind kind, String state) {
-        return state == null || "default".equals(state) ? (kind.looks.isEmpty() ? "default" : kind.looks.get(0)) : state;
+        return state == null || "default".equals(state) ? (kind.looks.isEmpty() ? "default" : kind.looks.get(0)) : look(kind, state);
+    }
+
+    /** A second state of a look, shown when it was reached from below: a valve's handle turns there from the other side. */
+    static final String UP = "Up";
+
+    /** The look of a state name without {@link #UP}; the base state stays "default". */
+    static String look(ElementKind kind, String state) {
+        if (state == null) return "default";
+        String look = state.endsWith(UP) ? state.substring(0, state.length() - UP.length()) : state;
+        return kind.looks.contains(look) ? look : state;
+    }
+
+    /** One step of a player through a kind's looks; `up` is the way it went, and goes on next time. */
+    public record Step(String look, boolean up) {
+    }
+
+    /** The look next to `look` by value: up to the highest and down again. A block with two looks toggles. */
+    public static Step step(ElementKind kind, String look, boolean up) {
+        List<String> sorted = new ArrayList<>(kind.looks);
+        sorted.sort(Comparator.comparingDouble(kind::lookValue));
+        int i = Math.max(0, sorted.indexOf(lookName(kind, look))), last = sorted.size() - 1;
+        boolean rise = i == 0 || up && i < last;
+        return new Step(sorted.get(Math.clamp(rise ? i + 1 : i - 1, 0, last)), rise);
     }
 
     private static final String STATES = "_State_Definitions_";
+
+    /** A block id without its state: "*HyTech_Wire_State_Definitions_Lup" is a HyTech_Wire. */
+    static String base(String id) {
+        int end = id.indexOf(STATES);
+        return end < 0 ? id : id.substring(id.startsWith("*") ? 1 : 0, end);
+    }
 
     /** The id of the torn (or whole) block for a block id, in the same shape: "*HyTech_Pipe_State_Definitions_IFlat" and the like. */
     static String swapped(String id, boolean torn) {
@@ -77,46 +121,4 @@ public final class Dispatch {
 
     /** The touched body: the player's resistance to earth (Ohm) and how long the touch lasts (s). */
     public static final double TOUCH_OHMS = 1000, TOUCH_SECONDS = 1;
-
-    /** A stored reference point of two-point mode. */
-    public record Reference(BlockPos pos, long element, int port, Domain domain, double value, double im) {
-        public Reference(BlockPos pos, long element, int port, Domain domain, double value) {
-            this(pos, element, port, domain, value, 0);
-        }
-    }
-
-    /** The probe's steps in two-point mode. */
-    public enum Probe {
-        /** Sneak + use without a reference: store one. */
-        STORE,
-        /** Sneak + use with a reference: clear it. */
-        CLEAR,
-        /** Use without a reference: a plain reading. */
-        MEASURE,
-        /** Use with a reference: the difference to it. */
-        DIFFERENCE
-    }
-
-    /** The two-point references of the players of one world. */
-    public static final class ProbeMemory {
-        private final Map<UUID, Reference> refs = new HashMap<>();
-
-        public Probe step(UUID player, boolean sneaking) {
-            boolean has = refs.containsKey(player);
-            if (sneaking) return has ? Probe.CLEAR : Probe.STORE;
-            return has ? Probe.DIFFERENCE : Probe.MEASURE;
-        }
-
-        public void store(UUID player, Reference ref) {
-            refs.put(player, ref);
-        }
-
-        public void clear(UUID player) {
-            refs.remove(player);
-        }
-
-        public Reference get(UUID player) {
-            return refs.get(player);
-        }
-    }
 }

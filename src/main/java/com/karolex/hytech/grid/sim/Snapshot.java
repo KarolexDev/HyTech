@@ -55,7 +55,7 @@ final class Snapshot {
     record Saved(double clock, List<Part> parts, List<Link> links, Map<Long, Double> base, List<GridEdit> pending) {
     }
 
-    /** The state of the model, with no pending edits. */
+    /** The state of the model without multimeters, with no pending edits. */
     static byte[] write(Sim sim) {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream(4096);
@@ -63,8 +63,9 @@ final class Snapshot {
             out.writeInt(MAGIC);
             out.writeShort(VERSION);
             out.writeDouble(sim.now);
-            out.writeInt(sim.parts.size());
-            for (Part p : sim.parts.values()) {
+            List<Part> parts = sim.parts.values().stream().filter(p -> p.kind != ElementKind.METER).toList();
+            out.writeInt(parts.size());
+            for (Part p : parts) {
                 spec(out, p.id, p.kind, p.params, p.blocks, p.ports);
                 out.writeBoolean(p.burnt);
                 out.writeDouble(p.isl != null ? p.isl.t0 : sim.now);
@@ -73,8 +74,9 @@ final class Snapshot {
                 out.writeUTF(p.sent == null ? "" : p.sent);
                 out.writeDouble(p.acSince);
             }
-            out.writeInt(sim.links.size());
-            for (Link l : sim.links.keySet()) link(out, l);
+            List<LinkObj> links = sim.links.values().stream().filter(l -> l.a.kind != ElementKind.METER && l.b.kind != ElementKind.METER).toList();
+            out.writeInt(links.size());
+            for (LinkObj l : links) link(out, l.link);
             out.writeInt(0);
             out.flush();
             return bytes.toByteArray();
@@ -121,6 +123,11 @@ final class Snapshot {
                     }
                     case GridEdit.Touch t -> {
                         // a touch lasts seconds: not worth resuming
+                    }
+                    case GridEdit.Measure m -> {
+                        // a multimeter is never saved
+                    }
+                    case GridEdit.StopMeasure m -> {
                     }
                 }
             }

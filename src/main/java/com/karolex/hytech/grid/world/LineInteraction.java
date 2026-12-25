@@ -3,13 +3,17 @@ package com.karolex.hytech.grid.world;
 import java.util.UUID;
 
 import com.hypixel.hytale.codec.builder.BuilderCodec;
+import com.hypixel.hytale.protocol.GameMode;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.client.SimpleBlockInteraction;
 import com.karolex.hytech.grid.api.BlockPos;
 import com.karolex.hytech.grid.api.Ids;
 
 /**
  * A line reel ({@link Ids#HANG_LINE}) used on a pole: the first use remembers the pole, the second one hangs a line to
- * it. Sneaking takes the pole's lines down.
+ * it, with as many phases as the poles have, for light cable from the inventory. Sneaking takes the pole's lines down.
  */
 public final class LineInteraction extends ToolInteraction {
     public static final BuilderCodec<LineInteraction> CODEC =
@@ -27,7 +31,8 @@ public final class LineInteraction extends ToolInteraction {
             if (started) hit.say("Line let go");
             return started;
         }
-        int phases = hit.held() != null && hit.held().getItemId().startsWith(Ids.LINE_REEL_3P) ? 3 : 1;
+        BlockView.Info here = graph.info(pole);
+        int phases = here == null ? 1 : PortLayout.phases(here.kind(), here.params());
         BlockPos from = grid.lineStarts.get(who);
         if (from != null && !graph.contains(from)) from = null;
         if (from == null || from.equals(pole)) {
@@ -51,12 +56,25 @@ public final class LineInteraction extends ToolInteraction {
             hit.say(why);
             return false;
         }
-        if (!HyTechUseInteraction.takeOne(hit.context(), hit.buffer(), hit.held())) return false;
+        BlockGraph.Line line = new BlockGraph.Line(from, pole, phases);
+        int cable = LineVisuals.cost(line, graph.info(line.a()), graph.info(line.b()));
+        if (!take(hit, cable)) {
+            hit.say("This line takes " + cable + " cables, you have too few");
+            return false;
+        }
         grid.core.hang(from, pole, phases);
         grid.lineStarts.remove(who);
         grid.showLines();
         grid.actions().sound(Ids.SFX_CLICK, pole);
-        hit.say("Line hung, " + Readouts.num(graph.element(new BlockGraph.Line(from, pole, phases)).param("length")) + " m");
+        hit.say("Line hung, " + Readouts.num(graph.element(line).param("length")) + " m, " + cable + " cables");
         return true;
+    }
+
+    /** Takes light cable out of the player's inventory (players in creative mode keep it); false if there is too little. */
+    private static boolean take(Hit hit, int cable) {
+        Player player = hit.who() == null ? null : hit.buffer().getComponent(hit.who(), Player.getComponentType());
+        if (player == null) return false;
+        if (player.getGameMode() == GameMode.Creative) return true;
+        return InventoryComponent.getCombined(hit.buffer(), hit.who(), InventoryComponent.HOTBAR_FIRST).removeItemStack(new ItemStack(Ids.CABLE, cable)).succeeded();
     }
 }

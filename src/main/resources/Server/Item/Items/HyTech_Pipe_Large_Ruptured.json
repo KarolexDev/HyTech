@@ -1,0 +1,404 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Pipe_Large_Ruptured.name",
+    "Description": "server.items.HyTech_Pipe_Large_Ruptured.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Pipe_Large_Ruptured.png",
+  "Categories": [
+    "HyTech.Pipes"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Pipe/large_torn_disconnected.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Chain_15_Disconnected",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Pipe_Large"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#4b6369",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Pipe",
+          "Params": {
+            "size": 2.0,
+            "r": 0.0004,
+            "burstHead": 500.0,
+            "ruptured": 1.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Pipe_Large_Ruptured_Template",
+      "TemplateShapeBlockPatterns": {
+        "Disconnected": "HyTech_Pipe_Large_Ruptured",
+        "StubUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Stubup",
+        "StubDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Stubdown",
+        "StubSide": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Stubside",
+        "IFlat": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Iflat,*HyTech_Pipe_Large_Ruptured_State_Definitions_IflatA,*HyTech_Pipe_Large_Ruptured_State_Definitions_IflatB,*HyTech_Pipe_Large_Ruptured_State_Definitions_IflatN",
+        "IVert": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Ivert,*HyTech_Pipe_Large_Ruptured_State_Definitions_IvertA,*HyTech_Pipe_Large_Ruptured_State_Definitions_IvertB,*HyTech_Pipe_Large_Ruptured_State_Definitions_IvertN",
+        "LUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Lup",
+        "LDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Ldown",
+        "LFlat": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Lflat",
+        "TUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tup",
+        "TDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tdown",
+        "TFlat": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tflat",
+        "TSide": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tside",
+        "TCurvedUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tcurvedup",
+        "TCurvedDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Tcurveddown",
+        "XUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Xup",
+        "XDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Xdown",
+        "XCurved": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Xcurved",
+        "XFlat": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Xflat",
+        "XSide": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Xside",
+        "XTUp": "*HyTech_Pipe_Large_Ruptured_State_Definitions_XTup",
+        "XTDown": "*HyTech_Pipe_Large_Ruptured_State_Definitions_XTdown",
+        "XTSide": "*HyTech_Pipe_Large_Ruptured_State_Definitions_XTside",
+        "FullyConnected": "*HyTech_Pipe_Large_Ruptured_State_Definitions_Fullyconnected"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Stubup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Stubup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_StubUp"
+        },
+        "Stubdown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Stubdown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_StubDown"
+        },
+        "Stubside": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Stubside.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_StubSide"
+        },
+        "Iflat": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Iflat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IFlat"
+        },
+        "IflatA": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IflatA.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IFlat"
+        },
+        "IflatB": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IflatB.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IFlat"
+        },
+        "IflatN": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IflatN.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IFlat"
+        },
+        "Ivert": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Ivert.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IVert"
+        },
+        "IvertA": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IvertA.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IVert"
+        },
+        "IvertB": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IvertB.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IVert"
+        },
+        "IvertN": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_IvertN.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_IVert"
+        },
+        "Lup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Lup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_LUp"
+        },
+        "Ldown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Ldown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_LDown"
+        },
+        "Lflat": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Lflat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_LFlat"
+        },
+        "Tup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TUp"
+        },
+        "Tdown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tdown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TDown"
+        },
+        "Tflat": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tflat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TFlat"
+        },
+        "Tside": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tside.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TSide"
+        },
+        "Tcurvedup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tcurvedup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TCurvedUp"
+        },
+        "Tcurveddown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Tcurveddown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_TCurvedDown"
+        },
+        "Xup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Xup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XUp"
+        },
+        "Xdown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Xdown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XDown"
+        },
+        "Xcurved": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Xcurved.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XCurved"
+        },
+        "Xflat": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Xflat.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XFlat"
+        },
+        "Xside": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_Xside.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XSide"
+        },
+        "XTup": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_XTup.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XTUp"
+        },
+        "XTdown": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_XTdown.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XTDown"
+        },
+        "XTside": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_XTside.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_XTSide"
+        },
+        "Fullyconnected": {
+          "CustomModel": "Blocks/HyTech/Pipe/large_torn_fullyconnected.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pipe/Pipe_Large_Torn.png",
+              "Weight": 1
+            }
+          ],
+          "HitboxType": "HyTech_Chain_15_FullyConnected"
+        }
+      }
+    },
+    "TextureComputedColor": "#4b6369"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

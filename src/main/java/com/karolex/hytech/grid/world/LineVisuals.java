@@ -1,57 +1,73 @@
 package com.karolex.hytech.grid.world;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.joml.Vector3d;
+import org.joml.Vector3dc;
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.builtin.beam.AttachedBeam;
 import com.hypixel.hytale.builtin.beam.BeamComponent;
 import com.hypixel.hytale.builtin.beam.asset.Beam;
-import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Rotation3f;
-import com.hypixel.hytale.server.core.inventory.ItemStack;
-import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
-import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.karolex.hytech.grid.api.BlockPos;
 import com.karolex.hytech.grid.api.Ids;
 
 /**
- * Shows the graph's lines as beams. The server never saves beam entities and drops them with their chunk section, so
- * {@link #refresh} compares what is there with the graph every few seconds and puts back what is missing where the
- * world is loaded. Each entity stands on a corner of the line and holds the two straight pieces that meet there.
+ * Shows the graph's lines between poles: every conductor as a row of thin straight rods along {@link LinePath}. A rod
+ * is a small model, made in many lengths (tools/hytech/line.py); the nearest one is scaled by a few percent to fit, so
+ * all look equally thick. {@link #refresh} runs every few seconds and after changes (see {@link Displays}).
  */
 final class LineVisuals {
-    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
-    /** Width of the beam; the dark band of its texture is about an eighth of that. */
-    private static final float SCALE = 0.3f;
+    /** RODS: solid models. BEAMS: the client's beams, always turned to the viewer, two straight pieces per entity. */
+    enum Style { RODS, BEAMS }
 
-    /** One entity: its corner and the corners before and after. */
-    private record Corner(LinePath.Point at, LinePath.Point before, LinePath.Point after) {
+    static final Style LINE_STYLE = Style.RODS;
+
+    /** Width of a beam; the dark band of its texture is about an eighth of that. */
+    private static final float BEAM_SCALE = 0.3f;
+    /** The rods' models are HyTech_Line_00, 01, ...: the first is this long (m), each next one longer by this factor. */
+    static final double SHORTEST = 0.18, RATIO = 1.1;
+    static final int LENGTHS = 31;
+    /** How much longer than its piece of the path a rod is, so that no gap shows at the corners (m). */
+    private static final double OVERLAP = 0.01;
+
+    private record Rod(Vector3dc at, Rotation3f rotation, String model, float scale) implements Displays.Piece {
+        @Override
+        public Ref<EntityStore> spawn(Store<EntityStore> store) {
+            return Displays.model(store, at, rotation, model, scale);
+        }
     }
 
-    /** What is shown of one line, with what it was made from. */
-    private record Drawn(BlockView.Info a, BlockView.Info b, List<Corner> corners, List<Ref<EntityStore>> entities) {
+    /** A corner of the path and the corners before and after. */
+    private record Beams(Vector3dc at, Vector3dc before, Vector3dc after) implements Displays.Piece {
+        @Override
+        public Ref<EntityStore> spawn(Store<EntityStore> store) {
+            int beam = Beam.getAssetMap().getIndex(Ids.LINE_BEAM);
+            if (beam == AssetMapWithIndexes.NOT_FOUND) throw new IllegalStateException("no beam " + Ids.LINE_BEAM);
+            return BeamComponent.spawn(store, new Vector3d(at), AttachedBeam.toPosition(beam, BEAM_SCALE, null, new Vector3d(before)),
+                    AttachedBeam.toPosition(beam, BEAM_SCALE, null, new Vector3d(after)));
+        }
+    }
+
+    /** The two poles as they were when the line was drawn. */
+    private record Poles(BlockView.Info a, BlockView.Info b) {
     }
 
     private final WorldGrid grid;
-    private final Map<BlockGraph.Line, Drawn> drawn = new HashMap<>();
-    /** Lines that burned: they leave no reel behind. */
+    private final Displays<BlockGraph.Line> drawn;
+    /** Lines that burned: they leave no cable behind. */
     private final Set<BlockGraph.Line> burnt = new HashSet<>();
-    private boolean failed;
 
     LineVisuals(WorldGrid grid) {
         this.grid = grid;
+        drawn = new Displays<>(grid);
     }
 
     void burnt(BlockGraph.Line line) {
@@ -62,107 +78,75 @@ final class LineVisuals {
         return drawn.isEmpty() && grid.graph().lines().isEmpty();
     }
 
-    /** Brings the beams in line with the graph; on the world thread, in a task of its own. */
+    /** Brings the entities in line with the graph; on the world thread, in a task of its own. */
     void refresh() {
-        Store<EntityStore> store = grid.world.getEntityStore().getStore();
-        List<BlockGraph.Line> lines = grid.graph().lines();
-        for (BlockGraph.Line l : new ArrayList<>(drawn.keySet())) {
+        Set<BlockGraph.Line> lines = new HashSet<>(grid.graph().lines());
+        for (BlockGraph.Line l : drawn.keys()) {
             if (lines.contains(l)) continue;
-            Drawn d = drawn.remove(l);
-            clear(d, store);
-            if (!burnt.remove(l)) drop(l, d, store);
+            Poles from = (Poles) drawn.from(l);
+            drawn.hide(l);
+            if (!burnt.remove(l)) drop(l, from);
         }
         burnt.clear();
         for (BlockGraph.Line l : lines) {
-            BlockView.Info a = grid.graph().info(l.a()), b = grid.graph().info(l.b());
-            Drawn d = drawn.get(l);
-            if (d != null && !(d.a.equals(a) && d.b.equals(b))) {
-                clear(d, store);
-                d = null;
-            }
-            if (d == null) drawn.put(l, d = plan(l, a, b));
-            for (int i = 0; i < d.corners.size(); i++) {
-                Ref<EntityStore> ref = d.entities.get(i);
-                if ((ref == null || !ref.isValid()) && ticking(d.corners.get(i).at)) d.entities.set(i, spawn(d.corners.get(i), store));
-            }
+            Poles from = new Poles(grid.graph().info(l.a()), grid.graph().info(l.b()));
+            drawn.show(l, from, () -> pieces(l, from));
         }
     }
 
-    private static Drawn plan(BlockGraph.Line l, BlockView.Info a, BlockView.Info b) {
-        List<LinePath.Point> from = LinePath.insulators(l.a(), a, l.phases()), to = LinePath.insulators(l.b(), b, l.phases());
-        List<Corner> corners = new ArrayList<>();
-        List<Ref<EntityStore>> entities = new ArrayList<>();
+    private static List<Displays.Piece> pieces(BlockGraph.Line l, Poles poles) {
+        List<LinePath.Point> from = LinePath.insulators(l.a(), poles.a, l.phases()), to = LinePath.insulators(l.b(), poles.b, l.phases());
+        List<Displays.Piece> out = new ArrayList<>();
         for (int c = 0; c < from.size(); c++) {
             List<LinePath.Point> path = LinePath.sagging(from.get(c), to.get(c));
-            for (int i = 1; i < path.size(); i += 2) {
-                corners.add(new Corner(path.get(i), path.get(i - 1), path.get(i + 1)));
-                entities.add(null);
-            }
+            if (LINE_STYLE == Style.RODS) for (int i = 1; i < path.size(); i++) out.add(rod(path.get(i - 1), path.get(i)));
+            else for (int i = 1; i < path.size(); i += 2) out.add(new Beams(vector(path.get(i)), vector(path.get(i - 1)), vector(path.get(i + 1))));
         }
-        return new Drawn(a, b, corners, entities);
+        return out;
     }
 
-    /** Whether an entity can live at `p`: in a section that is loaded and ticks. */
-    private boolean ticking(LinePath.Point p) {
-        Ref<ChunkStore> s = grid.view.section((int) Math.floor(p.x()), (int) Math.floor(p.y()), (int) Math.floor(p.z()));
-        return s != null && !grid.world.getChunkStore().getStore().getArchetype(s).contains(ChunkStore.REGISTRY.getNonTickingComponentType());
+    private static Rod rod(LinePath.Point a, LinePath.Point b) {
+        double length = a.distance(b) + OVERLAP;
+        int n = nearest(length);
+        return new Rod(new Vector3d((a.x() + b.x()) / 2, (a.y() + b.y()) / 2, (a.z() + b.z()) / 2),
+                Rotation3f.lookAt(b.x() - a.x(), b.y() - a.y(), b.z() - a.z()), Ids.LINE_BEAM + String.format("_%02d", n), (float) (length / length(n)));
     }
 
-    private Ref<EntityStore> spawn(Corner c, Store<EntityStore> store) {
-        if (failed) return null;
-        try {
-            int beam = Beam.getAssetMap().getIndex(Ids.LINE_BEAM);
-            if (beam == AssetMapWithIndexes.NOT_FOUND) throw new IllegalStateException("no beam " + Ids.LINE_BEAM);
-            return BeamComponent.spawn(store, vector(c.at), AttachedBeam.toPosition(beam, SCALE, null, vector(c.before)),
-                    AttachedBeam.toPosition(beam, SCALE, null, vector(c.after)));
-        } catch (RuntimeException | LinkageError e) {
-            failed = true;
-            LOGGER.atWarning().withCause(e).log("Lines between poles stay invisible in %s", grid.world.getName());
-            return null;
-        }
+    /** The rod model whose length (m) is nearest. */
+    static int nearest(double length) {
+        return (int) Math.clamp(Math.round(Math.log(length / SHORTEST) / Math.log(RATIO)), 0, LENGTHS - 1);
     }
 
-    /** How many beam entities stand in the world now (for the self test). */
+    static double length(int model) {
+        return SHORTEST * Math.pow(RATIO, model);
+    }
+
     int standing() {
-        int n = 0;
-        for (Drawn d : drawn.values()) for (Ref<EntityStore> r : d.entities) if (r != null && r.isValid()) n++;
-        return n;
+        return drawn.standing();
     }
 
-    /** How many beam entities were made, whether they still stand or went with a sleeping section (for the self test). */
     int made() {
-        int n = 0;
-        for (Drawn d : drawn.values()) for (Ref<EntityStore> r : d.entities) if (r != null) n++;
-        return n;
+        return drawn.made();
     }
 
-    /** Why there may be none: for each line its corners, how many of them lie in ticking sections, and how many entities were made. */
     String state() {
-        StringBuilder s = new StringBuilder(failed ? "spawning failed; " : "").append(drawn.size()).append(" drawn");
-        for (Drawn d : drawn.values()) {
-            int ticking = 0, made = 0;
-            for (Corner c : d.corners) if (ticking(c.at)) ticking++;
-            for (Ref<EntityStore> r : d.entities) if (r != null) made++;
-            s.append(", ").append(d.corners.size()).append(" corners, ").append(ticking).append(" ticking, ").append(made).append(" made");
-        }
-        return s.toString();
+        return drawn.state();
     }
 
-    private static void clear(Drawn d, Store<EntityStore> store) {
-        for (Ref<EntityStore> r : d.entities) if (r != null && r.isValid()) store.removeEntity(r, RemoveReason.REMOVE);
+    /** How much light cable a line of this length (m) takes. */
+    static int cost(double length, int phases) {
+        return (int) Math.ceil(length / 2) * (phases > 1 ? 2 : 1);
     }
 
-    /** A line taken down falls as a reel at the pole that still stands (or stood last). */
-    private void drop(BlockGraph.Line l, Drawn d, Store<EntityStore> store) {
+    /** How much light cable a line between two poles takes. */
+    static int cost(BlockGraph.Line l, BlockView.Info a, BlockView.Info b) {
+        return cost(LinePath.insulators(l.a(), a, l.phases()).get(0).distance(LinePath.insulators(l.b(), b, l.phases()).get(0)), l.phases());
+    }
+
+    /** A line taken down gives its cable back at the pole that still stands (or stood last). */
+    private void drop(BlockGraph.Line l, Poles poles) {
         BlockPos p = grid.graph().contains(l.a()) ? l.a() : l.b();
-        if (!grid.view.loaded(p)) return;
-        try {
-            var item = ItemComponent.generateItemDrop(store, new ItemStack(l.phases() == 3 ? Ids.LINE_REEL_3P : Ids.LINE_REEL, 1),
-                    new Vector3d(p.x() + 0.5, p.y() + 0.5, p.z() - 0.3), new Rotation3f(), 0, 1, 0);
-            if (item != null) store.addEntity(item, AddReason.SPAWN);
-        } catch (RuntimeException e) {
-            LOGGER.atWarning().withCause(e).log("Dropping a line reel failed");
-        }
+        grid.actions().drop(p, Ids.CABLE, cost(l, poles.a, poles.b));
     }
 
     private static Vector3d vector(LinePath.Point p) {

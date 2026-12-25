@@ -1,0 +1,71 @@
+$C = "../../Common.ui";
+
+// The window of a machine (MachinePage.java), which adds the bars, values, settings, fuel and buttons it has and sets
+// the height of #Place.
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  Group #Place {
+    LayoutMode: Center;
+    Anchor: (Height: 400);
+
+    Group {
+      LayoutMode: Top;
+      Anchor: (Width: 560);
+      Background: #2b3038;
+      Padding: (Horizontal: 30, Top: 18, Bottom: 18);
+
+      Group {
+        Anchor: (Height: 3, Bottom: 12);
+        Background: #f0b428;
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 28, Bottom: 12);
+
+        Label #Title {
+          Anchor: (Width: 330);
+          Style: (FontSize: 20, TextColor: #e4e8ee, RenderBold: true);
+          Text: "";
+        }
+
+        Label #Status {
+          Anchor: (Width: 170);
+          Style: (FontSize: 16, TextColor: #a8b2be, HorizontalAlignment: End);
+          Text: "";
+        }
+      }
+
+      Group #Bars {
+        LayoutMode: Top;
+      }
+
+      Group {
+        LayoutMode: Left;
+
+        Group #Left {
+          LayoutMode: Top;
+          Anchor: (Width: 250);
+        }
+
+        Group #Right {
+          LayoutMode: Top;
+          Anchor: (Width: 250);
+        }
+      }
+
+      Group #Sections {
+        LayoutMode: Top;
+      }
+
+      Label #Note {
+        Anchor: (Height: 22, Top: 12);
+        Style: (FontSize: 14, TextColor: #a8b2be);
+        Text: "";
+      }
+    }
+  }
+}
+
+$C.@BackButton {}

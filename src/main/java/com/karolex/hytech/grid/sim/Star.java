@@ -142,6 +142,12 @@ final class Star {
         }
     }
 
+    /** The port whose junction a port's voltage of {@link #open} hangs on: the neutral's, else the port itself. */
+    static int base(Part p, int port) {
+        int first = p.twin(port) >= 0 ? p.twin(port) : port;
+        return first == p.phase("", 2) || first == p.phase("", 3) ? p.phase("", 0) : port;
+    }
+
     /**
      * The direction of a voltage or current vector at which a rectifier or motor law is expanded. It is
      * renewed when the solution leaves it by more than {@link #LOOSE} (radians), and then (Newton's method) until

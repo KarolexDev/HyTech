@@ -8,6 +8,7 @@
   ids) in the game's Assets.zip;
 - every OGG of ours decodes, is Vorbis, mono (the block validators require mono) and 48 kHz, and
   does not clip; loops have no click at the wrap;
+- every hum has its 25 pitch steps, children of its event with only a pitch and a volume;
 - prints the loudness of each event (file + layer Volume + event Volume) next to the target in
   make_sounds.py.
 
@@ -54,6 +55,7 @@ RANGES = {  # (min, max) as in the server's codec validators
 }
 WRAP_JUMP_MAX = 1.5    # seam step / 99.9th percentile of steps
 WRAP_BURST_MAX = 2.0   # HF energy at the seam / 99.5th percentile elsewhere
+WRAP_CLICK_MAX = -60.0  # hums only: dB of the seam above 2 kHz relative to the loop
 LOUDNESS_TOL = 1.0     # LU between measured event loudness and the make_sounds target
 
 
@@ -163,7 +165,7 @@ def main() -> int:
         if not isinstance(layers, list) or not 1 <= len(layers) <= 8:
             rep.fail(f"{where}: Layers must be a list of 1..8 layers")
             continue
-        want_loop = sid.endswith("_Loop")
+        want_loop = sid.endswith("_Loop") or sid in targets and targets[sid].steps
         looping = [bool(layer.get("Looping", False)) for layer in layers]
         if want_loop and not any(looping):
             rep.fail(f"{where}: an ambient loop needs at least one layer with \"Looping\": true")
@@ -204,8 +206,9 @@ def main() -> int:
                         rep.fail(f"{f}: clips (decoded peak {peak:.3f})")
                     if layer.get("Looping"):
                         jump, burst = ms.wrap_metrics(x)
-                        if jump > WRAP_JUMP_MAX or burst > WRAP_BURST_MAX:
-                            rep.fail(f"{f}: click at the loop wrap (jump {jump:.2f}, HF burst {burst:.2f})")
+                        tones = sid in targets and targets[sid].steps
+                        if ms.wrap_click(x) > WRAP_CLICK_MAX if tones else jump > WRAP_JUMP_MAX or burst > WRAP_BURST_MAX:
+                            rep.fail(f"{f}: click at the loop wrap (jump {jump:.2f}, HF burst {burst:.2f}, click {ms.wrap_click(x):.0f} dB)")
                     lev = ms.loudness(x, periodic=bool(layer.get("Looping")))
                     levels.append(lev + float(layer.get("Volume", 0.0)) + ev_vol)
                     rows.append((f.split("/")[-1], info["duration"], lev, 20 * np.log10(max(peak, 1e-9)),
@@ -227,6 +230,16 @@ def main() -> int:
             print(f"ok    {sid:34s} event {eff:6.1f} LUFS  {note}  "
                   f"dist {ev.get('StartAttenuationDistance', 2)}-{ev.get('MaxDistance', 16)}  "
                   f"{'loop' if want_loop else 'one-shot'}")
+
+    steps = {f"{s.id}_{i:02d}": ms.step_json(s, i) for s in ms.SOUNDS if s.steps for i in range(ms.STEPS)}
+    for path in glob.glob(os.path.join(json_dir, "Hum", "*.json")):
+        with open(path, encoding="utf-8") as fh:
+            ev = json.load(fh)
+        check_ranges(ev, EVENT_KEYS, os.path.relpath(path, ROOT), rep)
+        if steps.pop(os.path.splitext(os.path.basename(path))[0], None) != ev:
+            rep.fail(f"{os.path.relpath(path, ROOT)}: not what make_sounds.py writes")
+    for sid in steps:
+        rep.fail(f"{sid}: pitch step missing")
 
     for path in sorted(glob.glob(os.path.join(json_dir, "*.json"))):
         sid = os.path.splitext(os.path.basename(path))[0]

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -18,13 +19,16 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.karolex.hytech.grid.api.BlockPos;
+import com.karolex.hytech.grid.api.ElementKind;
+import com.karolex.hytech.grid.api.ElementSpec;
 import com.karolex.hytech.grid.api.Face;
+import com.karolex.hytech.grid.api.Ids;
 import com.karolex.hytech.grid.api.GridEngineFactory;
 import com.karolex.hytech.grid.api.WorldAction;
 
 /**
  * The networks of one running world: its block graph and engine ({@link GridCore}), the blocks
- * waiting to be re-read, the players' probe references and the engine's actions. Everything but
+ * waiting to be re-read, the players' multimeters and the engine's actions. Everything but
  * {@link #accept} runs on the world thread.
  * <p>
  * Block events only mark positions; one task per batch re-reads them later in the same tick, after
@@ -36,14 +40,26 @@ final class WorldGrid {
     final World world;
     final WorldBlocks view;
     final GridCore core;
-    final Dispatch.ProbeMemory probes = new Dispatch.ProbeMemory();
+    final Multimeters meters = new Multimeters(this);
     final Surroundings surroundings = new Surroundings(this);
     final LineVisuals lines = new LineVisuals(this);
     final Leaks leaks = new Leaks(this);
+    final Shapes shapes = new Shapes(this);
+    final Embedding embedding = new Embedding(this);
+    final Spin spin = new Spin(this);
+    final MachineSounds sounds = new MachineSounds(this);
+    /** Blocks a player steps through whose looks went up last time (see {@link Dispatch#step}). */
+    final Map<BlockPos, Boolean> cycles = new HashMap<>();
+    /** The pressed push buttons and when they spring back (ns). */
+    private final Map<BlockPos, Long> pressed = new HashMap<>();
+    private static final long PRESS = 1_000_000_000L;
     /** The pole where each player's next line starts. */
     final Map<UUID, BlockPos> lineStarts = new HashMap<>();
     /** The open oscilloscope screens. */
     final Map<UUID, ScopePage> scopes = new HashMap<>();
+    /** The open machine windows, and the machines that are just taking fuel (see {@link Supplies.Desk}). */
+    final Map<UUID, MachinePage> machines = new HashMap<>();
+    final Set<Long> busy = ConcurrentHashMap.newKeySet();
     private final WorldActions actions;
     private final Map<BlockPos, Boolean> dirty = new LinkedHashMap<>();
     private boolean scheduled;
@@ -132,6 +148,7 @@ final class WorldGrid {
     /** Re-reads the marked blocks: one change for the whole batch. */
     void flush() {
         scheduled = false;
+        embedding.settle();
         if (dirty.isEmpty() && !resend) return;
         Set<BlockPos> todo = new LinkedHashSet<>();
         for (Map.Entry<BlockPos, Boolean> e : dirty.entrySet()) {
@@ -141,6 +158,12 @@ final class WorldGrid {
         dirty.clear();
         try {
             core.update(todo);
+            shapes.fix(todo);
+            for (BlockPos p : todo) {
+                spin.seen(p);
+                press(p);
+                if (!graph().contains(p)) cycles.remove(p);
+            }
         } catch (RuntimeException e) {
             LOGGER.atWarning().withCause(e).log("Updating the networks of %s failed", world.getName());
         }
@@ -148,6 +171,35 @@ final class WorldGrid {
         if (resend) {
             resend = false;
             core.resendLooks();
+        }
+    }
+
+    /** A push button that is pressed springs back after a second. */
+    void press(BlockPos p) {
+        BlockView.Info info = graph().info(p);
+        if (info != null && info.kind() == ElementKind.WALL_SWITCH && info.params().getOrDefault("button", 0.0) > 0.5 && info.look().equals("On"))
+            pressed.putIfAbsent(p, System.nanoTime() + PRESS);
+    }
+
+    /** Four times a second: buttons spring back, wires inside blocks are looked after. */
+    void quick() {
+        if (!pressed.isEmpty() || !embedding.idle())
+            run(() -> {
+                release();
+                embedding.tick();
+            });
+    }
+
+    private void release() {
+        long now = System.nanoTime();
+        for (Map.Entry<BlockPos, Long> e : List.copyOf(pressed.entrySet())) {
+            BlockPos p = e.getKey();
+            if (now - e.getValue() < 0 || !view.loaded(p)) continue;
+            pressed.remove(p);
+            BlockView.Info info = view.at(p);
+            if (info == null || info.kind() != ElementKind.WALL_SWITCH || !actions.setState(p, info.kind(), "Off")) continue;
+            core.update(List.of(p));
+            actions.sound(MachineSounds.click(info.kind(), info.params(), "Off"), p);
         }
     }
 
@@ -166,6 +218,22 @@ final class WorldGrid {
         p.getPageManager().openCustomPage(who, store, page);
         scopes.put(player.getUuid(), page);
         page.poll();
+    }
+
+    /** Opens the window of the machine at `pos` for a player; in a task of its own. */
+    void openMachine(Ref<EntityStore> who, PlayerRef player, BlockPos pos, ElementKind kind) {
+        Store<EntityStore> store = world.getEntityStore().getStore();
+        Player p = who.isValid() ? store.getComponent(who, Player.getComponentType()) : null;
+        ElementSpec spec = graph().elementAt(pos);
+        if (p == null || spec == null || spec.kind() != kind) return;
+        MachinePage page = new MachinePage(this, player, pos, kind);
+        p.getPageManager().openCustomPage(who, store, page);
+        machines.put(player.getUuid(), page);
+        page.poll();
+    }
+
+    void pollMachines() {
+        for (Map.Entry<UUID, MachinePage> e : List.copyOf(machines.entrySet())) if (!e.getValue().poll()) machines.remove(e.getKey(), e.getValue());
     }
 
     /** Writes what to save into the resource; off the world thread it keeps the last graph it wrote. */

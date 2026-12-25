@@ -1,0 +1,219 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Valve_Large_Vertical.name",
+    "Description": "server.items.HyTech_Valve_Large_Vertical.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Valve_Large_Vertical.png",
+  "Categories": [
+    "HyTech.Pipes"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "Block_Secondary"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "HyTech_Valve_Large",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Open.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "HyTech_Valve_Large_Vertical",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Valve_Large_Vertical"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#323d43",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+    "CustomModelAnimationSpeed": 1.0,
+    "Looping": false,
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Valve",
+          "Params": {
+            "size": 2.0,
+            "r": 0.0004,
+            "vertical": 1.0
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Valve_Vertical",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Valve_Large_Vertical,*HyTech_Valve_Large_Vertical_State_Definitions_Open,*HyTech_Valve_Large_Vertical_State_Definitions_OpenUp,*HyTech_Valve_Large_Vertical_State_Definitions_Q3,*HyTech_Valve_Large_Vertical_State_Definitions_Q3Up,*HyTech_Valve_Large_Vertical_State_Definitions_Half,*HyTech_Valve_Large_Vertical_State_Definitions_HalfUp,*HyTech_Valve_Large_Vertical_State_Definitions_Q1,*HyTech_Valve_Large_Vertical_State_Definitions_Q1Up,*HyTech_Valve_Large_Vertical_State_Definitions_Closed"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "Open": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Open.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "OpenUp": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Open.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Q3": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Q3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_Turn.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Q3Up": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Q3.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Half": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Half.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_Turn.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "HalfUp": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Half.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Q1": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Q1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_Turn.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Q1Up": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Q1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_TurnUp.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        },
+        "Closed": {
+          "CustomModel": "Blocks/HyTech/Valve/Valve_Large_Vertical_Closed.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Valve/Valve_Large_Vertical_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Valve/Valve_Large_Vertical_Turn.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": false
+        }
+      }
+    },
+    "TextureComputedColor": "#323d43"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

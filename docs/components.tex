@@ -189,6 +189,18 @@ $n\,r$ for $n$ blocks. Its two ends are ports; the crests sit on the links.
 $r$ & \SI{0.01}{m/(L/s)} & resistance per block\\
 burstHead & \SI{60}{m} & pressure head $H - y$ at which the pipe bursts\\
 \end{params}
+Steel pipes come in three sizes, which join each other freely:
+\begin{center}\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+size & $r$ in m/(L/s) & burstHead\\\midrule
+thin & 0.05 & \SI{90}{m}\\
+medium & 0.01 & \SI{60}{m}\\
+large & 0.0004 & \SI{500}{m}\\
+\bottomrule
+\end{tabular}
+\end{center}
+A wrench used on a joint cuts it: the two blocks stay in place but are not connected, until the wrench joins them again.
 
 \subsection{Rising pipe (vertical run)}
 A vertical run from $y_\text{low}$ to $y_\text{high}$, with its end bends, is a storage of
@@ -250,6 +262,21 @@ looks set $\text{fill} = 0.95, 0.5, 0.2$.
 \end{circuitikz}
 \end{center}
 
+\subsection{Boiler}
+A closed vessel of \SI{800}{L} between two ports, like a fixed tank of one block, that also has a temperature $T$. With
+$c = \SI{4186}{J/(kg\,K)}$, water mass $m$, inflow $Q_\text{in}$ (one litre is one kilogram) and heating power $P$:
+\[
+  m\,c\,\dot T = P - k\,(T - \SI{23}{\celsius}) - c\,Q_\text{in}\,(T - \SI{15}{\celsius}) .
+\]
+Water that flows in has \SI{15}{\celsius}; water that flows out takes its heat along and is not tracked further. The burner
+stops at \SI{100}{\celsius} and starts again at \SI{95}{\celsius}; it also stops below a tenth of the volume. There is no steam yet.
+\begin{params}
+heat & \SI{200}{kW} & $P$ while it burns\\
+loss & \SI{40}{W/K} & $k$\\
+burstHead & \SI{40}{m} & pressure at which it bursts\\
+maxFuel & \SI{1200}{s} & largest run time\\
+\end{params}
+
 \subsection{Metering pump (flow source)}
 The water twin of the current source: it pushes $Q_0 \in \{5, 20, 50, 1\}\,\si{L/s}$ into the network
 as long as its head stays below $y + \text{maxHead}$ (\SI{30}{m}); beyond, it holds that head.
@@ -287,7 +314,8 @@ maxPower & \SI{5000}{W} & burns out above\\
 \end{params}
 
 \subsection{Valve}
-Inline, or upright as a block of its own; its looks Open, Half and Closed set $\text{open} = 1, 0.1, 0$.
+Inline, or upright as a block of its own; its five positions set $\text{open} = 1, 0.3, 0.1, 0.03, 0$. The thin
+one has a lever, the others a wheel.
 \begin{center}
 \begin{circuitikz}
   \draw (0,0) node[ocirc]{} to[tgeneric, l=$r/\text{open}$] (3,0) node[ocirc]{};
@@ -295,7 +323,7 @@ Inline, or upright as a block of its own; its looks Open, Half and Closed set $\
 \end{center}
 \begin{params}
 $r$ & \SI{0.01}{m/(L/s)} & resistance when open\\
-open & 1 & 1 open, 0.1 half, 0 closed (no flow)\\
+open & 1 & 1 open, 0 closed (no flow)\\
 \end{params}
 
 \subsection{Pump}
@@ -612,7 +640,7 @@ wind turbine & \SI{60}{V} AC & \SI{0.4}{\ohm} & wind: height, open sky, weather,
 small wind turbine & \SI{24}{V} AC & \SI{0.5}{\ohm} & same\\
 water wheel & \SI{30}{V} AC & \SI{0.4}{\ohm} & water around its lower half; flowing water counts four times as much\\
 hand crank & \SI{12}{V} & \SI{1}{\ohm} & 1 while it runs, \SI{5}{s} per turn, up to \SI{20}{s}\\
-generator set & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it has fuel, up to \SI{1200}{s}\\
+generator set & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it is on and has fuel, up to \SI{1200}{s}\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -682,6 +710,25 @@ The breaker trips at \SI{16}{A}. The RCD compares the current going out through 
 current coming back through $b$: any difference leaks somewhere else, through a person, for
 instance. A closed contact is a resistance of \SI{0.1}{m\ohm}. Use switches the switch, and closes
 a tripped breaker or RCD again.
+
+\subsection{Wires inside blocks, wall switch and push button}
+A full, solid block placed into the cell of a wire or cable takes it in: nothing changes in the circuit, but nobody can touch
+the wire any more. A wall switch on the side of that block cuts all joints of the wire behind it while it is off; the push
+button closes them for one second. Wire cutters cut and join a single joint, as the wrench does for pipes.
+
+\subsection{Multimeter}
+The black and the red probe touch two conductors; the meter is connected between them.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+mode & what it is in the circuit\\\midrule
+volts, DC or AC & \SI{10}{\mega\ohm}. A DC mode shows 0 on AC and the other way round\\
+amperes, DC or AC & \SI{0.01}{\ohm}, so it is part of the circuit, behind a fuse that blows above \SI{10}{A}\\
+hertz & \SI{10}{\mega\ohm}; needs at least \SI{0.1}{V}\\
+ohms & \SI{1}{V} behind \SI{100}{\kilo\ohm}, only on a dead circuit; out of range above \SI{50}{\mega\ohm}\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
 \subsection{Grounding rod}
 Connects every wire on it to earth through \SI{1}{\ohm}.

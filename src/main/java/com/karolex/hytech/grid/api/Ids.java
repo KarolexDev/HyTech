@@ -67,11 +67,20 @@ public final class Ids {
     /** A torn pipe has the id of the whole one with this ending, the same shapes, and the parameter ruptured = 1. */
     public static final String RUPTURED = "_Ruptured";
 
+    /** Boiler, and the switch and button for the side of a block with a wire inside. */
+    public static final String BOILER = "HyTech_Boiler";
+    public static final String WALL_SWITCH = "HyTech_Wall_Switch";
+    public static final String WALL_BUTTON = "HyTech_Wall_Button";
+    /** Pipe sizes: the parameter size = 0 (thin), 1 (medium, default), 2 (large). The medium ones are {@link #PIPE} and its metals. */
+    public static final String PIPE_THIN = "HyTech_Pipe_Thin";
+    public static final String PIPE_LARGE = "HyTech_Pipe_Large";
+
     // ------------------------------------------------------------------ items
-    /** Handheld reels: use on a pole, then on the next one, to hang a line (1 phase + N, or 3 phases + N). */
+    /** Fuel for the combustion generator (a prototype). */
+    public static final String GASOLINE = "HyTech_Gasoline_Canister";
+    /** Handheld reel: use on a pole, then on the next one, to hang a line. */
     public static final String LINE_REEL = "HyTech_Line_Reel";
-    public static final String LINE_REEL_3P = "HyTech_Line_Reel_3P";
-    /** Handheld multimeter; its Secondary interaction is {@link #PROBE}. */
+    /** Handheld multimeter; its Primary and Secondary interaction is {@link #PROBE}. Its states are the dial's positions. */
     public static final String MULTIMETER = "HyTech_Multimeter";
     /** Handheld tools; their Secondary interactions are {@link #WRENCH_USE}, {@link #CUT} and {@link #ANALYZE}. */
     public static final String WRENCH = "HyTech_Wrench";
@@ -90,16 +99,21 @@ public final class Ids {
      * cycles looks, reads gauges, touches wires.
      */
     public static final String USE = "HyTech_Use";
-    /** Root interaction of the multimeter (its Secondary). */
+    /** Root interaction of the multimeter (Primary: black pin, Secondary: red pin), and the interaction that follows where no block is hit. */
     public static final String PROBE = "HyTech_Probe";
+    public static final String PROBE_AIR = "HyTech_Probe_Air";
     /** Root interactions of the wrench (turn or, sneaking, take up a device), cutters (cut a wire or cable) and analyzer. */
     public static final String WRENCH_USE = "HyTech_Wrench_Use";
     public static final String CUT = "HyTech_Cut";
     public static final String ANALYZE = "HyTech_Analyze";
-    /** Root interaction of the line reels (their Secondary). */
+    /** Root interaction of the line reel (its Secondary). */
     public static final String HANG_LINE = "HyTech_Hang_Line";
     /** The beam a line is drawn with (Server/Entity/Beams/<id>.json). */
     public static final String LINE_BEAM = "HyTech_Line";
+    /** The beams of the multimeter's leads and the models of its pins; the effects that put a sign on its display begin with {@link #METER_SIGN}. */
+    public static final String LEAD_BLACK = "HyTech_Lead_Black", LEAD_RED = "HyTech_Lead_Red";
+    public static final String PIN_BLACK = "HyTech_Meter_Pin_Black", PIN_RED = "HyTech_Meter_Pin_Red";
+    public static final String METER_SIGN = "HyTech_Meter_";
     /** Particle systems of leaks, by level, and of a pipe tearing open (Server/Particles/HyTech/<id>.particlesystem). */
     public static final String LEAK_DRIP = "HyTech_Leak_Drip";
     public static final String LEAK_SPRAY = "HyTech_Leak_Spray";
@@ -110,20 +124,23 @@ public final class Ids {
 
     // ------------------------------------------------------------------ sound events (Server/Audio/SoundEvents/HyTech/<id>.json)
     /** Loops, used as AmbientSoundEventId of looks. */
-    public static final String SFX_GENERATOR_SLOW = "SFX_HyTech_Generator_Slow_Loop";
-    public static final String SFX_GENERATOR_NORMAL = "SFX_HyTech_Generator_Normal_Loop";
-    public static final String SFX_GENERATOR_FAST = "SFX_HyTech_Generator_Fast_Loop";
     public static final String SFX_PUMP = "SFX_HyTech_Pump_Loop";
     public static final String SFX_BUZZ = "SFX_HyTech_Electric_Buzz_Loop";
     public static final String SFX_SIREN = "SFX_HyTech_Siren_Loop";
     public static final String SFX_WIND_TURBINE = "SFX_HyTech_Wind_Turbine_Loop";
     public static final String SFX_WATER_WHEEL = "SFX_HyTech_Water_Wheel_Loop";
-    public static final String SFX_ENGINE = "SFX_HyTech_Engine_Loop";
     public static final String SFX_TESLA = "SFX_HyTech_Tesla_Loop";
     public static final String SFX_CRANK = "SFX_HyTech_Crank_Loop";
     public static final String SFX_WATER_LOW = "SFX_HyTech_Water_Flow_Low_Loop";
     public static final String SFX_WATER_HIGH = "SFX_HyTech_Water_Flow_High_Loop";
-    /** One-shots. */
+    /** The hums of generators, by size, and of an engine: each is a family of events, one per pitch step ("_00" .. "_24"), played by entities. */
+    public static final String SFX_HUM_SMALL = "SFX_HyTech_Hum_Small";
+    public static final String SFX_HUM_MEDIUM = "SFX_HyTech_Hum_Medium";
+    public static final String SFX_HUM_LARGE = "SFX_HyTech_Hum_Large";
+    public static final String SFX_HUM_ENGINE = "SFX_HyTech_Hum_Engine";
+    /** The buzz near high voltage, played by entities. */
+    public static final String SFX_HIGH_VOLTAGE = "SFX_HyTech_High_Voltage_Loop";
+    /** One-shots; SFX_CLICK is one step of a dial. */
     public static final String SFX_ZAP = "SFX_HyTech_Zap";
     public static final String SFX_BURNOUT = "SFX_HyTech_Burnout";
     public static final String SFX_BURST = "SFX_HyTech_Burst";
@@ -131,6 +148,12 @@ public final class Ids {
     public static final String SFX_CREAK = "SFX_HyTech_Pipe_Creak";
     public static final String SFX_VALVE = "SFX_HyTech_Valve_Turn";
     public static final String SFX_CLICK = "SFX_HyTech_Switch_Click";
+    public static final String SFX_SWITCH_ON = "SFX_HyTech_Switch_On";
+    public static final String SFX_SWITCH_OFF = "SFX_HyTech_Switch_Off";
+    public static final String SFX_BUTTON_ON = "SFX_HyTech_Button_On";
+    public static final String SFX_BUTTON_OFF = "SFX_HyTech_Button_Off";
+    public static final String SFX_BREAKER_ON = "SFX_HyTech_Breaker_On";
+    public static final String SFX_BREAKER_OFF = "SFX_HyTech_Breaker_Off";
     public static final String SFX_TRIP = "SFX_HyTech_Breaker_Trip";
     public static final String SFX_WRENCH = "SFX_HyTech_Wrench";
     public static final String SFX_CUT = "SFX_HyTech_Cut";

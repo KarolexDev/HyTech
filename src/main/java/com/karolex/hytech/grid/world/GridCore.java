@@ -95,6 +95,16 @@ public final class GridCore implements AutoCloseable {
         return push(graph.rebuildAll(candidates));
     }
 
+    /** Cuts the joint through a face or joins it again; see {@link BlockGraph#setCut}. */
+    public Change setCut(BlockPos pos, Face face, boolean cut) {
+        return push(graph.setCut(pos, face, cut));
+    }
+
+    /** The wire at `pos` is inside a block now; see {@link BlockGraph#embed}. */
+    public Change embed(BlockPos pos) {
+        return push(graph.embed(pos));
+    }
+
     /** Hangs a line between two poles; see {@link BlockGraph#cannotHang}. */
     public Change hang(BlockPos a, BlockPos b, int phases) {
         return push(graph.hang(a, b, phases));

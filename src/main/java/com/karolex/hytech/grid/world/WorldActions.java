@@ -19,6 +19,7 @@ import org.joml.Vector3i;
 
 import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.codec.ExtraInfo;
+import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
@@ -30,6 +31,7 @@ import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.entity.ExplosionConfig;
 import com.hypixel.hytale.server.core.entity.ExplosionUtils;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.modules.interaction.BlockHarvestUtils;
@@ -106,7 +108,9 @@ final class WorldActions {
     // ------------------------------------------------------------------ actions
 
     private void explode(WorldAction.Explode e) {
-        for (BlockPos p : e.blocks()) if (ours(p, e.element()) != null) destroy(p);
+        for (BlockPos p : e.blocks())
+            if (grid.graph().embedded(p)) grid.core.remove(p);
+            else if (ours(p, e.element()) != null) destroy(p);
         if (!grid.view.loaded(e.center())) return;
         Store<EntityStore> entities = entities();
         Vector3d center = new Vector3d(e.center().x() + 0.5, e.center().y() + 0.5, e.center().z() + 0.5);
@@ -128,9 +132,11 @@ final class WorldActions {
     private void burnOut(WorldAction.BurnOut b) {
         boolean any = false;
         for (BlockPos p : b.blocks()) {
-            BlockView.Info info = ours(p, b.element());
+            boolean embedded = grid.graph().embedded(p);
+            BlockView.Info info = embedded ? grid.graph().info(p) : ours(p, b.element());
             if (info == null || info.kind().domain != Domain.ELECTRIC) continue;
-            if (info.kind().looks.contains("Burnt")) setState(p, info.kind(), "Burnt");
+            if (embedded) grid.core.remove(p);
+            else if (info.kind().looks.contains("Burnt")) setState(p, info.kind(), "Burnt");
             else destroy(p);
             ParticleUtil.spawnParticleEffect("Smoke_Black", centre(p), entities());
             if (!any) sound(Ids.SFX_BURNOUT, p);
@@ -217,7 +223,8 @@ final class WorldActions {
         for (BlockPos p : blocks) {
             if (!grid.view.loaded(p)) continue;
             BlockView.Info info = ours(p, element);
-            if (info == null || Dispatch.lookName(info.kind(), info.look()).equals(look) || !setState(p, info.kind(), look)) continue;
+            String show = info == null ? null : grid.spin.look(p, info, look);
+            if (show == null || Dispatch.lookName(info.kind(), info.look()).equals(show) || !setState(p, info.kind(), show)) continue;
             grid.core.update(List.of(p));
             if ("Tripped".equals(look)) sound(Ids.SFX_TRIP, p);
         }
@@ -348,6 +355,24 @@ final class WorldActions {
         grid.mark(p, true);
     }
 
+    /** Drops the item of a block of ours that is no longer in the world. */
+    void dropBlock(BlockPos p, String block) {
+        BlockType type = BlockType.getAssetMap().getAsset(block);
+        if (type != null && type.getItem() != null) drop(p, type.getItem().getId(), 1);
+    }
+
+    /** Lets items fall at a block, if it is loaded. */
+    void drop(BlockPos p, String item, int count) {
+        if (!grid.view.loaded(p) || count <= 0) return;
+        try {
+            var holder = ItemComponent.generateItemDrop(entities(), new ItemStack(item, count),
+                    new Vector3d(p.x() + 0.5, p.y() + 0.5, p.z() - 0.3), new Rotation3f(), 0, 1, 0);
+            if (holder != null) entities().addEntity(holder, AddReason.SPAWN);
+        } catch (RuntimeException e) {
+            LOGGER.atWarning().withCause(e).log("Dropping %s failed", item);
+        }
+    }
+
     /** Turns a device a quarter turn about the vertical, if its cells are free; its look stays. */
     boolean turn(BlockPos p) {
         Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
@@ -402,11 +427,17 @@ final class WorldActions {
 
     /** Sets the block state that shows `look`; false if the block has no such state. */
     boolean setState(BlockPos p, ElementKind kind, String look) {
+        return setState(p, kind, look, false);
+    }
+
+    /** The same; `up`: the look was reached from a lower one, which some blocks show in a state of its own. */
+    boolean setState(BlockPos p, ElementKind kind, String look, boolean up) {
         Ref<ChunkStore> section = grid.view.section(p.x(), p.y(), p.z());
         BlockType type = grid.view.blockType(p);
         if (section == null || type == null) return false;
         // a look is its own state if the block defines one, else the first look is the base state
-        String state = type.getBlockForState(look) != null ? look : Dispatch.stateName(kind, look);
+        String state = up && type.getBlockForState(look + Dispatch.UP) != null ? look + Dispatch.UP
+                : type.getBlockForState(look) != null ? look : Dispatch.stateName(kind, look);
         String current = type.getStateForBlock(type);
         if (Objects.equals(current == null ? "default" : current, state)) return true;
         if (type.getBlockForState(state) == null) {

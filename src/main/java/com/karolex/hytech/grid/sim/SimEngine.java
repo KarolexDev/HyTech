@@ -41,7 +41,7 @@ final class SimEngine implements GridEngine {
     private final Snapshot.Saved saved;
     /**
      * Lock for submit, close and the snapshot: the edits submitted and not yet in {@link #snap},
-     * in queue order (Touch edits are not kept).
+     * in queue order (touches and multimeters are not kept).
      */
     private final List<GridEdit> journal = new ArrayList<>();
     private byte[] snap;
@@ -88,7 +88,7 @@ final class SimEngine implements GridEngine {
     }
 
     private static boolean journaled(GridEdit e) {
-        return !(e instanceof GridEdit.Touch);
+        return !(e instanceof GridEdit.Touch || e instanceof GridEdit.Measure || e instanceof GridEdit.StopMeasure);
     }
 
     @Override
@@ -230,6 +230,7 @@ final class SimEngine implements GridEngine {
             Object r = switch (a.query()) {
                 case GridQuery.Element e -> sim.read(e.id(), now);
                 case GridQuery.Stats s -> sim.stats(queue.size());
+                case GridQuery.Meter m -> sim.meters.read(m.player(), now);
             };
             ((CompletableFuture<Object>) a.future()).complete(r);
         } catch (Throwable e) {

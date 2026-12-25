@@ -62,12 +62,15 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#475d66",
+    "ParticleColor": "#485d66",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "HyTech_Use"
     },
+    "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small_Spin.blockyanim",
+    "CustomModelAnimationSpeed": 0.0,
+    "Looping": true,
     "BlockEntity": {
       "Components": {
         "HyTech_Block": {
@@ -96,7 +99,10 @@
               "Texture": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 0.0,
+          "Looping": true
         },
         "Slow": {
           "CustomModel": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small.blockymodel",
@@ -107,7 +113,7 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small_Spin.blockyanim",
-          "CustomModelAnimationSpeed": 0.35,
+          "CustomModelAnimationSpeed": 1.0,
           "Looping": true,
           "AmbientSoundEventId": "SFX_HyTech_Wind_Turbine_Loop"
         },
@@ -133,13 +139,13 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Wind_Turbine/Wind_Turbine_Small_Spin.blockyanim",
-          "CustomModelAnimationSpeed": 2.0,
+          "CustomModelAnimationSpeed": 1.0,
           "Looping": true,
           "AmbientSoundEventId": "SFX_HyTech_Wind_Turbine_Loop"
         }
       }
     },
-    "TextureComputedColor": "#475d66"
+    "TextureComputedColor": "#485d66"
   },
   "Tags": {
     "Type": [

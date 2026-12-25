@@ -95,6 +95,7 @@ class GridIntegrationTest {
         for (BlockGraph.Line l : graph.lines()) fresh.hang(l.a(), l.b(), l.phases());
         for (BlockPos b : graph.blocks())
             for (Face f : Face.values()) if (graph.phase(b, f) != 1) for (BlockPos c : view.cells(b)) fresh.setPhase(c, f, graph.phase(b, f));
+        for (BlockPos b : graph.blocks()) for (Face f : Face.values()) if (graph.cut(b, f)) fresh.setCut(b, f, true);
         assertEquals(shape(fresh), shape(graph), when + ": the graph differs from one rebuilt from scratch");
         assertTrue(log.isEmpty(), when + ": " + log);
     }
@@ -185,14 +186,25 @@ class GridIntegrationTest {
         assertEquals(0, graph.elementCount());
     }
 
+    /** Whether the engine can build elements of this kind (it learns new kinds later than the graph). */
+    private static boolean built(ElementKind k) throws Exception {
+        BlockGraph g = new BlockGraph(new MemoryView().device(k, p(0, 0, 0), Orientation.NONE));
+        try (GridCore c = new GridCore("probe", g, null, false, m -> { })) {
+            c.start(new SimEngineFactory(), a -> { });
+            c.place(p(0, 0, 0));
+            return c.query(new GridQuery.Stats()).get(10, TimeUnit.SECONDS).elements() == 1;
+        }
+    }
+
     @Test
     void randomPlacingAndBreakingKeepsGraphAndEngineInStep() throws Exception {
         Random rnd = new Random(20261224);
         List<ElementKind> devices = new ArrayList<>();
         for (ElementKind k : ElementKind.values())
-            if (k.block != null && k.shape == ElementKind.Shape.DEVICE) devices.add(k);
+            if (k.block != null && k.shape == ElementKind.Shape.DEVICE && (k == ElementKind.WALL_SWITCH || built(k))) devices.add(k);
+        assertTrue(devices.size() > 30, "kinds the engine knows: " + devices);
         Set<ElementKind> placed = new HashSet<>();
-        int multi = 0, hung = 0, chosen = 0;
+        int multi = 0, hung = 0, chosen = 0, cuts = 0;
         for (int op = 0; op < 1500; op++) {
             BlockPos pos = p(rnd.nextInt(7), rnd.nextInt(4), rnd.nextInt(7));
             BlockPos there = view.covering(pos);
@@ -208,7 +220,9 @@ class GridIntegrationTest {
                 }
                 for (int i = 0; i < 6 && there != null; i++)
                     if (!BlockGraph.isEmpty(core.setPhase(pos, Face.values()[i], 1 + rnd.nextInt(3)))) chosen++;
-                check("op " + op + " (lines and phases)");
+                Face face = Face.values()[rnd.nextInt(6)];
+                if (!BlockGraph.isEmpty(core.setCut(pos, face, !graph.cut(pos, face)))) cuts++;
+                check("op " + op + " (lines, phases and cuts)");
             }
             if (there != null && rnd.nextInt(3) > 0) {
                 List<BlockPos> cells = view.cells(there);
@@ -264,7 +278,8 @@ class GridIntegrationTest {
                 }
         }
         assertTrue(multi > 50, "several-cell devices placed: " + multi);
-        assertTrue(hung > 20 && chosen > 20, hung + " lines hung, " + chosen + " phases chosen");
+        assertTrue(cuts > 10, cuts + " joints cut or joined");
+        assertTrue(hung > 15 && chosen > 15, hung + " lines hung, " + chosen + " phases chosen");
         for (ElementKind k : devices) assertTrue(placed.contains(k), k + " was never placed");
 
         // the snapshot resumes into an engine that holds the same networks

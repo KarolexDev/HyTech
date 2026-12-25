@@ -43,8 +43,10 @@ final class Parts {
             case GROUND -> new ElectricParts.Ground(s);
             case OSCILLOSCOPE -> new ElectricParts.Scope(s);
             case DISTRIBUTOR -> new ElectricParts.Distributor(s);
-            case POLE -> new ElectricParts.Pole(s);
+            case POLE, WALL_SWITCH -> new ElectricParts.Pole(s);
             case LINE -> new ElectricParts.Line(s);
+            case BOILER -> new WaterParts.Boiler(s);
+            case METER -> new ElectricParts.Probe(s);
         };
     }
 }

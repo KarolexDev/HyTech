@@ -272,6 +272,19 @@ class NewKindsTest {
         assertEquals(List.of("Off"), g.looks(k + 100), "the world showed On: the engine knows");
     }
 
+    @Test
+    void aStoppedGeneratorStaysStoppedWhenItIsTurned() {
+        Rig g = new Rig();
+        long k = g.add(ElementKind.COMBUSTION_GENERATOR, params(), new BlockPos(0, 0, 0));
+        g.commit(0);
+        g.fuel(k, 100, 0);
+        g.set(k, "on", 0, 10);
+        g.sim.apply(List.of(new GridEdit.Change(List.of(k), List.of(new ElementSpec(77, ElementKind.COMBUSTION_GENERATOR, params(),
+                List.of(new BlockPos(0, 0, 0)), List.of())), List.of(), List.of())), 20);
+        assertEquals(0, g.value(77, "on", 30), 0);
+        assertEquals(90, g.value(77, "fuel", 30), 1e-9);
+    }
+
     // ------------------------------------------------------------------ fixed AC sources, transformer, inverter
 
     @Test

@@ -1,0 +1,16 @@
+$C = "../../Common.ui";
+
+// One setting; the chosen one is underlined.
+Group {
+  LayoutMode: Top;
+  Anchor: (Width: 95, Height: 42, Right: 5);
+
+  $C.@SmallSecondaryTextButton #Pick {
+    @Text = "";
+  }
+
+  Group #Mark {
+    Anchor: (Height: 4, Top: 4);
+    Background: #2b3038;
+  }
+}

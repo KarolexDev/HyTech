@@ -36,6 +36,7 @@ final class Sim {
     final Map<Link, LinkObj> links = new LinkedHashMap<>();
     private final Map<Long, List<LinkObj>> linksOf = new HashMap<>();
     final Set<Island> islands = new LinkedHashSet<>();
+    final Meters meters = new Meters(this);
     double now;
     long events, solves, factorizations, segments;
     double lastSolveMillis;
@@ -55,9 +56,9 @@ final class Sim {
     }
 
     // ------------------------------------------------------------------ time
-    /** The earliest event of any island. */
+    /** The earliest event of any island, or the end of a forgotten multimeter's connection. */
     double nextEvent() {
-        double t = Double.POSITIVE_INFINITY;
+        double t = meters.next();
         for (Island i : islands) t = Math.min(t, i.next);
         return t;
     }
@@ -67,6 +68,12 @@ final class Sim {
         while (true) {
             Island first = null;
             for (Island i : islands) if (i.next <= t && (first == null || i.next < first.next)) first = i;
+            double end = meters.next();
+            if (end <= t && (first == null || end <= first.next)) {
+                now = Math.max(now, end);
+                meters.expire(end);
+                continue;
+            }
             if (first == null) break;
             double te = first.next;
             now = Math.max(now, te);
@@ -110,6 +117,8 @@ final class Sim {
                         p.isl.seg = null;
                         shocks.add(new Object[]{p, tt});
                     }
+                    case GridEdit.Measure m -> meters.measure(m, t, dirty);
+                    case GridEdit.StopMeasure m -> meters.stop(m.player(), t, dirty);
                 }
             } catch (RuntimeException ex) {
                 LOG.log(System.Logger.Level.ERROR, "hytech grid " + world + ": edit failed: " + e, ex);
@@ -151,7 +160,9 @@ final class Sim {
         return new Link(l.b(), l.portB(), l.a(), l.portA());
     }
 
-    private void change(GridEdit.Change c, double t, Set<Island> dirty) {
+    /** Adds and removes elements and links; the islands it touched are in `dirty`, to be planned. */
+    void change(GridEdit.Change c, double t, Set<Island> dirty) {
+        meters.drop(c.removed(), t, dirty);
         Set<Island> hit = new LinkedHashSet<>();
         for (long id : c.removed()) addIsland(hit, parts.get(id));
         for (Link l : c.linksRemoved()) {

@@ -5,13 +5,14 @@ alternating sources west (L1, red) and east (N, blue), all of them a cable socke
 ends, a cable socket with a wire stud in its middle. Frame: see kit.py (west = -x, east = +x, front = +z)."""
 import math
 
-from .emit import CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, PARTS, SAP, SILVER, GOLD, BRONZE, Animation, device
+import numpy as np
+
+from .emit import CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, SAP, SILVER, GOLD, BRONZE, Animation, device
 from .kit import Model, Sheet, animation, spin
-from .paint import fins, light, over, plate, screen, shell, smooth
-from .parts import FACE, OPP, WIRE, cable_socket, cylinder, flange, out, terminal
+from .paint import RAMP_IDS, fins, light, over, plate, screen, shell, smooth
+from .parts import FACE, OPP, WIRE, cable_socket, cylinder, flange, hull, out, terminal, warning
 
 DIR = 'Blocks/HyTech/'
-CLICK = IDS['SFX_CLICK']
 DC, AC1, AC3 = ('plus', 'minus'), ('L1', 'N'), ('L1', 'L2', 'L3', 'N')
 FEET = plate('char', 0.42, False)
 WINDING = 'brick'  # copper under varnish: calmer than bare copper
@@ -22,6 +23,7 @@ def sheet(name, folder=None):
 
 
 # ==================================================================== painters
+DENSE = 2        # texture pixels per unit on displays
 FONT = {'0': '###|#.#|#.#|#.#|###', '1': '.#.|##.|.#.|.#.|###', '2': '###|..#|###|#..|###', '3': '###|..#|.##|..#|###',
         '4': '#.#|#.#|###|..#|..#', '5': '###|#..|###|..#|###', '.': '.|.|.|.|#', 'V': '#.#|#.#|#.#|#.#|.#.',
         'A': '.#.|#.#|###|#.#|#.#', ':': '.|#|.|#|.', 'T': '###|.#.|.#.|.#.|.#.', 'k': '#..|#.#|##.|#.#|#.#',
@@ -29,40 +31,41 @@ FONT = {'0': '###|#.#|#.#|#.#|###', '1': '.#.|##.|.#.|.#.|###', '2': '###|..#|##
 
 
 def text(s, y=None, ramp='lime', v=0.85):
-    """Writes with the 3x5 font in the middle of the face (y: another top edge)."""
+    """Writes with the 3x5 font in the middle of a display (y: another top edge), in units."""
     def f(c):
-        i = (c.w - sum(len(FONT[ch].split('|')[0]) + 1 for ch in s) + 1) // 2
-        j = (c.h - 5) // 2 if y is None else y
+        i = (c.w // DENSE - sum(len(FONT[ch].split('|')[0]) + 1 for ch in s) + 1) // 2
+        j = (c.h // DENSE - 5) // 2 if y is None else y
         for ch in s:
             rows = FONT[ch].split('|')
             for dy, row in enumerate(rows):
                 for dx, q in enumerate(row):
                     if q == '#':
-                        c.px(i + dx, j + dy, v=v, ramp=ramp)
+                        c.fill(ramp, v, ((i + dx) * DENSE, (j + dy) * DENSE, DENSE, DENSE))
             i += len(rows[0]) + 1
     return f
 
 
 def trace(ys, x0=0, ramp='lime', v=0.8):
-    """A line on a screen through one height per column, without gaps."""
+    """A thin, soft line on a display through one height per unit of its width."""
     def f(c):
-        last = ys[0]
-        for i, y in enumerate(ys):
-            lo, hi = sorted((last + (y > last) - (y < last), y))
-            for k in range(lo, hi + 1):
-                c.px(x0 + i, k, v=v, ramp=ramp)
-            last = y
+        yy, xx = (np.mgrid[0:c.h, 0:c.w] + 0.5) / DENSE - 0.5
+        near = np.full(xx.shape, np.inf)
+        for i, (a, b) in enumerate(zip(ys, ys[1:])):
+            t = np.clip(((xx - x0 - i) + (yy - a) * (b - a)) / (1 + (b - a) ** 2), 0, 1)
+            near = np.minimum(near, np.hypot(xx - x0 - i - t, yy - a - t * (b - a)))
+        k = np.clip(1.5 - near * 2, 0, 1)
+        c.r[k > 0], c.v[k > 0] = RAMP_IDS[ramp], (0.12 + (v - 0.12) * k)[k > 0]
     return f
 
 
 def wave(n, mid, amp, period, phase=0.0):
-    return [round(mid - amp * math.sin(2 * math.pi * (i + 0.5) / period + phase)) for i in range(n)]
+    return [mid - amp * math.sin(2 * math.pi * (i + 0.5) / period + phase) for i in range(n)]
 
 
 def display(m, name, lo, hi, *details, key=None, parent=None):
     """A dark lit screen on a front plate, `details` drawn on it."""
     m.box(name, lo, hi, {'front': over(screen(), *details, lambda c: c.light()), 'back': None, 'all': smooth('char', 0.25)},
-          shade='fullbright', key=key or name, parent=parent)
+          shade='fullbright', key=key or name, parent=parent, dense=DENSE)
 
 
 # ==================================================================== parts of this family
@@ -103,7 +106,7 @@ def poles(m, inner=10, back=10, west='minus', east='plus'):
     cable_socket(m, 'N', inner=back, colours=DC if west == 'minus' else AC1)
 
 
-# hitboxes of the ports
+# the room the ports take, for the hitboxes
 WIRES, BACK, LINE = ((-16, 12, -4), (16, 20, 4)), ((-5, 11, -16), (5, 21, -7)), ((-16, 11, -5), (16, 21, 5))
 
 
@@ -128,7 +131,7 @@ def source(name, ac, looks):
             m.box('Lid', (-10.6, 25, -9.6), (10.6, 27, 8.6), plate(body, 0.56, False))
         poles(m, back=9, west='L1' if ac else 'minus', east='N' if ac else 'plus')
     top = 30 if 'Current' in name else 27
-    return dict(models=models, boxes=[((-10.6, 0, -9.6), (10.6, top, 11.5)), WIRES, BACK])
+    return dict(models=models, boxes=hull(((-10.6, 0, -9.6), (10.6, top, 11.5)), WIRES, BACK))
 
 
 VOLTS = (('V24', '24V'), ('V120', '120V'), ('V230', '230V'), ('V12', '12V'))
@@ -163,7 +166,7 @@ def transformer(phases):
                     drum(m, 'End', 'y', (x, 0, 0), 9.2, y, y + 1.5, paint=ring, cap=ring)
         m.box('Plate', (7, 24.6, 5), (25, 32, 7.8), plate('char', 0.42, False))
         display(m, 'Ratio', (8, 25.6, 7.8), (24, 30.9, 8.3), text(ratio), key='Ratio_' + look)
-    return dict(models=models, size=(2, 1, 1), heavy=True, sound=CLICK, boxes=[((-14, 0, -11), (46, 32, 11)), ((-16, 11, -5), (48, 21, 5))])
+    return dict(models=models, size=(2, 1, 1), heavy=True, boxes=hull(((-14, 0, -11), (46, 32, 11)), ((-16, 11, -5), (48, 21, 5))))
 
 
 def inverter():
@@ -176,7 +179,7 @@ def inverter():
     m.box('Stripe', (-8, 5, 8), (8, 7, 8.6), {'back': None, 'all': smooth('safety', 0.55)})
     cable_socket(m, 'W', colours=DC)
     cable_socket(m, 'E', colours=AC1)
-    return dict(models=m, heavy=True, boxes=[((-10, 0, -9), (10, 30, 9.5)), LINE])
+    return dict(models=m, heavy=True, boxes=hull(((-10, 0, -9), (10, 30, 9.5)), LINE))
 
 
 def rectifier(phases):
@@ -197,7 +200,7 @@ def rectifier(phases):
     status(m, (-3, 21.5, 7), (3, 23, 7.6), 'violet')
     cable_socket(m, 'W', colours=AC3 if phases == 3 else AC1)
     cable_socket(m, 'E', colours=DC)
-    return dict(models=m, heavy=True, looks={'default': {'light': '#314'}}, boxes=[((-10, 0, -9), (10, 27, 9)), LINE])
+    return dict(models=m, heavy=True, looks={'default': {'light': '#314'}}, boxes=hull(((-10, 0, -9), (10, 27, 9)), LINE))
 
 
 def splitter():
@@ -213,7 +216,7 @@ def splitter():
     cable_socket(m, 'W', inner=8)
     terminal(m, 'N', 'L1')
     terminal(m, 'S', 'N')
-    return dict(models=m, boxes=[((-9, 0, -11), (8, 24.5, 11)), ((-16, 11, -5), (-8, 21, 5)), ((-4, 12, -16), (4, 20, 16))])
+    return dict(models=m, boxes=hull(((-9, 0, -11), (8, 24.5, 11)), ((-16, 11, -5), (-8, 21, 5)), ((-4, 12, -16), (4, 20, 16))))
 
 
 def distributor():
@@ -225,7 +228,7 @@ def distributor():
         cable_socket(m, side, inner=11, colours=(c, 'N'))
     cable_socket(m, 'W', colours=AC3)
     cable_socket(m, 'E', colours=AC3)
-    return dict(models=m, boxes=[((-10, 0, -11), (10, 27, 11)), LINE, ((-5, 11, -16), (5, 21, 16)), ((-5, 20, -5), (5, 32, 5))])
+    return dict(models=m, boxes=hull(((-10, 0, -11), (10, 27, 11)), LINE, ((-5, 11, -16), (5, 21, 16)), ((-5, 20, -5), (5, 32, 5))))
 
 
 def oscilloscope():
@@ -236,9 +239,9 @@ def oscilloscope():
     m.box('Panel', (-11.5, 2.5, 7), (11.5, 26.5, 9), plate('char', 0.45, False))
 
     def grid(c):
-        for x in range(3, c.w, 4):
+        for x in range(3 * DENSE, c.w, 4 * DENSE):
             c.add(0.09, (x, 0, 1, c.h))
-        for y in range(2, c.h, 4):
+        for y in range(4 * DENSE, c.h, 4 * DENSE):
             c.add(0.09, (0, y, c.w, 1))
     display(m, 'Screen', (-10, 8, 9), (6, 24, 9.5), grid, trace(wave(16, 7.5, 5, 16), 0))
     drum(m, 'Knob', 'z', (8.6, 21, 0), 1.9, 9, 11, ramp='safety', v=0.58)
@@ -246,7 +249,7 @@ def oscilloscope():
         m.box('Button', (7.3, y, 9), (9.9, y + 2, 9.7), smooth('steel', 0.5), key='Button')
     cable_socket(m, 'W', inner=11, colours=AC3)
     cable_socket(m, 'E', inner=11, colours=AC3)
-    return dict(models=m, boxes=[((-11.5, 0, -8), (11.5, 26.5, 11)), LINE])
+    return dict(models=m, boxes=hull(((-11.5, 0, -8), (11.5, 26.5, 11)), LINE))
 
 
 # ==================================================================== protection and switching
@@ -272,7 +275,7 @@ def breaker():
         status(m, (-3, 28, -3), (3, 29, 1), 'lime' if on else 'alarm')
         line_port(m, 'W')
         line_port(m, 'E')
-    return dict(models=models, sound=CLICK, icon='Closed', boxes=[((-10, 0, -8), (10, 29, 8)), ((-3, 9, 8), (3, 22, 12.5)), LINE])
+    return dict(models=models, icon='Closed', boxes=hull(((-10, 0, -8), (10, 29, 8)), ((-3, 9, 8), (3, 22, 12.5)), LINE))
 
 
 def rcd():
@@ -291,7 +294,7 @@ def rcd():
         status(m, (2, 28, -3), (7, 29, 1), 'lime' if on else 'alarm')
         cable_socket(m, 'W', inner=11)
         cable_socket(m, 'E', inner=11)
-    return dict(models=models, sound=CLICK, icon='Closed', boxes=[((-10, 0, -11), (-2, 27, 11)), ((-2, 0, -8), (11, 29, 7.5)), ((2.5, 13, 7), (6.5, 24, 11)), LINE])
+    return dict(models=models, icon='Closed', boxes=hull(((-10, 0, -11), (-2, 27, 11)), ((-2, 0, -8), (11, 29, 7.5)), ((2.5, 13, 7), (6.5, 24, 11)), LINE))
 
 
 def switch():
@@ -307,7 +310,7 @@ def switch():
         status(m, (-3, 27, -3), (3, 28, 1), 'lime', on)
         line_port(m, 'W')
         line_port(m, 'E')
-    return dict(models=models, sound=CLICK, boxes=[((-10, 0, -8), (10, 28, 7)), ((-7, 8, 7), (7, 22, 11)), LINE])
+    return dict(models=models, boxes=hull(((-10, 0, -8), (10, 28, 7)), ((-7, 8, 7), (7, 22, 11)), LINE))
 
 
 def fuse():
@@ -330,7 +333,39 @@ def fuse():
         status(m, (-3, 4, 3), (3, 5, 6), 'lime' if whole else 'alarm')
         line_port(m, 'W', 11)
         line_port(m, 'E', 11)
-    return dict(models=models, icon='Closed', boxes=[((-11, 0, -7.2), (11, 23.2, 7.2)), LINE])
+    return dict(models=models, icon='Closed', boxes=hull(((-11, 0, -7.2), (11, 23.2, 7.2)), LINE))
+
+
+def wall_plate(name, on, sh):
+    """The plate of a switch on a wall behind it (north)."""
+    m = Model(f'{name}_{"On" if on else "Off"}', sh)
+    m.box('Back', (-5.5, 8.5, -16), (5.5, 23.5, -15.2), smooth('char', 0.42))
+    m.box('Plate', (-5, 9, -15.4), (5, 23, -14.2), {'back': None, 'all': smooth('white', 0.62)})
+    return m
+
+
+def wall_switch():
+    sh, models = sheet('Wall_Switch'), {}
+    for look, on in (('Off', False), ('On', True)):
+        m = models[look] = wall_plate('Wall_Switch', on, sh)
+        m.box('Well', (-3.2, 11, -14.6), (3.2, 21, -13.9), {'back': None, 'all': smooth('char', 0.3)})
+        g = m.group('Rocker', (0, 16, -14), ('x', -9 if on else 9))          # the pressed end lies deeper
+        m.box('Rocker', (-2.6, -4.4, -0.8), (2.6, 4.4, 1), {'back': None, 'all': smooth('white', 0.7)}, parent=g, key='Rocker')
+        m.box('Mark', (-1, 1.6, 0.8), (1, 3, 1.2), (lambda c: c.fill('lime', 0.62).light()) if on else smooth('char', 0.4), parent=g, shade='fullbright' if on else 'flat', key='Mark' + look)
+    return dict(models=models, looks={'Off': {}, 'On': {}}, icon='On')
+
+
+def wall_button():
+    sh, models = sheet('Wall_Button'), {}
+    for look, on in (('Off', False), ('On', True)):
+        m = models[look] = wall_plate('Wall_Button', on, sh)
+        drum(m, 'Ring', 'z', (0, 16, 0), 4.2, -14.4, -13.2, ramp='char', v=0.42)
+        drum(m, 'Button', 'z', (0, 16, 0), 3, -13.6, -12.8 if on else -11.4, ramp='safety', v=0.58, key='Button' + look)
+    return dict(models=models, looks={'Off': {}, 'On': {}}, icon='Off')
+
+
+# how both hang: like the game's paintings and wall torches, on the full face of the block behind them
+ON_WALL = {'Material': 'Empty', 'PlacementSettings': {'RotationMode': 'BlockNormal', 'PlaceInEmptyBlocks': True}, 'Support': {'North': [{'FaceType': 'Full'}]}}
 
 
 def relay():
@@ -348,7 +383,7 @@ def relay():
         m.box('Bar', (-1.5, -1.5, -3), (19.5, 1.5, 3), smooth('safety', 0.56), parent=g, key='Bar')
         for s in 'WENS':
             terminal(m, s, None, inner=11)
-    return dict(models=models, icon='Open', boxes=[((-12, 0, -12), (12, 25, 12)), ((-11, 25, -4), (11, 31.5, 4)), WIRES, ((-4, 12, -16), (4, 20, 16))])
+    return dict(models=models, icon='Open', boxes=hull(((-12, 0, -12), (12, 25, 12)), ((-11, 25, -4), (11, 31.5, 4)), WIRES, ((-4, 12, -16), (4, 20, 16))))
 
 
 def float_switch():
@@ -369,7 +404,7 @@ def float_switch():
         status(m, (-3, 28, -2), (3, 29, 2), 'lime', on)
         terminal(m, 'W', None, inner=9)
         terminal(m, 'E', None, inner=9)
-    return dict(models=models, icon='Closed', boxes=[((-10, 0, -10), (10, 29, 10.4)), WIRES])
+    return dict(models=models, icon='Closed', boxes=hull(((-10, 0, -10), (10, 29, 10.4)), WIRES))
 
 
 def arrow(c):
@@ -377,7 +412,7 @@ def arrow(c):
     mid = c.h // 2
     c.fill('white', 0.6, (2, mid - 1, 8, 2))
     for i in range(4):
-        c.fill('white', 0.6, (10 + i, mid - 4 + i, 1, 8 - 2 * i))
+        c.fill('white', 0.4, (10 + i, mid - 4 + i, 1, 8 - 2 * i)).fill('white', 0.6, (10 + i, mid - 3 + i, 1, 6 - 2 * i))
 
 
 def diode():
@@ -390,7 +425,7 @@ def diode():
     drum(m, 'Band', 'x', (0, 16, 0), 10, 6, 9, ramp='white', v=0.5)
     terminal(m, 'W', 'plus', inner=10)
     terminal(m, 'E', 'minus', inner=10)
-    return dict(models=m, boxes=[((-10, 0, -10), (10, 26, 10)), WIRES])
+    return dict(models=m, boxes=hull(((-10, 0, -10), (10, 26, 10)), WIRES))
 
 
 def ground():
@@ -403,7 +438,7 @@ def ground():
         m.box('Bar' + s, *out(s, 4, 13, 2), smooth('steel', 0.52))
     for s in 'WENSU':
         terminal(m, s, None, inner=11)
-    return dict(models=m, boxes=[((-10, 0, -10), (10, 3, 10)), ((-6, 3, -6), (6, 32, 6)), WIRES, ((-4, 12, -16), (4, 20, 16))])
+    return dict(models=m, boxes=[((-10, 0, -10), (10, 30, 10))])
 
 
 def resistor():
@@ -418,7 +453,7 @@ def resistor():
         m.box('Panel', (-10, 5, 9), (10, 14, 11.5), plate('iron', 0.52, False))
         display(m, 'Ohms', (-9, 6, 11.5), (9, 13, 12), text(label), key='Ohms_' + look)
         poles(m, west='L1', east='N', back=9)
-    return dict(models=models, sound=CLICK, icon='R10', boxes=[((-10.5, 0, -10.5), (10.5, 26.5, 12)), WIRES, BACK])
+    return dict(models=models, icon='R10', boxes=hull(((-10.5, 0, -10.5), (10.5, 26.5, 12)), WIRES, BACK))
 
 
 # ==================================================================== loads
@@ -450,7 +485,7 @@ def siren():
     a['nodeAnimations']['Horn'] = {**a['nodeAnimations']['Beacon'], 'orientation': [], 'position': keys}
     anim = Animation(f'{DIR}Siren/Siren_On.blockyanim', a)
     return dict(models=models, looks={'On': {'anim': anim, 'sound': IDS['SFX_SIREN'], 'light': '#d32'}},
-                boxes=[((-10, 0, -9), (10, 21, 9.6)), ((-6.5, 21, -8.5), (6.5, 31, 4.5)), WIRES, BACK])
+                boxes=hull(((-10, 0, -9), (10, 21, 9.6)), ((-6.5, 21, -8.5), (6.5, 31, 4.5)), WIRES, BACK))
 
 
 def bolt(m, name, yaw, pts, thick=1.4):
@@ -466,12 +501,6 @@ def bolt(m, name, yaw, pts, thick=1.4):
     return names
 
 
-def warning(c):
-    """A yellow plate with a bolt."""
-    smooth('safety', 0.56)(c)
-    c.glyph('bolt', (c.w - 5) // 2, (c.h - 6) // 2, 'char', 0.15)
-
-
 def tesla():
     sh = sheet('Tesla_Coil')
     models, flashes = {}, []
@@ -479,7 +508,7 @@ def tesla():
         m = models[look] = Model('Tesla_Coil_' + look, sh)
         m.box('Base', (-13, 0, -13), (13, 4, 13), FEET)
         m.box('Cabinet', (-11, 4, -11), (11, 24, 11), plate('iron', 0.52))
-        m.box('Sign', (-5, 9, 11), (5, 19, 11.6), {'front': warning, 'back': None, 'all': smooth('safety', 0.5)})
+        warning(m, (0, 13.5, 11), 15)
         poles(m, west='L1', east='N', inner=11, back=11)
         drum(m, 'Primary', 'y', (0, 0, 0), 10.5, 24, 31, paint=fins(WINDING, 0.52, 3, False, 0.08), n=12, cap=smooth('char', 0.4))
         drum(m, 'Column', 'y', (0, 0, 0), 5, 31, 73, paint=fins(WINDING, 0.48, 3, False, 0.04), cap=smooth('char', 0.4))
@@ -505,7 +534,7 @@ def tesla():
             nodes[n] = {'shapeVisible': keys}
     anim = Animation(f'{DIR}Tesla_Coil/Tesla_Coil_On.blockyanim', animation(nodes, frames))
     return dict(models=models, size=(1, 3, 1), heavy=True, looks={'On': {'anim': anim, 'sound': IDS['SFX_TESLA'], 'light': '#79e'}},
-                boxes=[((-13, 0, -13), (13, 24, 13)), WIRES, BACK, ((-10.5, 24, -10.5), (10.5, 31, 10.5)), ((-6, 31, -6), (6, 74, 6)), ((-15, 74, -15), (15, 88, 15))])
+                boxes=[((-12, 0, -12), (12, 88, 12))])
 
 
 # ==================================================================== lamps
@@ -571,7 +600,7 @@ def bulb(name, tint='white', ramp='glow'):
     return models
 
 
-BULB_BOXES = [((-11, 0, -11), (11, 4, 11)), ((-10, 4, -10), (10, 21.5, 7.6)), ((-7.6, 21, -7.6), (7.6, 29, 7.6)), WIRES, BACK]
+BULB_BOXES = hull(((-11, 0, -11), (11, 29, 11)), WIRES, BACK)
 
 
 def lamp_mains():
@@ -585,7 +614,7 @@ def lamp_mains():
         for i, (x, z) in enumerate(((-7.5, -7.5), (5.5, -7.5), (-7.5, 5.5), (5.5, 5.5))):
             m.box('Bar', (x, 8, z), (x + 2, 26, z + 2), smooth('char', 0.45), key=f'Bar{i}')
         m.box('Cap', (-9.5, 26, -9.5), (9.5, 29, 9.5), plate('iron', 0.54, False))
-    return dict(lamp_looks(models, (15, 15, 13)), boxes=[((-11, 0, -11), (11, 4, 11)), ((-10, 4, -10), (10, 29, 9.5)), WIRES, BACK])
+    return dict(lamp_looks(models, (15, 15, 13)), boxes=hull(((-11, 0, -11), (11, 4, 11)), ((-10, 4, -10), (10, 29, 9.5)), WIRES, BACK))
 
 
 def street_lamp():
@@ -602,7 +631,7 @@ def street_lamp():
         drum(m, 'Glass', 'y', (0, 0, 0), 7, 73, 87, paint=g, cap=g, shade=shade(s), key='Glass' + stage)
         drum(m, 'Cap', 'y', (0, 0, 0), 12, 87, 90, ramp='char', v=0.48)
     return dict(lamp_looks(models, (15, 15, 13)), size=(1, 3, 1), heavy=True,
-                boxes=[((-10, 0, -10), (10, 3, 10)), ((-7, 3, -7), (7, 25, 7)), WIRES, BACK, ((-3.6, 25, -3.6), (3.6, 70, 3.6)), ((-8, 70, -8), (8, 87, 8)), ((-12, 87, -12), (12, 90, 12))])
+                boxes=[((-7, 0, -7), (7, 90, 7))])
 
 
 def floodlight():
@@ -618,23 +647,23 @@ def floodlight():
         m.box('Sink', (-8, -8, -6.5), (8, 9, -1), {'front': None, 'all': fins('char', 0.42, 4)}, parent=g)
         m.box('Case', (-9.5, -10, -1), (9.5, 11, 5), plate('iron', 0.52, False), parent=g)
         m.box('Lens', (-8, -8.5, 5), (8, 9.5, 5.6), {'back': None, 'all': glass(s, fall=0.1)}, parent=g, shade=shade(s), key='Lens' + stage)
-    return dict(lamp_looks(models, (15, 15, 14)), boxes=[((-12, 0, -11), (12, 21, 8)), ((-9.5, 20, -8), (9.5, 29, 8)), WIRES, BACK])
+    return dict(lamp_looks(models, (15, 15, 14)), boxes=hull(((-12, 0, -11), (12, 21, 8)), ((-9.5, 20, -8), (9.5, 29, 8)), WIRES, BACK))
 
 
 # ==================================================================== specs
 def define():
     device('HyTech_Voltage_Source', 'VoltageSource', 'DC Voltage Source',
            'Holds a steady direct voltage: minus west, plus east, or both by cable at the back. Use it to choose 24, 120, 230 or 12 volts.',
-           recipe=[(COPPER, 3), (IRON, 3)], sound=CLICK, **source('Voltage_Source', False, VOLTS))
+           recipe=[(COPPER, 3), (IRON, 3)], **source('Voltage_Source', False, VOLTS))
     device('HyTech_Ac_Voltage_Source', 'AcVoltageSource', 'AC Voltage Source',
            'Holds a steady alternating voltage (50 Hz) between its two terminals, or on a cable at the back. Use it to choose 24, 120, 230 or 12 volts.',
-           recipe=[(COPPER, 2), (IRON, 3), (COIL, 1)], sound=CLICK, **source('Ac_Voltage_Source', True, VOLTS))
+           recipe=[(COPPER, 2), (IRON, 3), (COIL, 1)], **source('Ac_Voltage_Source', True, VOLTS))
     device('HyTech_Current_Source', 'CurrentSource', 'DC Current Source',
            'Pushes a steady direct current out of its plus side (east), up to 250 volts. Use it to choose 1, 5, 10 or 0.1 amps.',
-           recipe=[(COIL, 1), (IRON, 2)], sound=CLICK, **source('Current_Source', False, AMPS))
+           recipe=[(COIL, 1), (IRON, 2)], **source('Current_Source', False, AMPS))
     device('HyTech_Ac_Current_Source', 'AcCurrentSource', 'AC Current Source',
            'Pushes a steady alternating current (50 Hz) through its circuit, up to 250 volts. Use it to choose 1, 5, 10 or 0.1 amps.',
-           recipe=[(COIL, 2), (IRON, 2)], sound=CLICK, **source('Ac_Current_Source', True, AMPS))
+           recipe=[(COIL, 2), (IRON, 2)], **source('Ac_Current_Source', True, AMPS))
 
     device('HyTech_Transformer', 'Transformer', 'Transformer',
            'Changes alternating voltage: the west cable has 10, 5 or 2 times the voltage of the east cable. Use it to choose. Direct current does not pass.',
@@ -669,6 +698,11 @@ def define():
            recipe=[(COPPER, 2), (IRON, 1), (COIL, 1)], **rcd())
     device('HyTech_Switch', 'Switch', 'Switch', 'Use it to switch the current on or off. Handle upright: on.',
            recipe=[(COPPER, 1), (IRON, 1)], **switch())
+    for id, kind_name, params, build, text in (
+            (IDS['WALL_SWITCH'], 'Wall Switch', None, wall_switch, 'Put it on the side of a block with a wire or cable inside: it switches that wire. Use it to switch on or off.'),
+            (IDS['WALL_BUTTON'], 'Push Button', {'button': 1.0}, wall_button, 'Put it on the side of a block with a wire or cable inside: it closes that wire for a moment when you press it.')):
+        device(id, 'WallSwitch', kind_name, text, recipe=[(COPPER, 1), (IRON, 1), (SAP, 1)], params=params, block=ON_WALL,
+               boxes=[((-5.5, 8.5, -16), (5.5, 23.5, -12.8))], **build())
     device('HyTech_Fuse', 'Fuse', 'Fuse', 'Melts when more than 10 amps flow and protects the rest of the circuit. Use it with a wire in your hand to mend it.',
            recipe=[(COPPER, 1), (IRON, 1), (SAP, 1)], out=2, **fuse())
     device('HyTech_Relay', 'Relay', 'Relay',

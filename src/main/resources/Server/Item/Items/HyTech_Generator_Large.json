@@ -48,7 +48,7 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Off.blockymodel",
+    "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large.blockymodel",
     "CustomModelTexture": [
       {
         "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
@@ -66,12 +66,15 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#42575e",
+    "ParticleColor": "#43575f",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "HyTech_Use"
     },
+    "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
+    "CustomModelAnimationSpeed": 0.0,
+    "Looping": true,
     "BlockEntity": {
       "Components": {
         "HyTech_Block": {
@@ -85,7 +88,9 @@
             "friction": 0.065,
             "rInternal": 0.006,
             "maxPower": 500000.0,
-            "burstHead": 400.0
+            "burstHead": 400.0,
+            "size": 2.0,
+            "bigPort": 1.0
           }
         }
       }
@@ -100,16 +105,19 @@
     "State": {
       "Definitions": {
         "Off": {
-          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Off.blockymodel",
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
+          "CustomModelAnimationSpeed": 0.0,
+          "Looping": true
         },
         "Slow": {
-          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Slow.blockymodel",
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
@@ -117,12 +125,11 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
-          "CustomModelAnimationSpeed": 0.5,
-          "Looping": true,
-          "AmbientSoundEventId": "SFX_HyTech_Generator_Slow_Loop"
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true
         },
         "Normal": {
-          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Normal.blockymodel",
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
@@ -130,12 +137,11 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
-          "CustomModelAnimationSpeed": 1.2,
-          "Looping": true,
-          "AmbientSoundEventId": "SFX_HyTech_Generator_Normal_Loop"
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true
         },
         "Fast": {
-          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large_Fast.blockymodel",
+          "CustomModel": "Blocks/HyTech/Generator_Large/Generator_Large.blockymodel",
           "CustomModelTexture": [
             {
               "Texture": "Blocks/HyTech/Generator_Large/Generator_Large_Texture.png",
@@ -143,13 +149,12 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Generator_Large/Generator_Large_Spin.blockyanim",
-          "CustomModelAnimationSpeed": 2.5,
-          "Looping": true,
-          "AmbientSoundEventId": "SFX_HyTech_Generator_Fast_Loop"
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true
         }
       }
     },
-    "TextureComputedColor": "#42575e"
+    "TextureComputedColor": "#43575f"
   },
   "Tags": {
     "Type": [

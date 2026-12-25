@@ -4,13 +4,12 @@ import static com.karolex.hytech.grid.world.MemoryView.p;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import com.karolex.hytech.grid.api.Domain;
 import com.karolex.hytech.grid.api.ElementKind;
 import com.karolex.hytech.grid.api.ElementSpec;
 import com.karolex.hytech.grid.api.EngineStats;
@@ -66,8 +65,6 @@ class ReadoutsTest {
         ElementSpec v = spec(ElementKind.VALVE);
         Reading w = new Reading(1, ElementKind.VALVE, 0, new double[]{7.5, 7.0}, new double[]{2, -2}, Map.of(), false);
         assertEquals("Head 7.50 m, 19.6 kPa, 2.00 L/s", Readouts.probe(v, w, 0, 5));
-        assertEquals("Voltage 11.5 V (here 12.0 V, reference 0.50 V)", Readouts.probeDifference(Domain.ELECTRIC, 12, 0.5));
-        assertEquals("Reference set: 3.00 m", Readouts.probeStored(Domain.WATER, 3));
     }
 
     private static ElementSpec cable(int phases) {
@@ -87,7 +84,6 @@ class ReadoutsTest {
         assertTrue(Readouts.reading(cable(3), r).startsWith("Cable: red/L1 ~230 V"));
         Reading dc = new Reading(1, ElementKind.CABLE, 0, new double[]{12, -12, 12, -12}, new double[]{1, -1, -1, 1}, Map.of(), false);
         assertEquals("Cable: red/plus 12.0 V, 1.00 A; blue/minus -12.0 V, 1.00 A", Readouts.reading(cable(1), dc));
-        assertEquals("Voltage ~398 V at 30\u00b0 (here ~230 V at 0\u00b0, reference ~230 V at -120\u00b0)", Readouts.probeDifference(230, 0, -115, -h));
         assertEquals("180\u00b0", Readouts.degrees(-Math.PI));
         assertEquals("-179\u00b0", Readouts.degrees(Math.toRadians(181)));
     }
@@ -148,7 +144,7 @@ class ReadoutsTest {
     }
 
     @Test
-    void useAndProbeDecisions() {
+    void useDecisions() {
         assertEquals(Dispatch.Use.CYCLE, Dispatch.use(ElementKind.VALVE));
         assertEquals(Dispatch.Use.CYCLE, Dispatch.use(ElementKind.BREAKER));
         assertEquals(Dispatch.Use.GAUGE, Dispatch.use(ElementKind.GAUGE));
@@ -163,17 +159,24 @@ class ReadoutsTest {
         assertEquals("Half", Dispatch.stateName(ElementKind.VALVE, "Half"));
         assertEquals("Open", Dispatch.lookName(ElementKind.VALVE, "default"));
         assertEquals("Closed", Dispatch.lookName(ElementKind.VALVE, "Closed"));
-        assertEquals("Half", ElementKind.VALVE.nextLook(Dispatch.lookName(ElementKind.VALVE, "default")));
+        assertEquals("Half", Dispatch.lookName(ElementKind.VALVE, "HalfUp"));
+        assertEquals("default", Dispatch.look(ElementKind.VALVE, null));
 
-        Dispatch.ProbeMemory m = new Dispatch.ProbeMemory();
-        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
-        assertEquals(Dispatch.Probe.MEASURE, m.step(a, false));
-        assertEquals(Dispatch.Probe.STORE, m.step(a, true));
-        m.store(a, new Dispatch.Reference(p(0, 0, 0), 1, 0, Domain.WATER, 3));
-        assertEquals(Dispatch.Probe.DIFFERENCE, m.step(a, false));
-        assertEquals(Dispatch.Probe.MEASURE, m.step(b, false));
-        assertEquals(Dispatch.Probe.CLEAR, m.step(a, true));
-        m.clear(a);
-        assertEquals(Dispatch.Probe.MEASURE, m.step(a, false));
+        // a valve goes from open to closed and back in single steps
+        List<String> seen = new ArrayList<>();
+        Dispatch.Step s = new Dispatch.Step("default", true);
+        for (int i = 0; i < 9; i++) seen.add((s = Dispatch.step(ElementKind.VALVE, s.look(), s.up())).look());
+        assertEquals(List.of("Q3", "Half", "Q1", "Closed", "Q1", "Half", "Q3", "Open", "Q3"), seen);
+        for (ElementKind k : ElementKind.values()) {
+            if (k.lookParam == null) continue;
+            List<String> sorted = new ArrayList<>(k.looks);
+            sorted.sort(java.util.Comparator.comparingDouble(k::lookValue));
+            for (String look : k.looks)
+                for (boolean up : new boolean[]{true, false}) {
+                    Dispatch.Step next = Dispatch.step(k, look, up);
+                    assertEquals(1, Math.abs(sorted.indexOf(next.look()) - sorted.indexOf(look)), k + " from " + look);
+                    assertEquals(next.up(), sorted.indexOf(next.look()) > sorted.indexOf(look));
+                }
+        }
     }
 }

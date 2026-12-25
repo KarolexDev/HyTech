@@ -62,12 +62,15 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#42573d",
+    "ParticleColor": "#43573d",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
       "Use": "HyTech_Use"
     },
+    "CustomModelAnimation": "Blocks/HyTech/Electric_Pump/Electric_Pump_On.blockyanim",
+    "CustomModelAnimationSpeed": 0.0,
+    "Looping": true,
     "BlockEntity": {
       "Components": {
         "HyTech_Block": {
@@ -91,7 +94,10 @@
               "Texture": "Blocks/HyTech/Electric_Pump/Electric_Pump_Texture.png",
               "Weight": 1
             }
-          ]
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Electric_Pump/Electric_Pump_On.blockyanim",
+          "CustomModelAnimationSpeed": 0.0,
+          "Looping": true
         },
         "On": {
           "CustomModel": "Blocks/HyTech/Electric_Pump/Electric_Pump_On.blockymodel",
@@ -102,13 +108,13 @@
             }
           ],
           "CustomModelAnimation": "Blocks/HyTech/Electric_Pump/Electric_Pump_On.blockyanim",
-          "CustomModelAnimationSpeed": 1.5,
+          "CustomModelAnimationSpeed": 2.0,
           "Looping": true,
           "AmbientSoundEventId": "SFX_HyTech_Pump_Loop"
         }
       }
     },
-    "TextureComputedColor": "#42573d"
+    "TextureComputedColor": "#43573d"
   },
   "Tags": {
     "Type": [

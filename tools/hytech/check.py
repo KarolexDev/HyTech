@@ -88,6 +88,19 @@ def names(model):
     return out
 
 
+def climbable(bid, boxes):
+    """A player must be able to climb onto a machine's outline without falling: one box, or two stacked without gap or overhang."""
+    b = sorted(([c[k] for k in 'XYZ'], [d[k] for k in 'XYZ']) for c, d in ((x['Min'], x['Max']) for x in boxes))
+    b.sort(key=lambda x: x[0][1])
+    if len(b) == 1:
+        return
+    (lo, hi), (lo2, hi2) = b[0], b[-1]
+    beside = lo[1] == lo2[1] and (hi[2] == lo2[2] or hi2[2] == lo[2])     # the two halves of a slope
+    stacked = hi[1] == lo2[1] and all(lo[i] <= lo2[i] and hi2[i] <= hi[i] for i in (0, 2))
+    if len(b) > 2 or not (beside or stacked):
+        bad.append(f'{bid}: hitbox has ledges: {len(b)} boxes')
+
+
 kinds = set()
 for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.json'))):
     j = load(path)
@@ -98,6 +111,8 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
     exists(j['Icon'], bid)
     if 'Model' in j:
         pair(j['Model'], j['Texture'], bid)
+    for look, s in j.get('State', {}).items():
+        pair(s.get('Model', j.get('Model')), s.get('Texture', j.get('Texture')), f'{bid} {look}')
     for i in j.get('Recipe', {}).get('Input', []):
         if 'ItemId' in i and i['ItemId'] not in items:
             bad.append(f'{bid}: recipe needs unknown {i["ItemId"]}')
@@ -111,6 +126,16 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
         continue
     kind = bt['BlockEntity']['Components'][IDS['COMPONENT']]['Kind']
     kinds.add(kind)
+    params = bt['BlockEntity']['Components'][IDS['COMPONENT']].get('Params', {})
+    mine = os.path.join(SERVER, 'Item', 'Block', 'Hitboxes', bt['HitboxType'] + '.json')
+    if bt['HitboxType'] == bid and os.path.exists(mine) and kind not in ('Valve', 'CheckValve', 'Gauge'):
+        climbable(bid, load(mine)['Boxes'])
+    if bool(params.get('bigPort')) != (bid in ('HyTech_Generator_Large', 'HyTech_Pump_Large', 'HyTech_Electric_Pump_Large', 'HyTech_Vat_Large')) or params.get('bigPort') and params.get('size') != 2:
+        bad.append(f'{bid}: large water port (bigPort, size) wrong')
+    if (bt['Material'] == 'Empty') != (kind in ('Wire', 'Cable', 'WallSwitch')):
+        bad.append(f'{bid}: only wires, cables and wall switches can be walked through')
+    if kind == 'WallSwitch' and 'North' not in bt.get('Support', {}):
+        bad.append(f'{bid}: does not hang on a wall')
     if vanilla and bt['HitboxType'] not in hit:
         bad.append(f'{bid}: unknown hitbox {bt["HitboxType"]}')
     t = bt['ConnectedBlockRuleSet']['TemplateShapeAssetId']
@@ -122,6 +147,10 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
         if have != {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in want.items()}:
             bad.append(f'{bid}: template {t} does not fit its ports')
     states = bt.get('State', {}).get('Definitions', {})
+    if 'Fast' in states:        # one model and one animation for every speed, so that nothing jumps
+        one = {(s.get('CustomModel', bt['CustomModel']), s.get('CustomModelAnimation', bt.get('CustomModelAnimation'))) for s in [bt, *states.values()]}
+        if len(one) != 1 or bt.get('CustomModelAnimationSpeed') != 0 or any(s.get('CustomModelAnimationSpeed') != (k != 'Off') for k, s in states.items()):
+            bad.append(f'{bid}: its speeds do not share one model and animation')
     for look, s in [('', bt)] + list(states.items()):
         by = f'{bid} {look}'
         model = s.get('CustomModel', bt['CustomModel'])
@@ -149,6 +178,15 @@ for p in glob.glob(os.path.join(SERVER, 'BlockTypeList', 'HyTech_*.json')):
     for b in load(p)['Blocks']:
         if b.lstrip('*').split('_State_')[0] not in items:
             bad.append(f'{os.path.basename(p)}: unknown {b}')
+
+for p in glob.glob(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', '*.json')):
+    for a in load(p).get('ModelAttachments', []):
+        pair(a['Model'], a['Texture'], os.path.basename(p))
+for p in glob.glob(os.path.join(SERVER, 'Models', 'HyTech', '*.json')):
+    pair(load(p)['Model'], load(p)['Texture'], os.path.basename(p))
+for p in glob.glob(os.path.join(SERVER, 'Entity', 'Beams', 'HyTech_*.json')):
+    if not exists(load(p)['TexturePath'], os.path.basename(p)):
+        bad.append(f'{os.path.basename(p)}: no texture')
 
 unused = []
 for d in ('Blocks/HyTech', 'Items/HyTech', 'Icons/ItemsGenerated'):

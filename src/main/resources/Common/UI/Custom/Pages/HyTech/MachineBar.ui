@@ -1,0 +1,27 @@
+// A level: its name, a bar 220 wide (MachinePage.BAR) and the value.
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 22, Bottom: 8);
+
+  Label #Name {
+    Anchor: (Width: 110);
+    Style: (FontSize: 16, TextColor: #a8b2be);
+    Text: "";
+  }
+
+  Group {
+    Anchor: (Width: 220, Height: 18);
+    Background: #10161a;
+
+    Group #Fill {
+      Anchor: (Left: 0, Top: 0, Width: 1, Height: 18);
+      Background: #58c46c;
+    }
+  }
+
+  Label #Value {
+    Anchor: (Width: 160, Left: 10);
+    Style: (FontSize: 16, TextColor: #d4dae2);
+    Text: "";
+  }
+}

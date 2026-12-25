@@ -73,7 +73,7 @@ public final class PortLayout {
 
     private static List<LocalPort> layout(ElementKind kind, int n) {
         return switch (kind) {
-            case VALVE, GAUGE -> List.of(p(WEST, WATER, ""), p(EAST, WATER, ""));
+            case VALVE, GAUGE, BOILER -> List.of(p(WEST, WATER, ""), p(EAST, WATER, ""));
             case PUMP, CHECK_VALVE -> List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out"));
             case SPRING -> all(WATER, false);
             case DRAIN, FLOW_SOURCE -> all(WATER, true);
@@ -116,9 +116,15 @@ public final class PortLayout {
      * Whether the port exists on a cell of a device, given in the local frame with the lowest and highest cell. Large
      * devices (three or more cells in one direction) have horizontal ports on their lowest layer only, all others their
      * electric ones; a generator or pump longer
-     * than two cells has its cable ports on the east half of its length and none on top.
+     * than two cells has its cable ports on the east half of its length and none on top. A machine fed by large pipes
+     * (bigPort = 1) has one water port per side, in the middle of its lowest row.
      */
-    public static boolean has(ElementKind kind, LocalPort port, BlockPos cell, BlockPos low, BlockPos high) {
+    public static boolean has(ElementKind kind, Map<String, Double> params, LocalPort port, BlockPos cell, BlockPos low, BlockPos high) {
+        if (port.conductor() == WATER && params.getOrDefault("bigPort", 0.0) > 0.5) {
+            boolean x = port.face() == WEST || port.face() == EAST;
+            int lo = x ? low.z() : low.x(), hi = x ? high.z() : high.x();
+            return !port.face().vertical() && cell.y() == low.y() && (x ? cell.z() : cell.x()) == Math.floorDiv(lo + hi, 2);
+        }
         if (everyCell(kind)) return true;
         int length = high.x() - low.x() + 1;
         boolean large = Math.max(length, Math.max(high.y() - low.y(), high.z() - low.z()) + 1) >= 3;

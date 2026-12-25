@@ -105,7 +105,7 @@ def tube(m, name, d, a, b, r, paint, cap=None, parent=None, key=None, at=C):
     p, q = sorted((at[k] + s * a, at[k] + s * b))
     for i in range(4):
         lo, hi = [x - h for x, h in zip(at, half)], [x + h for x, h in zip(at, half)]
-        lo[k], hi[k] = p + 0.02 * i, q - 0.02 * i
+        lo[k], hi[k] = p + 0.04 * i, q - 0.04 * i
         paints = {f: cap for f in (FACE[d], FACE[OPP[d]])}
         paints.update({f: paint for f in long})
         m.box(name, lo, hi, {**paints, 'all': None}, rot=('xyz'[k], 45 * i), parent=parent, key=f'{key or name}_{i}').double = True
@@ -169,8 +169,8 @@ class Line:
     def close(self, m, d):
         """The end at the cell's face."""
         if self.collar:
-            tube(m, 'Collar', d, 14.5, 16, self.collar, smooth(self.accent, 0.42), smooth('char', 0.34), key='Collar_' + d)
-            m.box('Pins', *along(d, 15, 16.01, 3), {FACE[d]: pins(FACE[d], self.phases), FACE[OPP[d]]: None, 'all': smooth('char', 0.34)}, key='Pins_' + d)
+            tube(m, 'Collar', d, 14.5, 15.94, self.collar, smooth(self.accent, 0.42), smooth('char', 0.34), key='Collar_' + d)
+            m.box('Pins', *along(d, 15, 16, 3), {FACE[d]: pins(FACE[d], self.phases), FACE[OPP[d]]: None, 'all': smooth('char', 0.34)}, key='Pins_' + d)
 
     def cut(self, m, d, at):
         """A free end: bare conductors."""

@@ -2,6 +2,7 @@ package com.karolex.hytech.grid.world;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -21,9 +23,14 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Vector3iUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
+import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
+import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
+import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.world.SetBlockSettings;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
+import com.hypixel.hytale.server.core.ui.builder.UIEventBuilder;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
@@ -56,8 +63,10 @@ import com.karolex.hytech.grid.api.WorldAction;
  * <li>build: build and check, and leave it standing (to check it again after a restart);</li>
  * <li>blocks: place every block of the mod once, check its element, its cells and all its looks, and
  * remove it; then a few small circuits (lamp light, colours, mixed pipes, long machines, the wrench),
- * and what phases does;</li>
+ * and what phases and joints do;</li>
  * <li>phases: a wire and a cable on one device, a 3-phase turbine, a line between two poles, a torn pipe;</li>
+ * <li>joints: cut and joined pipes, flanges, a wire inside a block, its ends, a wall switch;</li>
+ * <li>meter: the multimeter on a small circuit, all its models, plates and leads, the analyzer's drawing;</li>
  * <li>verify: check what build left;</li>
  * <li>clear: remove it.</li>
  * </ul>
@@ -141,11 +150,19 @@ final class SelfTest {
                 t.emptySection();
                 t.phases();
             }
+            case "joints" -> {
+                t.emptySection();
+                t.joints();
+            }
+            case "meter" -> {
+                t.emptySection();
+                t.meter();
+            }
             case "verify" -> t.verify();
             case "world" -> t.everyBlock();
             case "clear" -> t.clear();
             default -> {
-                t.out.accept("selftest: unknown mode " + mode + " (run, blocks, phases, build, verify, world, clear)");
+                t.out.accept("selftest: unknown mode " + mode + " (run, blocks, phases, joints, meter, build, verify, world, clear)");
                 return;
             }
         }
@@ -295,6 +312,7 @@ final class SelfTest {
                 for (Spot s : batch) put(s.id, s.at);
             }, () -> onWorld(() -> placed(batch)));
             step(name + ": every look can be shown", () -> { }, () -> onWorld(() -> looks(batch)));
+            step(name + ": every window has its values", () -> { }, () -> windows(batch));
             step(name + ": removed without a trace", () -> {
                 for (Spot s : batch) take(s.at);
             }, () -> onWorld(() -> {
@@ -312,6 +330,8 @@ final class SelfTest {
         }
         circuits();
         phases();
+        joints();
+        meter();
     }
 
     private Outcome placed(List<Spot> batch) {
@@ -325,6 +345,7 @@ final class SelfTest {
                 o = o.plus(Outcome.fail(batch.get(i).id + ": not in the world"));
                 continue;
             }
+            if (info.kind() == ElementKind.WALL_SWITCH) continue; // no element
             ElementSpec e = grid.graph().elementAt(at);
             if (e == null || BlockGraph.blockKind(e.kind()) != info.kind()) {
                 o = o.plus(Outcome.fail(batch.get(i).id + ": element " + (e == null ? "missing" : e.kind()) + ", block " + info.kind()));
@@ -360,6 +381,33 @@ final class SelfTest {
             }
         }
         return o.plus(Outcome.note(n + " looks"));
+    }
+
+    /** The windows of the machines, without a player: their documents and texts can be made, and no value is missing. */
+    private CompletableFuture<Outcome> windows(List<Spot> batch) {
+        return onWorld(() -> {
+            grid.flush();
+            List<CompletableFuture<Outcome>> all = new ArrayList<>();
+            for (Spot s : batch) {
+                ElementSpec e = grid.graph().elementAt(s.at);
+                if (e == null || Dispatch.use(e.kind(), false) != Dispatch.Use.WINDOW && Dispatch.use(e.kind(), true) != Dispatch.Use.WINDOW) continue;
+                String look = grid.view.at(s.at).look();
+                MachinePage.layout(MachineView.of(e, look, null), new UICommandBuilder(), new UIEventBuilder());
+                all.add(grid.core.query(new GridQuery.Element(e.id())).thenApply(r -> {
+                    if (r == null) return Outcome.fail(s.id + ": no reading");
+                    MachineView v = MachineView.of(e, look, r);
+                    List<String> missing = new ArrayList<>();
+                    for (MachineView.Row row : v.rows()) if (row.text().equals("-")) missing.add(row.name());
+                    for (MachineView.Bar bar : v.bars()) if (bar.text().equals("-")) missing.add(bar.name());
+                    return missing.isEmpty() ? Outcome.OK : Outcome.fail(s.id + ": no value for " + missing + " (has " + r.values().keySet() + ")");
+                }));
+            }
+            return all;
+        }).thenCompose(all -> CompletableFuture.allOf(all.toArray(CompletableFuture[]::new)).thenApply(v -> {
+            Outcome o = Outcome.note(all.size() + " windows");
+            for (CompletableFuture<Outcome> f : all) o = o.plus(f.join());
+            return o;
+        }));
     }
 
     /** Puts a block at a world position as a player would. */
@@ -525,7 +573,7 @@ final class SelfTest {
     private void everyBlock() {
         Map<BlockPos, ElementKind> known = new LinkedHashMap<>();
         step("every network block of this world is still there", () -> {
-            for (BlockPos p : grid.graph().blocks()) known.put(p, grid.graph().info(p).kind());
+            for (BlockPos p : grid.graph().blocks()) if (!grid.graph().embedded(p)) known.put(p, grid.graph().info(p).kind());
             for (BlockPos p : known.keySet())
                 world.getChunkStore().getChunkSectionReferenceAtBlockAsync(p.x(), p.y(), p.z(), GetChunkFlags.SET_TICKING);
         }, 4000, () -> onWorld(() -> {
@@ -619,21 +667,21 @@ final class SelfTest {
             List<BlockGraph.Line> lines = grid.graph().lines(a);
             if (lines.size() != 1) return Outcome.fail(lines.size() + " lines at the pole, expected 1");
             ElementSpec e = grid.graph().element(lines.get(0));
-            int links = grid.graph().links(e.id()).size(), beams = grid.lines.standing();
+            int links = grid.graph().links(e.id()).size(), pieces = grid.lines.standing();
             Outcome o = links == 8 ? Outcome.note("8 conductors joined over " + fmt(e.param("length")) + " m") : Outcome.fail(links + " links of the line, expected 8");
-            // without a player the section may have fallen asleep since, and its beams with it; refresh puts them back
+            // without a player the section may have fallen asleep since, and its pieces with it; refresh puts them back
             int made = grid.lines.made();
-            return o.plus(made > 0 ? Outcome.note(made + " beams made, " + beams + " standing") : Outcome.fail("the line shows no beams: " + grid.lines.state()));
+            return o.plus(made > 0 ? Outcome.note(made + " pieces made, " + pieces + " standing") : Outcome.fail("the line shows nothing: " + grid.lines.state()));
         }).thenCompose(o -> onWorld(() -> grid.graph().element(grid.graph().lines(a).get(0)).id())
                 .thenCompose(id -> grid.core.query(new GridQuery.Element(id)))
                 .thenApply(r -> o.plus(r.kind() == ElementKind.LINE ? Outcome.OK : Outcome.fail("the engine has a " + r.kind())))));
         step("the line goes with its pole", () -> {
-            for (BlockGraph.Line l : grid.graph().lines(b)) grid.lines.burnt(l); // so that no reel drops
+            for (BlockGraph.Line l : grid.graph().lines(b)) grid.lines.burnt(l); // so that no cable drops
             take(b);
         }, () -> onWorld(() -> {
             grid.flush();
-            int lines = grid.graph().lines(a).size(), beams = grid.lines.standing();
-            return lines == 0 && beams == 0 ? Outcome.OK : Outcome.fail(lines + " lines and " + beams + " beams are left");
+            int lines = grid.graph().lines(a).size(), pieces = grid.lines.standing();
+            return lines == 0 && pieces == 0 ? Outcome.OK : Outcome.fail(lines + " lines and " + pieces + " pieces are left");
         }));
 
         BlockPos pipe = new BlockPos(20, 200, 28), torn = new BlockPos(21, 200, 28), end = new BlockPos(22, 200, 28);
@@ -647,7 +695,7 @@ final class SelfTest {
             if (info == null) return Outcome.fail("the torn block is gone (is there a block " + Ids.PIPE + Ids.RUPTURED + "?)");
             BlockGraph g = grid.graph();
             Outcome o = info.params().getOrDefault("ruptured", 0.0) == 1 ? Outcome.OK : Outcome.fail("the block is whole");
-            o = o.plus(Integer.bitCount(info.connections()) == 2 ? Outcome.OK : Outcome.fail("its shape has changed"));
+            o = o.plus(Integer.bitCount(grid.view.shown(torn)) == 2 ? Outcome.OK : Outcome.fail("its shape has changed"));
             if (g.elementAt(torn) == g.elementAt(pipe)) o = o.plus(Outcome.fail("it still belongs to the pipe"));
             return o.plus(joined(torn, pipe).size() == 1 && joined(torn, end).size() == 1 ? Outcome.note("joined to both sides")
                     : Outcome.fail("not joined to both sides"));
@@ -666,6 +714,203 @@ final class SelfTest {
             int now = grid.graph().elementCount();
             return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
         }));
+    }
+
+    /** A full opaque block of the game that takes wires in. */
+    private static final String HOST = "Rock_Stone";
+
+    /** Every chain block of `at` shows the arms the graph wants, and straight pipes their flanges. */
+    private Outcome shapes(BlockPos... at) {
+        Outcome o = Outcome.OK;
+        int straight = 0;
+        for (BlockPos p : at) {
+            int want = grid.graph().wanted(p), shown = grid.view.shown(p), flanges = grid.graph().flanges(p);
+            if (shown != want) o = o.plus(Outcome.fail(p + " shows the faces " + faces(shown) + ", expected " + faces(want)));
+            if (flanges < 0) continue;
+            List<Shapes.Look> looks = grid.shapes.looks(grid.graph().info(p).block());
+            if (looks.stream().noneMatch(l -> l.arms() == want && l.flanges() == 0)) return o.plus(Outcome.note("no states without flanges: not checked"));
+            BlockSection s = blockSection(p);
+            int id = s.get(p.x(), p.y(), p.z()), rotation = s.getRotationIndex(p.x(), p.y(), p.z());
+            if (looks.stream().noneMatch(l -> l.id() == id && l.rotation() == rotation && l.flanges() == flanges))
+                o = o.plus(Outcome.fail(p + " is " + grid.view.blockType(p).getId() + ", expected flanges " + faces(flanges)));
+            straight++;
+        }
+        return straight == 0 ? o : o.plus(Outcome.note("flanges of " + straight + " straight pipes"));
+    }
+
+    private static String faces(int bits) {
+        StringBuilder s = new StringBuilder();
+        for (Face f : Face.values()) if ((bits & f.bit) != 0) s.append(f.name().charAt(0));
+        return s.isEmpty() ? "none" : s.toString();
+    }
+
+    private void cut(BlockPos at, Face face, boolean cut) {
+        grid.core.setCut(at, face, cut);
+        grid.shapes.fix(List.of(at, at.offset(face)));
+    }
+
+    /** Places a full block into the cell of a wire as the server does for a player. */
+    private void bury(BlockPos at) {
+        BlockType host = BlockType.getAssetMap().getAsset(HOST);
+        if (!WorldBlocks.host(host)) throw new IllegalStateException(HOST + " is no full block");
+        grid.embedding.place(at, new ItemStack(HOST, 1));
+        set(at, BlockType.getAssetMap().getIndex(HOST), host);
+    }
+
+    private Outcome inside(BlockPos at) {
+        BlockType there = grid.view.blockType(at);
+        return !HOST.equals(there.getId()) ? Outcome.fail("the cell holds " + there.getId())
+                : grid.graph().embedded(at) ? Outcome.OK : Outcome.fail("the graph lost the wire in it");
+    }
+
+    private void joints() {
+        BlockPos[] pipes = new BlockPos[8];
+        for (int i = 0; i < 8; i++) pipes[i] = new BlockPos(2 + i, 200, 4);
+        BlockPos left = pipes[3], right = pipes[4], beside = new BlockPos(left.x(), 200, 5);
+        step("a row of pipes has a flange at every second joint", () -> {
+            put.clear();
+            for (BlockPos p : pipes) add(Ids.PIPE, p.x(), p.y(), p.z());
+        }, () -> onWorld(() -> {
+            grid.flush();
+            return shapes(pipes);
+        }));
+        step("a cut parts the pipe and shows", () -> cut(left, Face.EAST, true), () -> onWorld(() -> {
+            grid.flush();
+            return shapes(pipes).plus(grid.graph().elementAt(left) != grid.graph().elementAt(right) && joined(left, right).isEmpty() ? Outcome.OK
+                    : Outcome.fail("still joined"));
+        }));
+        step("a new pipe beside it joins, the cut stays", () -> add(Ids.PIPE, beside.x(), beside.y(), beside.z()), () -> onWorld(() -> {
+            grid.flush();
+            // the cut end and the new pipe make one bend, so one element
+            return shapes(pipes).plus(shapes(beside)).plus(grid.graph().elementAt(left) == grid.graph().elementAt(beside) ? Outcome.OK : Outcome.fail("the new pipe is not joined"))
+                    .plus(grid.graph().cut(left, Face.EAST) ? Outcome.OK : Outcome.fail("the cut is gone"));
+        }));
+        step("the cut is mended", () -> cut(right, Face.WEST, false), () -> onWorld(() -> {
+            grid.flush();
+            return shapes(pipes).plus(joined(left, right).size() == 1 ? Outcome.OK : Outcome.fail("not joined again"));
+        }));
+
+        BlockPos near = new BlockPos(4, 200, 10), wire = new BlockPos(5, 200, 10), after = new BlockPos(6, 200, 10), lamp = new BlockPos(7, 200, 10);
+        BlockPos wall = new BlockPos(5, 200, 11), end = new BlockPos(13, 200, 10);
+        step("a stone takes the wire of a lamp in, and the lamp stays on", () -> {
+            add(Ids.GROUND, 2, 200, 10);
+            add(Ids.BATTERY, 3, 200, 10);
+            for (BlockPos p : List.of(near, wire, after)) add(Ids.WIRE, p.x(), p.y(), p.z());
+            add(Ids.BULB, 7, 200, 10);
+            add(Ids.GROUND, 8, 200, 10);
+            add(Ids.WIRE, 12, 200, 10);
+            add(Ids.WIRE, 13, 200, 10);
+            bury(wire);
+            bury(end);
+        }, 1500, () -> onWorld(() -> {
+            grid.flush();
+            // without a player the section falls asleep, and only one that ticks shows pieces: wake it and draw at once
+            ensureTicking();
+            grid.embedding.refresh();
+            int ends = grid.embedding.stubs.made();
+            return inside(wire).plus(inside(end)).plus(shapes(near, after))
+                    .plus(ends > 0 ? Outcome.note(ends + " wire ends stick out") : Outcome.fail("no wire end sticks out: " + grid.embedding.stubs.state()));
+        }).thenCompose(o -> reading(lamp, "power", 0.5, 1e4).thenApply(o::plus)));
+        boolean hasSwitch = BlockType.getAssetMap().getAsset(Ids.WALL_SWITCH) != null;
+        if (!hasSwitch) out.accept("no block " + Ids.WALL_SWITCH + ": the wall switch is not tested");
+        else {
+            step("a wall switch on the stone turns the lamp off", () -> add(Ids.WALL_SWITCH, wall.x(), wall.y(), wall.z()), 1500, () -> onWorld(() -> {
+                grid.flush();
+                return wire.equals(grid.graph().host(wall)) ? Outcome.OK : Outcome.fail("it hangs on " + grid.graph().host(wall));
+            }).thenCompose(o -> reading(lamp, "power", 0, 0.01).thenApply(o::plus)));
+            step("and on again", () -> {
+                if (!grid.actions().setState(wall, ElementKind.WALL_SWITCH, "On")) throw new IllegalStateException("cannot switch it");
+                grid.core.update(List.of(wall)); // as a click does
+            }, 1500, () -> reading(lamp, "power", 0.5, 1e4));
+        }
+        step("breaking the stones brings the wires back", () -> {
+            for (BlockPos p : List.of(wire, end)) set(p, BlockType.EMPTY_ID, BlockType.EMPTY);
+        }, 1000, () -> onWorld(() -> {
+            grid.flush();
+            Outcome o = shapes(near, wire, after, end);
+            for (BlockPos p : List.of(wire, end))
+                if (grid.view.at(p) == null || grid.graph().embedded(p)) o = o.plus(Outcome.fail("no wire at " + p + ": " + grid.view.blockType(p).getId()));
+            int ends = grid.embedding.stubs.standing();
+            return ends == 0 ? o : o.plus(Outcome.fail(ends + " wire ends are left"));
+        }).thenCompose(o -> reading(lamp, "power", 0.5, 1e4).thenApply(o::plus)));
+        step("the joints tests are removed", () -> {
+            for (BlockPos p : put) take(p);
+        }, () -> onWorld(() -> {
+            grid.flush();
+            int now = grid.graph().elementCount();
+            return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
+        }));
+    }
+
+    /** The multimeter without a player: what it needs in the game's assets, what it reads, and the analyzer's drawing. */
+    private void meter() {
+        step("the multimeter has its six positions, its plates and its leads", () -> put.clear(), () -> onWorld(() -> {
+            List<String> missing = new ArrayList<>();
+            ItemStack held = new ItemStack(Ids.MULTIMETER, 1);
+            for (GridEdit.MeterMode m : GridEdit.MeterMode.values()) {
+                if (Multimeters.mode(held) != m) missing.add("position " + m);
+                held = Multimeters.turned(held);
+            }
+            if (!Ids.MULTIMETER.equals(held.getItemId())) missing.add("the way back to the first position");
+            Set<String> plates = new TreeSet<>(MeterFace.fuse(GridEdit.MeterMode.DC_AMPS).signs());
+            plates.addAll(MeterFace.over(GridEdit.MeterMode.OHMS).signs());
+            plates.addAll(MeterFace.open(GridEdit.MeterMode.OHMS).signs());
+            for (double v : new double[]{-1.111, 22.22, 333.3, 4444, 5555e3, 0.6666, 77777, 8.888, 99.99, 0})
+                for (GridEdit.MeterMode m : List.of(GridEdit.MeterMode.DC_AMPS, GridEdit.MeterMode.OHMS)) plates.addAll(MeterFace.of(m, v).signs());
+            for (String s : plates) if (EntityEffect.getAssetMap().getAsset(Ids.METER_SIGN + s) == null) missing.add("plate " + s);
+            for (String pin : List.of(Ids.PIN_BLACK, Ids.PIN_RED)) if (ModelAsset.getAssetMap().getAsset(pin) == null) missing.add(pin);
+            MeterLead.beam(true);
+            MeterLead.beam(false);
+            return missing.isEmpty() ? Outcome.note(plates.size() + " plates") : Outcome.fail("missing: " + missing);
+        }));
+        BlockPos battery = new BlockPos(3, 200, 10), near = new BlockPos(4, 200, 10), wire = new BlockPos(5, 200, 10), after = new BlockPos(6, 200, 10),
+                end = new BlockPos(8, 200, 10);
+        step("it reads the volts of a lamp, and no ohms while there is power", () -> {
+            add(Ids.GROUND, 2, 200, 10);
+            add(Ids.BATTERY, 3, 200, 10);
+            for (BlockPos p : List.of(near, wire, after)) add(Ids.WIRE, p.x(), p.y(), p.z());
+            add(Ids.BULB, 7, 200, 10);
+            add(Ids.GROUND, 8, 200, 10);
+        }, () -> measured(GridEdit.MeterMode.DC_VOLTS, wire, end, false, 5, 50)
+                .thenCompose(o -> measured(GridEdit.MeterMode.AC_VOLTS, wire, end, false, 0, 0.01).thenApply(o::plus))
+                .thenCompose(o -> measured(GridEdit.MeterMode.OHMS, wire, end, true, 0, 0).thenApply(o::plus)));
+        step("the analyzer draws it", () -> { }, () -> onWorld(() -> {
+            BlockGraph g = grid.graph();
+            List<ElementSpec> net = ToolInteraction.network(g, g.elementAt(battery), 100);
+            return net;
+        }).thenApply(net -> {
+            List<Reading> none = new ArrayList<>(Collections.nCopies(net.size(), null));
+            String all = String.join(" / ", NetworkMap.draw(net, grid.graph()::links, none, NetworkMap.Glyphs.PLAIN));
+            return all.contains("Battery 1") && all.contains("Wire x3 - Bulb 1") ? Outcome.note(all) : Outcome.fail(all);
+        }));
+        step("in place of a wire it reads the current", () -> take(wire),
+                () -> measured(GridEdit.MeterMode.DC_AMPS, near, after, false, 0.01, 10));
+        step("the meter tests are removed", () -> {
+            grid.core.submit(new GridEdit.StopMeasure(TESTER));
+            for (BlockPos p : put) take(p);
+        }, () -> onWorld(() -> {
+            grid.flush();
+            int now = grid.graph().elementCount();
+            return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
+        }));
+    }
+
+    private static final UUID TESTER = new UUID(0x4859L, 0x54454348L);
+
+    /** Puts the red pin of a multimeter at one block and the black one at another and compares what it shows. */
+    private CompletableFuture<Outcome> measured(GridEdit.MeterMode mode, BlockPos red, BlockPos black, boolean over, double lo, double hi) {
+        return onWorld(() -> {
+            grid.flush();
+            MeterPin.Contact a = MeterPin.contacts(grid.graph().elementAt(red), MeterPin.middle(red, null)).get(0);
+            MeterPin.Contact b = MeterPin.contacts(grid.graph().elementAt(black), MeterPin.middle(black, null)).get(0);
+            grid.core.submit(new GridEdit.Measure(TESTER, mode, a.spec().id(), a.port().index(), b.spec().id(), b.port().index(), true));
+            return null;
+        }).thenCompose(v -> grid.core.query(new GridQuery.Meter(TESTER))).thenApply(r -> {
+            String text = mode + " " + MeterFace.of(mode, r).text();
+            double x = r.values().get("value");
+            boolean ok = r.values().get("connected") > 0.5 && r.values().get("over") > 0.5 == over && (over || x >= lo && x <= hi);
+            return ok ? Outcome.note(text) : Outcome.fail(text + ", expected " + (over ? "0L" : lo + " to " + hi) + " (" + r.values() + ")");
+        });
     }
 
     /** The links between neighbouring blocks of a row. */
@@ -857,7 +1102,7 @@ final class SelfTest {
             BlockType type = BlockType.getAssetMap().getAsset(id);
             BlockView.Info info = grid.view.at(a);
             StringBuilder faces = new StringBuilder();
-            if (info != null) for (Face f : Face.values()) if ((info.connections() & f.bit) != 0) faces.append(f.name().charAt(0));
+            if (info != null) for (Face f : Face.values()) if ((grid.view.shown(a) & f.bit) != 0) faces.append(f.name().charAt(0));
             ElementSpec e = grid.graph().elementAt(a);
             lines.add(rel + ": " + (type == null ? "?" + id : type.getId()) + " rot " + s.getRotationIndex(a.x(), a.y(), a.z())
                     + (info == null ? " (not ours)" : " faces " + faces + " look " + info.look())
