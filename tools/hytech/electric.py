@@ -9,8 +9,8 @@ import numpy as np
 
 from .emit import CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, SAP, SILVER, GOLD, BRONZE, Animation, device
 from .kit import Model, Sheet, animation, spin
-from .paint import RAMP_IDS, fins, light, over, plate, screen, shell, smooth
-from .parts import FACE, OPP, WIRE, cable_socket, cylinder, flange, hull, out, terminal, warning
+from .paint import RAMP_IDS, enamel, fins, light, over, plate, screen, shell, smooth
+from .parts import FACE, OPP, WIRE, Panel, cable_socket, cylinder, flange, hull, out, terminal, warning
 
 DIR = 'Blocks/HyTech/'
 DC, AC1, AC3 = ('plus', 'minus'), ('L1', 'N'), ('L1', 'L2', 'L3', 'N')
@@ -111,27 +111,35 @@ WIRES, BACK, LINE = ((-16, 12, -4), (16, 20, 4)), ((-5, 11, -16), (5, 21, -7)), 
 
 
 # ==================================================================== sources
-def source(name, ac, looks):
-    """Laboratory supply: a cabinet with a display and one knob. Direct: charcoal, alternating: blue-grey.
-    Voltage: a flat lid; current: a finned heat sink on top."""
-    sh = sheet(name)
-    models = {}
-    body, panel = ('iron', 'char') if ac else ('char', 'iron')
-    for i, (look, label) in enumerate(looks):
-        m = models[look] = Model(f'{name}_{look}', sh)
-        m.box('Base', (-9, 0, -8), (9, 3, 7), FEET)
-        m.box('Body', (-10, 3, -9), (10, 25, 8), plate(body, 0.5, False))
-        m.box('Panel', (-9, 4, 8), (9, 24, 9), {'back': None, 'all': plate(panel, 0.5, False)})
-        course = wave(15, 2.5, 2, 15) if ac else [3] * 15
-        display(m, 'Display', (-8.5, 11, 9), (8.5, 23, 9.5), text(label, 6), trace(course, 1, v=0.6), key='Display_' + look)
-        drum(m, 'Knob', 'z', (0, 7.7, 0), 2.6, 9, 11.5, ramp='safety', v=0.58)
-        if 'Current' in name:
-            m.box('Sink', (-9, 25, -8), (9, 30, 7), {'bottom': None, 'top': fins('char', 0.44, 3), 'front': fins('char', 0.4, 3), 'back': fins('char', 0.4, 3), 'all': smooth('char', 0.4)})
-        else:
-            m.box('Lid', (-10.6, 25, -9.6), (10.6, 27, 8.6), plate(body, 0.56, False))
-        poles(m, back=9, west='L1' if ac else 'minus', east='N' if ac else 'plus')
-    top = 30 if 'Current' in name else 27
-    return dict(models=models, boxes=hull(((-10.6, 0, -9.6), (10.6, top, 11.5)), WIRES, BACK))
+def source(bid, ac, looks):
+    """Laboratory supply: an enamelled cabinet with one large instrument that shows any value it is set to. Direct current: beige
+    with a black front; alternating: black with a beige front. Voltage: a lid with a handle; current: a finned heat sink on top."""
+    name, amps = bid[len('HyTech_'):], 'Current' in bid
+    m = Model(name, sheet(name))
+    body, front = (smooth('bakelite', 0.36), enamel('beige', 0.62)) if ac else (enamel('beige', 0.58), smooth('bakelite', 0.34))
+    for x in (-8.5, 5.5):
+        for z in (-7.5, 4.5):
+            m.box('Foot', (x, 0, z), (x + 3, 2.4, z + 3), smooth('char', 0.3), key='Foot')
+    m.box('Body', (-11, 2, -9), (11, 26, 8), body)
+    p = Panel(m, bid, 'S', (0, 14, 8))
+    p.box('Front', (-10, -11, -0.5), (10, 11, 1.2), front)
+    p.bolts(-8.8, -9.8, 8.8, 9.8, z=1.2, r=0.6)
+    p.dial(0, 2.6, 7.4, 'current' if amps else 'volts', 100 if amps else 1000, ('A' if amps else 'V') + ('~' if ac else ''), z=1.2, curve=0.5,
+           marks=[0, 5, 20, 50, 100] if amps else [0, 50, 200, 500, 1000], numbers=False, deep=1.6)
+    p.lamp(-7, -7.2, 'green' if not ac else 'amber', 'current', 0.01, r=1.1, z=1.2)
+    p.knob(0, -7.4, 2.5, z=1.2)
+    p.toggle(7, -7.2, z=1.2)
+    for s in (-1, 1):                                               # cooling slots
+        q = Panel(m, bid, 'E' if s > 0 else 'W', (11 * s, 21.6, 0), 'Vent')
+        q.grille(-6, -1.8, 6, 1.8, ramp='char')
+    if amps:
+        m.box('Sink', (-9.6, 25.8, -8), (9.6, 31, 7), {'bottom': None, 'top': fins('char', 0.46, 3), 'front': fins('char', 0.42, 3), 'back': fins('char', 0.42, 3), 'all': smooth('char', 0.4)})
+    else:
+        m.box('Lid', (-11.5, 25.8, -9.5), (11.5, 27.6, 8.5), smooth('bakelite' if not ac else 'char', 0.4))
+        t = Panel(m, bid, 'U', (0, 27.6, 0), 'Carry')
+        t.handle(0, 0, 11)
+    poles(m, back=9, west='L1' if ac else 'minus', east='N' if ac else 'plus')
+    return dict(models={look: m for look, _ in looks}, boxes=hull(((-11.5, 0, -9.6), (11.5, 31, 11.5)), WIRES, BACK))
 
 
 VOLTS = (('V24', '24V'), ('V120', '120V'), ('V230', '230V'), ('V12', '12V'))
@@ -654,16 +662,16 @@ def floodlight():
 def define():
     device('HyTech_Voltage_Source', 'VoltageSource', 'DC Voltage Source',
            'Holds a steady direct voltage: minus west, plus east, or both by cable at the back. Use it to choose 24, 120, 230 or 12 volts.',
-           recipe=[(COPPER, 3), (IRON, 3)], **source('Voltage_Source', False, VOLTS))
+           recipe=[(COPPER, 3), (IRON, 3)], **source('HyTech_Voltage_Source', False, VOLTS))
     device('HyTech_Ac_Voltage_Source', 'AcVoltageSource', 'AC Voltage Source',
            'Holds a steady alternating voltage (50 Hz) between its two terminals, or on a cable at the back. Use it to choose 24, 120, 230 or 12 volts.',
-           recipe=[(COPPER, 2), (IRON, 3), (COIL, 1)], **source('Ac_Voltage_Source', True, VOLTS))
+           recipe=[(COPPER, 2), (IRON, 3), (COIL, 1)], **source('HyTech_Ac_Voltage_Source', True, VOLTS))
     device('HyTech_Current_Source', 'CurrentSource', 'DC Current Source',
            'Pushes a steady direct current out of its plus side (east), up to 250 volts. Use it to choose 1, 5, 10 or 0.1 amps.',
-           recipe=[(COIL, 1), (IRON, 2)], **source('Current_Source', False, AMPS))
+           recipe=[(COIL, 1), (IRON, 2)], **source('HyTech_Current_Source', False, AMPS))
     device('HyTech_Ac_Current_Source', 'AcCurrentSource', 'AC Current Source',
            'Pushes a steady alternating current (50 Hz) through its circuit, up to 250 volts. Use it to choose 1, 5, 10 or 0.1 amps.',
-           recipe=[(COIL, 2), (IRON, 2)], **source('Ac_Current_Source', True, AMPS))
+           recipe=[(COIL, 2), (IRON, 2)], **source('HyTech_Ac_Current_Source', True, AMPS))
 
     device('HyTech_Transformer', 'Transformer', 'Transformer',
            'Changes alternating voltage: the west cable has 10, 5 or 2 times the voltage of the east cable. Use it to choose. Direct current does not pass.',

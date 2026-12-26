@@ -14,7 +14,7 @@ RAMPS = {
     'iron':     ['#11181d', '#1b252b', '#222f36', '#2d3d45', '#43565e', '#5b6d75', '#71848c', '#92a5ac'],
     # enamel of electrical cabinets, control panels and generator housings: warm grey-yellow, a little aged
     'beige':    ['#2b2627', '#473f3b', '#6a5e51', '#8d7d67', '#ac9a7d', '#c5b393', '#dacaaa', '#ece1c6'],
-    'bakelite': ['#130f11', '#1d1618', '#291f1f', '#392a27', '#4c3830', '#654a3c', '#85644e', '#aa886a'],  # knobs, handles, plugs
+    'bakelite': ['#0c0b0c', '#151313', '#1e1b1a', '#2a2523', '#3a3230', '#4f4541', '#6d605a', '#958880'],  # knobs, handles, plugs
     'char':     ['#151418', '#201f24', '#2b2a30', '#38363d', '#47454c', '#5a585f', '#737177', '#97959a'],  # charcoal housings
     'safety':   ['#4f2a12', '#85491a', '#b86d22', '#dc922c', '#f0b03a', '#f9c650', '#ffdc78', '#ffefb0'],  # safety yellow, the accent
     'valve':    ['#33131a', '#551e25', '#772b30', '#93383b', '#a94648', '#bd5f5e', '#d28380', '#e8b3ae'],  # valves and emergency parts

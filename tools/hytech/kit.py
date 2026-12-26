@@ -515,11 +515,12 @@ def render(parts, size=256, yaw=-45.0, pitch=30.0, ss=2, bg=None, zoom=1.0):
 
 
 def contact_sheet(path, cells, size=300, cols=4, bg=(118, 134, 150)):
-    """cells: a list of `parts` lists (see render), or (parts, yaw) for another view angle. Writes one PNG to look at."""
+    """cells: a list of `parts` lists (see render), or (parts, yaw) or (parts, (yaw, pitch)) for another view angle. Writes one PNG to look at."""
     ims = []
     for c in cells:
         parts, yaw = c if isinstance(c, tuple) else (c, -45)
-        ims.append(render(parts, size, yaw=yaw, bg=bg))
+        yaw, pitch = yaw if isinstance(yaw, tuple) else (yaw, 30)
+        ims.append(render(parts, size, yaw=yaw, pitch=pitch, bg=bg))
     while len(ims) % cols:
         ims.append(np.concatenate([np.full((size, size, 3), bg), np.full((size, size, 1), 255)], 2).astype(np.uint8))
     write_png(path, np.concatenate([np.concatenate(ims[i:i + cols], 1) for i in range(0, len(ims), cols)], 0))

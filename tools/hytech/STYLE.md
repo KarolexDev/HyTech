@@ -1,23 +1,51 @@
 # Style guide
 
-Realistic industrial machines, stylized for Hytale. Models: power plants, substations, pump rooms. Not steampunk, not Minecraft.
+A power station of about 1960: well built, used every day, looked after. Heavy cast and bolted machines, beside them beige enamelled boards with dials, lamps and switches. Industrial, never steampunk; chunky, softly painted and calm like Hytale, never photo-real, never noisy.
 
-**Colours.** `iron` (the pipes' blue-grey steel) for housings and everything that carries water, `char` (charcoal) for motors, bases and electrics, one accent in `safety` yellow per machine, `valve` red only for valve wheels and emergency parts. `steel` for bare metal, `ceramic` / `white` for insulators, `copper` only where copper is really visible. No wood, no brass, no gold, no rivet rows, no visible gears.
+Look at these four before drawing anything: medium turbine and large vat (`water.py`), voltage source (`electric.py`), large battery (`power.py`).
 
-**Conductors** have the same colours everywhere (`parts.WIRE`): red L1 / plus, yellow L2, green L3, blue N / minus.
+## Rules
 
-**Paint.** Use `plate`, `smooth`, `shell`, `fins`, `mouth`, `screen` from `paint.py`. Low contrast: one thin edge, at most one inset line, soft broad strokes. No single bright or dark pixels, no dithering, no noise. A line of text or an icon only if the player needs it.
+1. **One outline first.** From ten blocks away a machine is one clear shape (dome, drum, cabinet, wheel). Only then details.
+2. **Three sizes of detail.** Large body; medium parts (flanges, hatches, boards, ribs); small parts (dials, bolts, lamps). Small ones stand in groups where one would operate the machine; the areas between stay calm.
+3. **Everything has a job.** Pipes lead somewhere, louvres sit over hot things, eyes where a crane would lift, handles where one grips. Nothing is mere decoration.
+4. **Size shows in the detail.** Small devices are laboratory instruments (one good dial, a knob). Medium ones are workshop machines. Large ones are parts of a power station: ladders, railings, several boards, manholes. A large machine is never a small one scaled up.
+5. **Things move.** Every dial, lamp, level and charge bar shows the real value (`parts.Panel`, `dials.py`). Never paint a needle, a lit lamp or a level that stands still.
+6. **Tops count.** Players look down on most blocks: never a flat empty top.
 
-**Wear.** The painter adds the last coat itself (`Canvas.scuff`): a few thin scratches, a shallow dent, edges rubbed lighter, the same for a block every time, as much as on the friend's pipes (`wear.py` measures it). It lies on faces painted with `plate`, `smooth` or `shell` in the metal ramps only. Never paint wear by hand; set `c.worn = None` to keep a face clean. Parts that repeat need different names, else they show the same scratches.
+## Colours with a meaning
 
-**Shape.** Few, large, clear volumes; the function must be readable at ten blocks. Every part has a function. At most one accent, one status light and the connections. Round things: `parts.cylinder` with 8 facets (radius up to about 10) or 12. Surfaces never lie in the same plane (offset them by at least 0.1): coplanar faces flicker. `Model.settle` moves forgotten ones apart by 0.06; `zfight.py` checks all written models and the joints between blocks. Parts touch or overlap; nothing floats.
+| Ramp | For |
+|---|---|
+| `iron` (exactly the pipes' blue) | everything that holds water, and nothing electrical |
+| `beige` (use `enamel()`) | electrical cabinets, boards, generator housings |
+| `char`, `bakelite` | bases, frames, motors, fins, knobs, handles, plugs |
+| `safety` | only moving parts, warnings, railings, lifting eyes; no yellow stripes for beauty |
+| `steel`, `brass`, `copper` (0.42, dark) | bolts and shafts; name plates and cocks; bus bars |
+| `ceramic` | dials and insulators |
+| `valve`, green, amber | hand wheels, relief valves, signal lamps |
 
-**Connections.** `parts.flange`, `parts.cable_socket`, `parts.terminal`: always these, always centred on the cell face, so everything fits the pipes and cables. Flange 18 x 18 x 4, neck 14 x 14. The large machines have one `parts.big_flange` per side instead (31 x 31 x 4, for the large pipe, 28 thick), in the middle cell of the lowest row, and the parameters size 2 and bigPort 1.
+Conductors have the same colours everywhere (`parts.WIRE`): red L1 / plus, yellow L2, green L3, blue N / minus.
 
-**Hitboxes.** One box around the machine and its connections (`parts.hull`), or two stacked ones, the upper within the lower, without gap or overlap. The game can take a player up to the outline of all boxes together; a ledge below that outline is one to fall onto. So build the machine to fill its box: broad tops, no thin towers beside low decks. Slender things (poles, wind turbines, lamps) get one box as thick as their shaft.
+## Tools (`parts.py`, `paint.py`, `dials.py`)
 
-**Turning parts.** One model for all speeds, one animation of exactly one turn per second at speed 1 (`parts.spinning`), Off is the same animation at speed 0. The server sets the speed.
+- `Panel(m, block_id, side, at)`: draw on a wall in the reader's x, y, z. `box round dial lamp bar toggle knob text grille bolts handle`. Boards: `enamel('beige', 0.62, frame=True)` about 2 deep, dials in a row, lamps in a column, one brass name plate, at most one knob. Give one Panel at one place its own `name`.
+- Dials: `p.dial(x, y, r, key, top, 'V', z=…, zone=(0.9, 1), curve=0.5 for wide ranges, marks=…)`. The dial needs no numbers below r = 7 (`numbers=False`); the unit is enough. Keys (`DialFace.value`): `volts current power load strain frequency pressure flow head headIn headOut fill soc fuel temperature running burnt`, or any other key of the block's reading. `load` = part of maxPower, `strain` = part of maxCurrent, `pressure` in kPa.
+- Lamps: green = it runs (`running`, or `load`/`current` above a trifle), amber = near its limit (0.8 to 0.95 of `load`/`strain`), red = over it or burnt.
+- `port(block, side, kind, inner, colours=, pole=)`: a flange, socket or terminal that appears only while something is connected. For small devices whose sides all do the same. Machines with different ports (in/out, plus/minus) keep `flange`, `cable_socket`, `terminal`, so that one sees where things go.
+- `cylinder` (8 facets up to r = 10, then 12), `disc(rings=…)` for its ends, `conduit`, `eye`, `ladder`, `railing`; in `water.py` `level_gauge`, `relief_valve`, `dome`, `hatch`, `vessel`, `grating`, `hazard`.
+- Paint: `plate smooth shell enamel fins rows screen disc`. Low contrast, one thin edge. Letters: `letters.py`. Only dials, plates and signs have two pixels per unit (`dense=2`).
+- Wear is added by `Canvas.scuff`: scratches near the floor, at edges and where hands work (`c.touched(x, y, r)`); dents as large as the sheet allows. Never paint wear by hand; `c.worn = None` keeps a face clean. Parts that repeat need different keys, else they show the same scratches.
 
-**Signs.** `parts.warning` is the high-voltage triangle; signs and displays may have twice the pixels (`dense=2`), nothing else.
+## Technical rules
 
-**Check.** Render every block from two sides (`build.py MODULE --preview DIR --dry`), look at the picture, compare it with the pump and the medium turbine in `samples.py`, and fix it until it belongs to the same family.
+- 32 units per block, west = -x, east = +x, front = +z. Ports always in the middle of the cell's face. Flange 18 x 18 x 4, neck 14 x 14; large machines have one `big_flange` per side (31 x 31 x 4) in the middle cell of the lowest row, with size 2 and bigPort 1.
+- Faces never lie in the same plane (offset at least 0.1), else they flicker. Parts touch or overlap; nothing floats.
+- Hitbox: one box around the machine and its ports (`hull`), or two stacked ones, the upper within the lower. No ledge below the outline.
+- Turning parts: one model for all speeds, one animation of one turn per second (`spinning`), Off = the same at speed 0.
+- Sources that take any value have one model for all looks; the dial shows the value.
+- Models under about 120 boxes, large machines under 230; a cylinder of 12 facets counts 6, 255 is the game's limit (a flat box is cheaper than eight bolts: use `rows()` for rivets on calm walls).
+
+## Check
+
+Draw every block from the front, the back and above with `look.py`-style pictures (`build.py MODULE --preview DIR --dry`), look at the picture, fix, repeat. Then `check.py`, `zfight.py`, `gaps.py` (pipes), `cablecheck.py`, `colours.py`.

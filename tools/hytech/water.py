@@ -2,12 +2,16 @@
 import math
 import os
 
+import numpy as np
+
 from . import emit
 from .base import write_json, write_png
 from .emit import COIL, COPPER, IRON, MAGNET, PARTS, IDS, Animation, device
 from .kit import COMMON, SERVER, Model, Sheet, render, spin
-from .paint import fins, light, over, plate, shell, smooth
-from .parts import Panel, big_flange, cable_socket, cylinder, flange, lamp, port, spinning
+from .dials import column
+from .letters import write
+from .paint import RAMP_IDS, enamel, fins, light, over, plate, rows, shell, smooth
+from .parts import Panel, big_flange, cable_socket, conduit, cylinder, eye, flange, ladder, lamp, port, railing, spinning
 
 BLOCKS = 'Blocks/HyTech/'
 FAMILY = {}  # the tank's sheet and models, for finish()
@@ -54,9 +58,26 @@ def panel(m, name, lo, hi, paint, yaws=(45, 135, 225, 315), **kw):
         m.box(name, lo, hi, paint, parent=g, **{'key': name, **kw})
 
 
-def vessel(m, name, lo, hi, cut, ramp, v, side=None):
-    """An upright box with chamfered corners. side: another paint for the four walls."""
-    paint, cap = side or smooth(ramp, v), lambda c: c.fill(ramp, v + 0.02)
+def grating(c):
+    """Walkway of open steel grid."""
+    c.fill('char', 0.3)
+    c.worn = None
+    yy, xx = np.mgrid[0:c.h, 0:c.w]
+    c.v[(xx % 4 == 0) | (yy % 4 == 0)] = 0.46
+
+
+def hazard(c):
+    """Yellow and black stripes along the upper edge."""
+    n = min(4, c.h)
+    yy, xx = np.mgrid[0:n, 0:c.w]
+    k = (xx + yy) % 8 < 4
+    c.r[:n], c.v[:n] = np.where(k, RAMP_IDS['safety'], RAMP_IDS['char']), np.where(k, 0.52, 0.2)
+
+
+def vessel(m, name, lo, hi, cut, ramp, v, side=None, top=None):
+    """An upright box with chamfered corners. side: another paint for the four walls, top: for its upper side (two boxes share it)."""
+    corner = top if top is grating else lambda c: c.fill(ramp, v + 0.02)
+    paint, cap = side or smooth(ramp, v), top or corner
     (x0, y0, z0), (x1, y1, z1) = lo, hi
     m.box(name, (x0 + cut, y0, z0), (x1 - cut, y1, z1), {'front': paint, 'back': paint, 'top': cap, 'bottom': cap, 'all': None}, key=name + 'A')
     m.box(name, (x0, y0 + 0.1, z0 + cut), (x1, y1 - 0.1, z1 - cut), {'ends': paint, 'top': cap, 'bottom': cap, 'all': None}, key=name + 'B')
@@ -64,7 +85,7 @@ def vessel(m, name, lo, hi, cut, ramp, v, side=None):
     for x, z, yaw in ((x1 - d, z1 - d, 45), (x1 - d, z0 + d, 135), (x0 + d, z0 + d, 225), (x0 + d, z1 - d, 315)):
         g = m.group(name + 'Corner', (x, 0, z), rot=('y', yaw))
         w = cut * math.sqrt(2) / 2
-        m.box(name + 'Chamfer', (-w, y0 + 0.2, -w - 0.5), (w, y1 - 0.2, 0), {'front': shell(ramp, v, vertical=True, ends=0.03), 'top': cap, 'bottom': cap, 'all': None}, parent=g, key=name + 'C')
+        m.box(name + 'Chamfer', (-w, y0 + 0.2, -w - 0.5), (w, y1 - 0.2, 0), {'front': shell(ramp, v, vertical=True, ends=0.03), 'top': corner, 'bottom': corner, 'all': None}, parent=g, key=name + 'C')
 
 
 # ==================================================================== pumps
@@ -168,33 +189,63 @@ def generator():
 
 
 def generator_medium():
+    bid = 'HyTech_Generator_Medium'
     s = Sheet('Generator_Medium', max_width=384)
     Z = 16
     m = Model('Generator_Medium', s)
-    m.box('Condenser', (-12, 3, -11), (60, 30, 43), {'top': plate('iron', 0.55, False), 'bottom': None, 'all': plate('iron', 0.52, True, True, margin=3)})
-    m.box('Bed', (60, 3, -8), (108, 27, 40), {'bottom': None, 'all': plate('char', 0.45, True, True, margin=3)})
+    # the foot: condenser (water, blue) and the bed of the generator
+    m.box('Condenser', (-12, 3, -11), (60, 29, 43), {'top': plate('iron', 0.55, False), 'bottom': None, 'all': rows(plate('iron', 0.52, True, False, margin=3), 11)})
+    m.box('Bed', (60, 3, -8), (108, 26, 40), {'bottom': None, 'all': plate('char', 0.42, True, True, margin=3)})
     m.box('Sole', (-14, 0, -13), (110, 3, 45), plate('char', 0.36, False))
+    m.box('Deck', (-12.6, 28.6, -11.6), (60.6, 30.4, 43.6), smooth('iron', 0.46))
     for z in (0, 32):
         flange(m, 'W', at=(0, 16, z))
         flange(m, 'E', at=(96, 16, z))
-    cylinder(m, 'High', 'x', (0, 42, Z), 14.5, -8, 12, v=0.56, n=12)
-    cylinder(m, 'Mid', 'x', (0, 42, Z), 17, 12.3, 28, v=0.6, n=12)
-    cylinder(m, 'Low', 'x', (0, 42, Z), 21, 28.3, 50, v=0.64, n=12)
-    m.box('Joint_a', (-10, 40.5, Z - 18.5), (12, 43.5, Z + 18.5), plate('iron', 0.42, False))
-    m.box('Joint_b', (12, 40.5, Z - 21), (28, 43.5, Z + 21), plate('iron', 0.42, False))
-    m.box('Joint_c', (28, 40.5, Z - 25), (52, 43.5, Z + 25), plate('iron', 0.42, False))
-    m.box('Guard', (50, 30, Z - 11), (62, 40, Z + 11), plate('safety', 0.56, True, margin=2))
+    # the turbine: three stages with a bolted joint, the steam chest's ribs and an eye to lift the upper half
+    for name, r, x0, x1, v in (('High', 14.5, -8, 12, 0.56), ('Mid', 17, 12.3, 28, 0.59), ('Low', 21, 28.3, 50, 0.62)):
+        cylinder(m, name, 'x', (0, 42, Z), r, x0, x1, v=v, n=12)
+        m.box('Joint' + name, (x0 - (2 if name == 'High' else 0), 40.5, Z - r - 3.6), (x1 + (2 if name == 'Low' else 0), 43.5, Z + r + 3.6), smooth('iron', 0.44), key='Joint' + name)
+        n = max(2, round((x1 - x0) / 8))
+        for i in range(n):
+            for zz in (Z - r - 2, Z + r + 2):
+                x = x0 + 2.4 + (x1 - x0 - 4.8) * i / (n - 1)
+                m.box('Bolt', (x - 1, 43, zz - 1), (x + 1, 45, zz + 1), smooth('steel', 0.52), key='Bolt')
+    for x, r in ((11.2, 18.2), (27.4, 22.2), (38, 22)):
+        cylinder(m, f'Rib{x}', 'x', (0, 42, Z), r, x, x + 2.2, v=0.46, n=12)
+    eye(m, (20, 58.6, Z))
+    # the coupling under its guard
+    m.box('Guard', (50.5, 30, Z - 11), (61.5, 38, Z + 11), plate('safety', 0.54, True, margin=2))
     coupling(m, (56, 42, Z), 9, 49, 63)
-    cylinder(m, 'Stator', 'x', (0, 42, Z), 18, 65, 100, paint=fins('char', 0.48, 5, True, 0.1), cap=plate('char', 0.42, False), n=12)
-    cylinder(m, 'Shield_a', 'x', (0, 42, Z), 19.5, 62, 67, v=0.5, n=12)
-    cylinder(m, 'Shield_b', 'x', (0, 42, Z), 19.5, 98, 104, v=0.5, n=12)
-    cylinder(m, 'Stripe', 'x', (0, 42, Z), 18.6, 79, 86, ramp='safety', v=0.55, cap=smooth('safety', 0.5), n=12)
-    for x in (66, 93):
-        m.box('Saddle', (x, 26, Z - 15), (x + 8, 32, Z + 15), plate('char', 0.4, False), key='Saddle')
-    m.box('Exciter', (104, 34, Z - 8), (110, 50, Z + 8), plate('char', 0.42, True))
+    # the generator: beige enamel, louvres where the air goes in and out, bare end shields
+    cylinder(m, 'Stator', 'x', (0, 42, Z), 18, 66, 99, paint=enamel('beige', 0.6), cap=smooth('char', 0.4), n=12)
+    for x in (62, 98):
+        cylinder(m, f'Shield{x}', 'x', (0, 42, Z), 19.6, x, x + 5, ramp='char', v=0.44, n=12)
+    for x in (71, 86):
+        cylinder(m, f'Louvre{x}', 'x', (0, 42, Z), 18.5, x, x + 8, paint=fins('bakelite', 0.4, 2, True, 0.2), cap=smooth('bakelite', 0.4), n=12)
+    cylinder(m, 'Stripe', 'x', (0, 42, Z), 18.7, 81, 84, ramp='safety', v=0.52, cap=smooth('safety', 0.48), n=12)
+    for x in (66, 91):
+        m.box('Saddle', (x, 25, Z - 15), (x + 8, 32, Z + 15), plate('char', 0.4, False), key='Saddle')
+    eye(m, (82.5, 59.4, Z))
+    cylinder(m, 'Exciter', 'x', (0, 42, Z), 9.5, 102, 110, ramp='bakelite', v=0.44, n=8)
     for x in (64, 96):
         for z, side in ((32, 'S'), (0, 'N')):
             cable_socket(m, side, at=(x, 16, z), inner=6, colours=PHASES)
+    # the operating place, front and back: an enamelled board on the condenser
+    for side, x, z in (('S', 25, 43), ('N', 25, -11)):
+        p = Panel(m, bid, side, (x, 16.5, z), 'Board')
+        p.box('Desk', (-23, -10.5, -0.5), (23, 11, 1.8), enamel('beige', 0.62, frame=True))
+        p.dial(-16, 1.6, 5.8, 'headIn', 120, 'm', z=1.8, zone=(0.9, 1), numbers=False)
+        p.dial(-3, 1.6, 5.8, 'flow', 150, 'L/s', z=1.8, numbers=False)
+        p.dial(10, 1.6, 5.8, 'load', 1, 'kW', z=1.8, zone=(0.9, 1), marks=[0, 0.2, 0.4, 0.6, 0.8, 1], numbers=False)
+        for y, colour, key, lo, hi in ((6, 'green', 'load', 0.002, 0.8), (1.4, 'amber', 'load', 0.8, 0.95), (-3.2, 'red', 'load', 0.95, None)):
+            p.lamp(19, y, colour, key, lo, hi, r=1.3, z=1.8)
+        p.text(-3, -7.4, 'TURBINE 50 kW', z=1.8)
+        p.knob(19, -7.4, 2, z=1.8)
+    # oil for the bearings: from the pump box along the deck to both ends
+    m.box('OilBox', (-9, 30, 32), (3, 38, 42), over(plate('char', 0.42, False), lambda c: c.touched(c.w / 2, 2)))
+    conduit(m, [(2, 33, 39.6), (57, 33, 39.6), (57, 33, 27)], 1.2, 'steel', 0.42, 'Oil')
+    p = Panel(m, bid, 'S', (-3, 34, 42), 'OilPanel')
+    p.dial(0, 0, 3.2, 'frequency', 100, z=0, marks=[0, 25, 50, 75, 100])
     models = {k: m for k in ('Off', 'Slow', 'Normal', 'Fast')}
     device('HyTech_Generator_Medium', 'Generator', 'Medium Water Turbine', 'A turbine set for three-phase current, up to 50 kW. Water flows in on the left and out on the right; cables join at the generator, front and back. Bursts above 120 m of pressure.',
            models, [(IRON, 16), (COIL, 6), (MAGNET, 3), (PARTS, 3)], size=(4, 2, 2), heavy=True, icon='Normal', params=TIERS['HyTech_Generator_Medium'],
@@ -372,45 +423,47 @@ def reservoir():
         low_flanges(m, 2)
         y = 4 + round(54 * level)
         m.box('Water', (-10.5, y - 2, -10.5), (42.5, y, 42.5), {'top': over(smooth('water', 0.6, 0.05)), 'all': None}, key='Water', ao=False)
-        level_gauge(m, (16, 46.5), 0, 10, 54, level, (2, 5, 8), 10, half=2.5)
+        level_gauge(m, 'HyTech_Reservoir', (16, 46.5), 0, 16, 54, int(level * 5), (2, 5, 8), 10, half=2.5)
     device('HyTech_Reservoir', 'Reservoir', 'Reservoir', 'An open basin whose water level never changes, no matter how much you take out or pour in. Pipes join on every side. Use it to set the level: full, half or low; the scale counts in tenths.',
            models, [(IRON, 12), (PARTS, 1)], size=(2, 2, 2), heavy=True, icon='Full', boxes=[((-15, 0, -15), (47, 60, 47))])
 
 
-FILLS = (0.07, 0.3, 0.5, 0.72, 0.95)
-
-
 def vats(name):
     s = Sheet(name, BLOCKS + f'Vat/{name}_Texture.png', max_width=384)
-    for i, level in enumerate(FILLS):
-        yield f'Fill{i}', level, Model(f'{name}_Fill{i}', s)
+    for i in range(5):
+        yield i, Model(f'{name}_Fill{i}', s)
 
 
-def level_gauge(m, at, yaw, y0, y1, level, marks, full, half=2, digits=1, ticks=(), margin=1, deep=2):
-    """A sight glass with its scale to the right, on a wall: `at` = (x, z) of the middle on the wall. marks: the numbers,
-    ticks: lines without one; `full` is the number at y1. The water in the glass stands exactly at the number for the level.
-    margin: beside the digits; deep: how far the frame reaches into the wall."""
+def level_gauge(m, block, at, yaw, y0, y1, fifth, marks, full, half=2, digits=1, ticks=(), margin=1, deep=2):
+    """A sight glass with its scale to the right, on a wall: `at` = (x, z) of the middle on the wall. marks: the numbers, ticks: lines
+    without one; `full` is the number at y1. The block draws whole fifths of the water (`fifth`: 0 to 4), the surface is a float that
+    moves with the level (dials.column); below the glass a cock as high as a fifth hides its lower end."""
     wide = 4 * digits + 1 + margin                                        # a line, digits
     g = m.group('Sight', (at[0], 0, at[1]), rot=('y', yaw) if yaw else None)
     a = -(2 * half + 2 + wide) / 2                              # left edge
-    x0, x1 = a + 1, a + 1 + 2 * half
-    ys = y0 + min(y1 - y0 - 1, max(1, round(level * (y1 - y0))))
+    x0, x1, h = a + 1, a + 1 + 2 * half, (y1 - y0) / 5
 
     def scale(c):
-        c.fill('white', 0.72).edge(0.05, 0.1)
+        c.fill('ceramic', 0.76).edge(0.05, 0.1)
+        c.worn = None
         for n in sorted({*marks, *ticks}):
             y = round((y1 + 1.5) - (y0 + n / full * (y1 - y0)))  # rows below the plate's top
-            c.fill('char', 0.3, (0, y, 1 if n in marks else 2, 1))
-            for i, ch in enumerate(str(n) if n in marks else ''):
-                for dy, row in enumerate(DIGITS[ch]):
-                    for dx, on in enumerate(row):
-                        if on == '#':
-                            c.px(2 + 4 * i + dx, y - 2 + dy, v=0.28, ramp='char')
-    m.box('SightFrame', (a, y0 - 1.5, -deep), (x1 + 1, y1 + 1.5, 1), smooth('char', 0.4), parent=g, key='SightFrame')
-    m.box('Scale', (x1 + 1, y0 - 1.5, -deep), (x1 + 1 + wide, y1 + 1.5, 0.8), {'front': scale, 'back': None, 'left': None, 'all': smooth('white', 0.55)}, parent=g, key='Scale', ao=False)
-    m.box('SightAir', (x0 + 0.1, ys - 0.5, 0.1), (x1 - 0.1, y1, 1.3), smooth('char', 0.14), parent=g, key=f'SightAir{ys}', ao=False)
-    m.box('SightWater', (x0, y0, 0), (x1, ys, 1.5), {'all': over(smooth('water', 0.62), lambda c: c.add(0.16, (0, 0, c.w, 1)))},
-          parent=g, key=f'SightWater{ys}', ao=False)
+            c.fill('char', 0.2, (0, y, 1 if n in marks else 2, 1))
+            if n in marks:
+                write(c, str(n), 2, y - 2, 'char', 0.2)
+    m.box('SightBack', (a, y0 - 0.5, -deep), (x1 + 1, y1 + 1.5, 0.3), smooth('char', 0.16), parent=g, key='SightBack')
+    for x in (a, x1):
+        m.box('SightRod', (x, y0 - 0.5, 0), (x + 1, y1 + 1.5, 2.4), smooth('brass', 0.5), parent=g, key='SightRod')
+    for n, y, hh in (('Top', y1 + 1, 3), ('Cock', y0 - h - 1.2, h + 1.4)):
+        m.box('Sight' + n, (a - 0.6, y, -deep), (x1 + 1.6, y + hh, 3), smooth('brass', 0.46), parent=g, key=f'Sight{n}')
+    m.box('SightTap', ((x0 + x1) / 2 - 2.4, y0 - h * 0.6, 2.8), ((x0 + x1) / 2 + 2.4, y0 - h * 0.6 + 1.6, 4.6), smooth('valve', 0.5), parent=g, key='SightTap')
+    m.box('Scale', (x1 + 1, y0 - 1.5, -deep), (x1 + 1 + wide, y1 + 1.5, 1), {'front': scale, 'back': None, 'left': None, 'all': smooth('ceramic', 0.6)}, parent=g, key='Scale', ao=False)
+    if fifth:
+        m.box('SightWater', (x0 + 0.1, y0, 0.2), (x1 - 0.1, y0 + h * fifth, 1.9), smooth('water', 0.62), parent=g, key=f'SightWater{fifth}', ao=False)
+    w = math.radians(yaw or 0)
+    c, z = (x0 + x1) / 2, 1.06
+    place = lambda y: (at[0] + c * math.cos(w) + z * math.sin(w), y, at[1] - c * math.sin(w) + z * math.cos(w))
+    column(block, place(y0), place(y1), yaw or 0, half - 0.05, deep=0.9)
 
 
 def hatch(m, axis, at, r, d):
@@ -433,8 +486,8 @@ def hatch(m, axis, at, r, d):
 
 def vat_small():
     models = {}
-    for look, level, m in vats('Vat_Small'):
-        models[look] = m
+    for fifth, m in vats('Vat_Small'):
+        models[f'Fill{fifth}'] = m
         m.box('Base', (-12, 0, -12), (12, 4, 12), plate('char', 0.4, False))
         cylinder(m, 'Body', 'y', (0, 0, 0), 12.8, 4, 28, v=0.58, n=8)
         for y in (3.5, 25.5):                                    # rolled rims
@@ -444,7 +497,7 @@ def vat_small():
         flange(m, 'U', neck=2)
         for yaw in (45, 135, 225, 315):
             a = math.radians(yaw)
-            level_gauge(m, (17.2 * math.sin(a), 17.2 * math.cos(a)), yaw, 8, 23.5, level, (5,), 10, half=1, ticks=(2, 8), margin=0, deep=5)
+            level_gauge(m, 'HyTech_Vat_Small', (17.2 * math.sin(a), 17.2 * math.cos(a)), yaw, 11, 23.5, fifth, (5,), 10, half=1, ticks=(2, 8), margin=0, deep=5)
     device('HyTech_Vat_Small', 'Vat', 'Small Vat', 'A steel tank for 1000 litres. Pipes join on every side. The glasses between them show how full it is, in hundreds of litres. Bursts above 15 m of pressure.', models,
            [(IRON, 4)], params={'burstHead': 15.0}, icon='Fill3')
 
@@ -457,8 +510,8 @@ def hoops(m, lo, hi, cut, ys, h=2.4):
 
 def vat_medium():
     models = {}
-    for look, level, m in vats('Vat_Medium'):
-        models[look] = m
+    for fifth, m in vats('Vat_Medium'):
+        models[f'Fill{fifth}'] = m
         m.box('Sole', (-14, 0, -14), (46, 3.2, 46), plate('char', 0.38, False))
         vessel(m, 'Body', (-13, 3, -13), (45, 58, 45), 6, 'iron', 0.56, plate('iron', 0.56, False))
         hoops(m, -13, 45, 6.2, (3.2, 27.5, 41))
@@ -466,27 +519,70 @@ def vat_medium():
         vessel(m, 'Lid', (-11, 58, -11), (43, 61, 43), 5.5, 'iron', 0.6)
         hatch(m, 'y', (16, 61, 16), 11, 1)
         low_flanges(m, 2)
-        level_gauge(m, (16, 46), 0, 9, 53, level, (2, 4, 6), 8, half=2.5, ticks=(1, 3, 5, 7))
+        level_gauge(m, 'HyTech_Vat_Medium', (16, 46), 0, 14, 53, fifth, (2, 4, 6), 8, half=2.5, ticks=(1, 3, 5, 7))
     device('HyTech_Vat_Medium', 'Vat', 'Medium Vat', 'A steel tank of 2 by 2 by 2 blocks for 8000 litres. Pipes join on every side. The glass at its front shows how full it is, in thousands of litres. Bursts above 25 m of pressure.',
            models, [(IRON, 12), (PARTS, 1)], size=(2, 2, 2), params={'burstHead': 25.0}, heavy=True, icon='Fill3', boxes=[((-15, 0, -15), (47, 61, 47))])
 
 
+def relief_valve(m, at, h=9):
+    """A safety valve: seat, bonnet with its spring, outlet to the side."""
+    x, y, z = at
+    cylinder(m, 'ReliefSeat', 'y', (x, 0, z), 3.4, y, y + h * 0.3, ramp='steel', v=0.46)
+    m.box('ReliefOut', (x + 1, y + h * 0.3, z - 1.6), (x + 7, y + h * 0.3 + 3.2, z + 1.6), smooth('steel', 0.42), key='ReliefOut')
+    m.box('ReliefBody', (x - 2.2, y + h * 0.28, z - 2.2), (x + 2.2, y + h * 0.72, z + 2.2), smooth('valve', 0.5), key='ReliefBody')
+    m.box('ReliefCap', (x - 1.4, y + h * 0.7, z - 1.4), (x + 1.4, y + h, z + 1.4), smooth('brass', 0.52), key='ReliefCap')
+
+
+def dome(m, lo, hi, cut, y, steps, v=0.56):
+    """A vaulted lid: chamfered layers, each (inset, height), with weld seams from the rim to the middle."""
+    for i, (d, h) in enumerate(steps):
+        c = max(2, cut - d * 0.42)
+        last = i == len(steps) - 1
+
+        def top(c_, n=i):
+            c_.fill('iron', v + 0.02 * n).brush(0.04, 9).glaze(0.05)
+            c_.worn = 'xy'
+            if not last and c_.w >= c_.h:                                     # only on the middle strip, else the seams cross at the corners
+                c_.seam(x=round(c_.w * 0.3), amp=0.12).seam(x=round(c_.w * 0.7), amp=0.12)
+        vessel(m, f'Dome{i}', (lo + d, y, lo + d), (hi - d, y + h, hi - d), c, 'iron', v + 0.02 * i, top=top)
+        y += h - 0.05
+    return y
+
+
 def vat_large():
-    models = {}
-    for look, level, m in vats('Vat_Large'):
-        models[look] = m
+    bid, models = 'HyTech_Vat_Large', {}
+    for fifth, m in vats('Vat_Large'):
+        models[f'Fill{fifth}'] = m
         m.box('Sole', (-12, 0, -12), (76, 3.2, 76), {'top': None, 'all': plate('char', 0.36, False)})
-        m.box('Base', (-13, 3, -13), (77, 32.5, 77), {'top': plate('iron', 0.5, False), 'all': plate('iron', 0.52, True, True, margin=3)})
-        vessel(m, 'Body', (-12, 32, -12), (76, 89, 76), 16, 'iron', 0.56, plate('iron', 0.56, False))
-        hoops(m, -12, 76, 16.2, (33, 51, 69), 3)
-        vessel(m, 'Rim', (-13.6, 86, -13.6), (77.6, 90.5, 77.6), 16.6, 'safety', 0.55)
-        vessel(m, 'Lid', (-9, 89, -9), (73, 92.4, 73), 15, 'iron', 0.6)
+        m.box('Base', (-13, 3, -13), (77, 32.5, 77), {'top': plate('iron', 0.5, False), 'all': rows(plate('iron', 0.52, True, False, margin=3), 14)})
+        vessel(m, 'Body', (-12, 32, -12), (76, 77, 76), 16, 'iron', 0.56, over(plate('iron', 0.56, False), lambda c: c.seam(x=c.w // 3, amp=0.12).seam(x=2 * c.w // 3, amp=0.12)))
+        hoops(m, -12, 76, 16.2, (33, 52), 3)
         for f, at in (('W', (0, 16, 32)), ('E', (64, 16, 32)), ('N', (32, 16, 0)), ('S', (32, 16, 64))):
             big_flange(m, f, at=at)
-        level_gauge(m, (32, 77), 0, 36, 84, level, (5, 10, 15, 20, 25), 27, half=3, digits=2)
-        hatch(m, 'y', (32, 92.2, 32), 13, 1)
-    device('HyTech_Vat_Large', 'Vat', 'Large Vat', 'A pressure tank of 3 by 3 by 3 blocks for 27000 litres. One large pipe joins the middle of its foot on every side. The glass at its front shows how full it is, in thousands of litres. Bursts above 40 m of pressure.',
-           models, [(IRON, 30), (PARTS, 3)], size=(3, 3, 3), params={'burstHead': 40.0, **BIG}, heavy=True, icon='Fill3', boxes=[((-15, 0, -15), (79, 93, 79))])
+        # the walkway around the dome, with its rail
+        vessel(m, 'Walkway', (-14.5, 74, -14.5), (78.5, 77.6, 78.5), 16.8, 'char', 0.42, over(smooth('char', 0.42), lambda c: hazard(c)), top=grating)
+        k, q = 76.8, 60.2
+        railing(m, [(3.8, k), (q, k)], 77, 14)
+        railing(m, [(q + 0.2, -12.8), (3.8, -12.8)], 77, 14)
+        railing(m, [(k, q), (k, 41)], 77, 14)
+        railing(m, [(k, 23), (k, 3.8)], 77, 14)
+        railing(m, [(-12.8, 3.8), (-12.8, q)], 77, 14)
+        ladder(m, 'E', (76, 33, 32), 44, 11)
+        y = dome(m, -8, 72, 14, 77, ((0, 4), (4.5, 4), (11, 3.4), (20, 2.4)))
+        # on the dome: manhole, relief valve, vent, dial for who stands up here
+        hatch(m, 'y', (32, y, 32), 11, 1)
+        relief_valve(m, (10, y - 5.8, 32), 11)
+        cylinder(m, 'Vent', 'y', (54, 0, 32), 3, y - 6, y + 2.6, ramp='steel', v=0.46)
+        cylinder(m, 'VentCap', 'y', (54, 0, 32), 5, y + 2, y + 4.4, ramp='char', v=0.42)
+        eye(m, (32, y - 2.6, 9))
+        eye(m, (32, y - 2.6, 55))
+        level_gauge(m, bid, (25, 77), 0, 46, 72, fifth, (10, 20), 27, half=3, digits=2, ticks=(5, 15, 25))
+        p = Panel(m, bid, 'S', (46, 59, 76), 'Instruments')
+        p.box('Board', (-8, -12, -0.5), (8, 12, 1.4), enamel('beige', 0.6, frame=True))
+        p.dial(0, 4, 6.6, 'pressure', 400, 'bar', z=1.4, shown=0.01, zone=(0.9, 1), numbers=False)
+        p.text(0, -7, '27000 L', z=1.4)
+    device(bid, 'Vat', 'Large Vat', 'A pressure tank of 3 by 3 by 3 blocks for 27000 litres. One large pipe joins the middle of its foot on every side. The glass at its front shows how full it is, in thousands of litres. Bursts above 40 m of pressure.',
+           models, [(IRON, 30), (PARTS, 3)], size=(3, 3, 3), params={'burstHead': 40.0, **BIG}, heavy=True, icon='Fill3', boxes=[((-15, 0, -15), (79, 94, 79))])
 
 
 # ==================================================================== heat

@@ -289,7 +289,7 @@ def conduit(m, points, r=1.3, ramp='steel', v=0.42, name='Conduit'):
     for i, (a, b) in enumerate(zip(points, points[1:])):
         k = next(j for j in range(3) if abs(a[j] - b[j]) > 1e-6)
         lo, hi = [min(p, q) - r for p, q in zip(a, b)], [max(p, q) + r for p, q in zip(a, b)]
-        m.box(f'{name}{"xyz"[k]}', [p + 0.03 * i for p in lo], [p + 0.03 * i for p in hi], shell(ramp, v, vertical=k == 1), key=f'{name}{i}')
+        m.box(f'{name}{"xyz"[k]}', [p + 0.08 * i for p in lo], [p + 0.08 * i for p in hi], shell(ramp, v, vertical=k == 1), key=f'{name}{i}')
 
 
 def eye(m, at, ramp='safety'):

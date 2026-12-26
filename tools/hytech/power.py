@@ -9,8 +9,8 @@ import numpy as np
 
 from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, PARTS, SAP, SILVER, Animation, device, item
 from .kit import Model, Sheet, spin
-from .paint import RAMP_IDS, fins, light, plate, smooth
-from .parts import cable_socket, cylinder, lamp, spinning, terminal, warning
+from .paint import RAMP_IDS, enamel, fins, light, plate, smooth
+from .parts import Panel, cable_socket, cylinder, lamp, spinning, terminal, warning
 
 DIR = 'Blocks/HyTech/'
 PHASES = ('L1', 'L2', 'L3', 'N')
@@ -346,55 +346,55 @@ def battery():
 
 
 def battery_large():
-    """An open rack: two shelves of big round cells, joined by copper bars, a thick bus bar per pole at the ends."""
+    """The battery of a power station: a heavy cabinet with six modules of cells, above them the instruments and ten lamps for the
+    charge, on top the bus bars on porcelain insulators."""
+    bid = 'HyTech_Battery_Large'
     sh = Sheet('Battery_Large', DIR + 'Battery/Battery_Large_Texture.png')
     m = Model('Battery_Large', sh)
-    frame = smooth('char', 0.44)
-    m.box('Sole', (-14, 0, -12), (46, 3.5, 12), SOLE)
-    for x in (-13, 42):
-        for z in (-11.4, 8.4):
-            m.box('Post', (x, 3, z), (x + 3, 57, z + 3), frame, key='Post')
-    for y, h in ((4, 2), (30, 2.6)):                             # the shelves the cells stand on
-        m.box('Shelf', (-12.8, y, -11), (44.8, y + h, 11), smooth('char', 0.4), key=f'Shelf{h}')
-    top = plate('char', 0.42, False)
+    m.box('Sole', (-14.5, 0, -12.5), (46.5, 4, 13), SOLE)
+    m.box('Cabinet', (-13.5, 4, -11.5), (45.5, 53, 10), {'back': plate('char', 0.42), 'all': enamel('beige', 0.58)})
+    m.box('Head', (-14.6, 52, -12.4), (46.6, 56, 12.4), smooth('char', 0.44))
+    for x in (-14.6, 14.2, 43):                                  # the frame between the drawers
+        m.box('Post', (x, 3.8, 8.5), (x + 3.6, 53, 12.6), smooth('char', 0.42), key='Post')
+    p = Panel(m, bid, 'S', (16, 0, 10), 'Front')
+    for col, x in enumerate((-14.4, 14.4)):
+        for row in range(3):                                    # a module: louvres, two terminals with a copper strap, a grip at each end
+            y = 5 + 10.8 * row
 
-    def vents(c):
-        top(c)
-        for x in (7, 35):
-            c.slots((x, 5, 18, c.h - 10), 4)
-    m.box('Roof', (-14, 56.5, -12.4), (46, 61, 12.4), {'top': vents, 'all': top})
-    # sixteen cells: a steel jacket with a dark collar and a stud each
-    for row, y in enumerate((5.8, 32.4)):
-        for i in range(4):
-            x = -5 + 14 * i
-            for z, back in ((4.2, ''), (-6.2, 'Back')):
-                r = 6 if z > 0 else 4.4
-                cylinder(m, 'Cell' + back, 'y', (x, 0, z), r, y, y + 17.5, ramp='iron', v=0.6, n=8)
-                cylinder(m, 'Collar' + back, 'y', (x, 0, z), r - 0.6, y + 17.3, y + 19, ramp='char', v=0.4, n=8)
-                cylinder(m, 'Band' + back, 'y', (x, 0, z), r + 0.3, y + 11, y + 13.5, ramp='safety', v=0.55, n=8)
-            m.box('Stud', (x - 1.4, y + 18.8, 2.8), (x + 1.4, y + 22, 5.6), smooth('steel', 0.58), key='Stud')
-        for i in (0, 1, 2):                                      # from cell to cell
-            x = -5 + 14 * i
-            m.box('Link', (x - 2.4, y + 20, 2.2), (x + 16.4, y + 21.6, 6.2), smooth('copper', 0.64), key=f'Link{i % 2}')
-    for s, pole, x in ((-1, 'blue', -11.6), (1, 'valve', 43.6)):  # the bus bars, and the plates of the terminals
-        a, b = sorted((x - s * 1, x + s * 1.6))
-        m.box('Bus', (a, 8, -4), (b, 56, 4), smooth(pole, 0.52), key='Bus' + pole)
-        for y in (25.4, 52.2):
-            a, b = sorted((x, x - s * 8.4))
-            m.box('Tap', (a, y, 2.4), (b, y + 2, 6), smooth(pole, 0.52), key=f'Tap{pole}')
-    m.box('BackPlate', (-10, 7, -12.2), (42, 25, -10.6), plate('char', 0.42, False))
-    poles(m, inner=11.4, width=2, socket_inner=11.5)
-    warning(m, (16, 31.4, 11.2), 17)
-
-    def charge(c):
-        c.fill('char', 0.1)
-        for i in range(5):
-            c.fill('lime', 0.62, (1 + 4 * i, 1, 3, c.h - 2))
-        c.light()
-    m.box('ChargeFrame', (21.5, 56, 12), (44.5, 61.5, 13), {'back': None, 'all': smooth('char', 0.36)})
-    m.box('Charge', (22.5, 57, 12.8), (43.5, 60.5, 13.5), {'front': charge, 'back': None, 'all': smooth('char', 0.2)}, shade='fullbright')
+            def face(c):
+                enamel('beige', 0.62)(c)
+                c.touched(3, c.h / 2, 4).touched(c.w - 3, c.h / 2, 4).bolts(1)
+            p.box('Module', (x - 12.4, y, 0), (x + 12.4, y + 10, 2.4), face, key=f'Module{(col + row) % 3}')
+            for s in (-1, 1):
+                p.handle(x + s * 10.6, y + 5, 7.6, z=2.4, ramp='steel', v=0.44, upright=True)
+            p.grille(x - 8.4, y + 1.6, x - 0.6, y + 8.4, z=2.4)
+            for s, pole in ((-1, 'blue'), (1, 'valve')):
+                p.round(f'Pole{pole}', x + 4.4 + 2.5 * s, y + 6.2, 1.7, 2, 4, pole, 0.5)
+                p.round('Nut', x + 4.4 + 2.5 * s, y + 6.2, 0.9, 3.6, 5, 'copper', 0.64)
+            p.box('Number', (x + 1.8, y + 1, 2.2), (x + 7, y + 3.4, 2.8), smooth('brass', 0.56), key='Number', ao=False)
+    p.box('Board', (-12.4 - 14.4, 38, 0), (26.8, 51.4, 2.2), smooth('bakelite', 0.34))
+    p.dial(-20, 44.7, 6.2, 'volts', 40, 'V', z=2.2, marks=[0, 10, 20, 30, 40], numbers=False)
+    p.dial(20, 44.7, 6.2, 'current', 160, 'A', z=2.2, marks=[0, 40, 80, 120, 160], zone=(0.75, 1), numbers=False)
+    p.box('ChargeFrame', (-12.6, 41, 2), (12.6, 50, 3), smooth('char', 0.24))
+    for i in range(10):
+        colour = 'red' if i < 2 else 'amber' if i < 4 else 'green'
+        p.bar(-10.8 + 2.4 * i, 45.5, 2, 6.6, colour, 'soc', 0.02 if i == 0 else 0.1 * i + 0.005, z=3)
+    # on top: the bus bars, minus to the west, plus to the east
+    for s, pole, x in ((-1, 'blue', 1), (1, 'valve', 31)):
+        for z in (-6, 6):
+            cylinder(m, 'Insulator', 'y', (x, 0, z), 3, 56, 57.6, ramp='ceramic', v=0.66)
+            cylinder(m, 'InsulatorTop', 'y', (x, 0, z), 2.2, 57.4, 60, ramp='ceramic', v=0.72)
+        m.box('Bus' + pole, (x - 3, 59.6, -8.4), (x + 3, 62, 8.4), smooth('copper', 0.42), key='Bus' + pole)
+        m.box('Link' + pole, (-13 if s < 0 else x, 59.8, -2.4), (x if s < 0 else 45, 61.7, 2.4), smooth('copper', 0.42), key='Link' + pole)
+        a = -13.4 if s < 0 else 41.6
+        m.box('Riser' + pole, (-16 + 1.8 if s < 0 else 45.4, 18, -3), (-13.2 if s < 0 else 46.2 + 0.4, 61, 3), smooth(pole, 0.5), key='Riser' + pole)
+        m.box('Lug' + pole, (-14.2 if s < 0 else a, 59.2, -3), (a + 3 if s < 0 else 46.6, 62, 3), smooth(pole, 0.52), key='Lug' + pole)
+    q = Panel(m, bid, 'U', (16, 56, 0), 'Roof')
+    q.grille(-7, -8, 7, 8, vertical=True)
+    poles(m, inner=11.4, width=2, socket_inner=11)
+    warning(m, (16, 37, -11.9), 17, 'back')
     device('HyTech_Battery_Large', 'Battery', 'Large Battery',
-           'A rack of sixteen large cells. Gives 24 volts of direct current and holds much more than a battery. Too much current makes it explode.',
+           'A cabinet with six modules of large cells. Gives 24 volts of direct current and holds much more than a battery. Too much current makes it explode.',
            m, [(COPPER, 6), (IRON, 5), (SILVER, 2), (SAP, 6)], size=(2, 2, 1), heavy=True,
            params={'emptyVolts': 22.0, 'fullVolts': 26.0, 'capacity': 144000.0, 'maxCurrent': 120.0},
            boxes=[((-16, 0, -13), (48, 61, 13))])
