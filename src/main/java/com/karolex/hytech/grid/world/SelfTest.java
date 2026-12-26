@@ -924,6 +924,29 @@ final class SelfTest {
             String text = "source " + a + ", gauge " + b + ", " + fittings + " flanges";
             return a > 1.5 * first[0] && b > 1.5 * first[1] && fittings == 2 ? Outcome.note(text) : Outcome.fail(text);
         }));
+        BlockPos lamp = new BlockPos(5, 201, 8);
+        step("a lamp gets its fitting for a wire from below, and only that one", () -> {
+            add(Ids.WIRE, 5, 200, 8);
+            add(Ids.BULB, 5, 201, 8);
+        }, 3000, () -> onWorld(() -> {
+            ensureTicking();
+            grid.dials.tick();
+            int fittings = grid.dials.count(lamp).getOrDefault(DialFace.Type.FITTING, 0);
+            return fittings == 1 ? Outcome.OK : Outcome.fail(fittings + " fittings");
+        }));
+        step("200 needles in motion cost little time", () -> {
+            for (int i = 0; i < 200; i++) add(Ids.GAUGE, 8 + i % 10, 200 + i / 100, 2 + i / 10 % 10);
+            add(Ids.PRESSURE_SOURCE, 7, 200, 2);
+        }, 4000, () -> onWorld(() -> {
+            ensureTicking();
+            long start = System.nanoTime();
+            for (int i = 0; i < 100; i++) grid.dials.tick();
+            double ms = (System.nanoTime() - start) / 1e8;
+            int shown = 0;
+            for (int i = 0; i < 200; i++) shown += grid.dials.count(new BlockPos(8 + i % 10, 200 + i / 100, 2 + i / 10 % 10)).getOrDefault(DialFace.Type.NEEDLE, 0);
+            String text = String.format(java.util.Locale.ROOT, "%d needles, %.2f ms per tick", shown, ms);
+            return shown == 200 && ms < 2 ? Outcome.note(text) : Outcome.fail(text);
+        }));
         step("without anyone near they are gone", () -> grid.dials.watching.clear(), 2000, () -> onWorld(() -> {
             int left = grid.dials.count(source).size() + grid.dials.count(gauge).size();
             return left == 0 ? Outcome.OK : Outcome.fail(left + " are left");

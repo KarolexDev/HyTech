@@ -32,7 +32,7 @@ import com.karolex.hytech.grid.api.Reading;
  * @param side  the side the part looks to (a fitting: on which something must be connected)
  * @param yaw   turns the part from its side towards the east, about the vertical (degrees)
  * @param from  the angle of a needle at zero, in degrees clockwise from straight up as the reader sees it; `until`: at `max`
- * @param key   the value shown, see {@link #value}
+ * @param key   the value shown, see {@link #value}; a fitting: pipe, cable or wire
  * @param max   the value at the end of the scale; times the element's parameter `param`, if there is one
  * @param curve the place on the scale is (value / max) to this power
  * @param lo    a lamp is lit from this value on, `hi`: up to this one

@@ -29,7 +29,12 @@ def _model(name, draw):
         s = Sheet('Dial_' + name, f'Items/HyTech/Dial/{name}_Texture.png')
         MODELS[name] = m = Model('Dial_' + name, s, f'Items/HyTech/Dial/{name}.blockymodel')
         draw(m)
-    return 'HyTech_Dial_' + name
+    return key(name)
+
+
+def key(name):
+    """The model's name for the server, which wants every word to begin with a capital letter."""
+    return 'HyTech_Dial_' + '_'.join(w[:1].upper() + w[1:] for w in name.split('_'))
 
 
 def _add(block, **part):
@@ -102,8 +107,8 @@ def column(block, low, high, yaw, half, key='fill', top=1, deep=1.6):
 
 
 def fitting(block, side, at, model, draw):
-    """Stands on `side` while something is connected there: draw(model) once, along +z, 64 units per block, from `at` on."""
-    _add(block, type='FITTING', model=_model(model, draw), at=_r(at), side=SIDES[side])
+    """Stands on `side` while something of its kind (the first word of `model`: pipe, cable, wire) is connected there: draw(model) once, along +z, 64 units per block, from `at` on."""
+    _add(block, type='FITTING', model=_model(model, draw), at=_r(at), side=SIDES[side], key=model.split('_')[0])
 
 
 # ==================================================================== an instrument with its dial
@@ -142,7 +147,7 @@ def instrument(m, block, at, side, r, key, top, label='', zone=None, sweep=(-120
             z = (ang >= lo) & (ang <= hi) & (d > R - 3.4) & (d < R - 1)
             c.r[z], c.v[z] = RAMP_IDS['valve'], 0.55
         for i, v in enumerate(marks):
-            for t in ([v, v + (marks[1] - marks[0]) / 2] if len(marks) > 1 and r >= 5 else [v]):
+            for t in ([v, v + (marks[1] - marks[0]) / 2] if len(marks) > 1 and r >= 6.5 else [v]):
                 part = (t / (top * shown)) ** curve
                 if part > 1.001:
                     continue
@@ -186,7 +191,7 @@ def shown(block, value=0.62, sides=''):
             continue
         if p['type'] == 'LAMP' and not (p['lo'] <= value < p.get('hi', 1e30)):
             continue
-        m = MODELS[p['model'][len('HyTech_Dial_'):]]
+        m = next(m for n, m in MODELS.items() if key(n) == p['model'])
         if m.sheet.image is None:
             m.sheet.build()
         side = next(k for k, v in SIDES.items() if v == p['side'])
@@ -226,6 +231,6 @@ def write_files(blocks, everything):
         if m.sheet.image is None:
             m.sheet.build()
         m.sheet.save()
-        write_json(os.path.join(SERVER, 'Models', 'HyTech', f'HyTech_Dial_{name}.json'), {
+        write_json(os.path.join(SERVER, 'Models', 'HyTech', key(name) + '.json'), {
             'Model': m.path, 'Texture': m.sheet.path, 'MinScale': 1, 'MaxScale': 1,
             'HitBox': {'Max': {'X': 0.04, 'Y': 0.04, 'Z': 0.04}, 'Min': {'X': -0.04, 'Y': -0.04, 'Z': -0.04}}})

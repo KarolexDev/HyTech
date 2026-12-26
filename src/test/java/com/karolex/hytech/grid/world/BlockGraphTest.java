@@ -693,12 +693,24 @@ class BlockGraphTest {
     }
 
     @Test
+    void lampsConnectFromBelow() {
+        view.device(ElementKind.BULB, p(0, 1, 0), Orientation.NONE).open(CABLE, p(0, 0, 0));
+        view.device(ElementKind.BULB, p(4, 1, 0), Orientation.NONE).open(WIRE, p(4, 0, 0)).open(WIRE, p(5, 1, 0));
+        view.device(ElementKind.RESISTOR, p(8, 1, 0), Orientation.NONE).open(CABLE, p(8, 0, 0));
+        update(view.blocks.keySet().toArray(new BlockPos[0]));
+        assertEquals(Map.of("a", "a", "b", "b"), roles(at(0, 1, 0), Face.DOWN), "a cable feeds both poles");
+        assertEquals(Map.of("a", ""), roles(at(4, 1, 0), Face.DOWN));
+        assertEquals(Map.of("b", ""), roles(at(4, 1, 0), EAST), "a wire below and one to the east make a circuit");
+        assertEquals(Map.of(), roles(at(8, 1, 0), Face.DOWN), "only lamps have it");
+    }
+
+    @Test
     void wireAndCableOnTheSameDevice() {
         view.device(ElementKind.BULB, p(0, 0, 0), Orientation.NONE).open(WIRE, p(-1, 0, 0)).open(CABLE, p(0, 0, -1));
         view.device(ElementKind.BATTERY, p(5, 0, 0), Orientation.NONE).open(WIRE, p(6, 0, 0)).open(CABLE, p(5, 0, -1));
         update(view.blocks.keySet().toArray(new BlockPos[0]));
         ElementSpec bulb = at(0, 0, 0), battery = at(5, 0, 0);
-        assertEquals(List.of("a", "b", "a", "b"), bulb.ports().stream().map(PortSpec::role).toList());
+        assertEquals(List.of("a", "b", "a", "b", "a", "a", "b"), bulb.ports().stream().map(PortSpec::role).toList());
         assertEquals(Map.of("a", ""), roles(bulb, WEST));
         assertEquals(Map.of("a", "a", "b", "b"), roles(bulb, NORTH));
         assertEquals(Map.of("plus", ""), roles(battery, EAST));
@@ -1125,7 +1137,7 @@ class BlockGraphTest {
             return e;
         }, a -> { }));
         assertFalse(g.outdated());
-        assertEquals(4, g.elementAt(p(0, 0, 0)).ports().size());
+        assertEquals(7, g.elementAt(p(0, 0, 0)).ports().size());
         assertEquals(new HashSet<>(g.elements()), new HashSet<>(engines.started.get(0).elements.values()));
     }
 

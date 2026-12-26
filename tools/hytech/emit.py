@@ -28,7 +28,7 @@ PORTS = {
     'FloatSwitch': 'WE:wire D:water', 'Splitter': 'W:cable NS:wire', 'Rectifier': 'WE:cable', 'Rcd': 'WE:cable',
     'Transformer': 'WE:cable', 'Inverter': 'WE:cable', 'WindTurbine': 'WENS:cable', 'CombustionGenerator': 'WENS:cable',
     'WaterWheel': 'NS:cable', 'Ground': 'WENSU:wire', 'Relay': 'WENS:wire',
-    'Boiler': 'WE:water', 'WallSwitch': '', 'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
+    'Bulb': 'WE:wire N:cable D:wire+cable', 'Boiler': 'WE:water', 'WallSwitch': '', 'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
 }  # every other device: _LOAD
 SPECS = []
 

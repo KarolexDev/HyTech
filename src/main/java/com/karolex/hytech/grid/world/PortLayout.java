@@ -93,8 +93,11 @@ public final class PortLayout {
                     p(NORTH, WIRE, "a"), p(SOUTH, WIRE, "b"));
             case SWITCH, BREAKER, FUSE -> cat(series(WEST, "1", n), series(EAST, "2", n));
             // two poles: a wire on each, or one cable with both on the back
-            case RESISTOR, BULB, SIREN, TESLA_COIL, AC_VOLTAGE_SOURCE, AC_CURRENT_SOURCE -> List.of(
+            case RESISTOR, SIREN, TESLA_COIL, AC_VOLTAGE_SOURCE, AC_CURRENT_SOURCE -> List.of(
                     p(WEST, WIRE, "a"), p(EAST, WIRE, "b"), p(NORTH, CABLE_A, "a"), p(NORTH, CABLE_B, "b"));
+            // a lamp also from below, where the floor hides the cable; a single wire there is its first pole
+            case BULB -> List.of(p(WEST, WIRE, "a"), p(EAST, WIRE, "b"), p(NORTH, CABLE_A, "a"), p(NORTH, CABLE_B, "b"),
+                    p(DOWN, WIRE, "a"), p(DOWN, CABLE_A, "a"), p(DOWN, CABLE_B, "b"));
             case BATTERY, VOLTAGE_SOURCE, CURRENT_SOURCE, CAPACITOR, SOLAR_PANEL, THERMAL_GENERATOR, HAND_CRANK -> cat(
                     List.of(p(WEST, WIRE, "minus"), p(EAST, WIRE, "plus")), dc(NORTH));
             case GROUND -> all(WIRE, true);

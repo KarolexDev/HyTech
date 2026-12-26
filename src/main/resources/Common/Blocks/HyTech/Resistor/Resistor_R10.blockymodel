@@ -38,11 +38,11 @@
       "children": [
         {
           "id": "2",
-          "name": "Foot",
+          "name": "Sole",
           "position": {
-            "x": -7.5,
-            "y": 3.5,
-            "z": 0
+            "x": 0,
+            "y": 1.5,
+            "z": 0.3
           },
           "orientation": {
             "x": 0,
@@ -60,21 +60,21 @@
             "stretch": {
               "x": 1,
               "y": 1,
-              "z": 1
+              "z": 0.97895
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 4,
-                "y": 7,
-                "z": 16
+                "x": 24,
+                "y": 3,
+                "z": 19
               }
             },
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 80,
-                  "y": 74
+                  "x": 26,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -84,8 +84,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 84,
-                  "y": 74
+                  "x": 0,
+                  "y": 180
                 },
                 "mirror": {
                   "x": false,
@@ -95,8 +95,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 28,
-                  "y": 74
+                  "x": 22,
+                  "y": 183
                 },
                 "mirror": {
                   "x": false,
@@ -106,8 +106,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 44,
-                  "y": 74
+                  "x": 41,
+                  "y": 183
                 },
                 "mirror": {
                   "x": false,
@@ -117,8 +117,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 82,
-                  "y": 21
+                  "x": 0,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -128,8 +128,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 86,
-                  "y": 21
+                  "x": 24,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -146,11 +146,11 @@
         },
         {
           "id": "3",
-          "name": "Foot_2",
+          "name": "Screw",
           "position": {
-            "x": 7.5,
-            "y": 3.5,
-            "z": 0
+            "x": -10.2,
+            "y": 3.1,
+            "z": -7.2
           },
           "orientation": {
             "x": 0,
@@ -166,23 +166,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
+              "x": 0.8,
               "y": 1,
-              "z": 1
+              "z": 0.8
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 4,
-                "y": 7,
-                "z": 16
+                "x": 2,
+                "y": 1,
+                "z": 2
               }
             },
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 80,
-                  "y": 74
+                  "x": 60,
+                  "y": 180
                 },
                 "mirror": {
                   "x": false,
@@ -192,8 +192,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 84,
-                  "y": 74
+                  "x": 62,
+                  "y": 180
                 },
                 "mirror": {
                   "x": false,
@@ -203,8 +203,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 28,
-                  "y": 74
+                  "x": 60,
+                  "y": 183
                 },
                 "mirror": {
                   "x": false,
@@ -214,8 +214,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 44,
-                  "y": 74
+                  "x": 62,
+                  "y": 183
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +225,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 82,
-                  "y": 21
+                  "x": 62,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -236,8 +236,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 86,
-                  "y": 21
+                  "x": 58,
+                  "y": 180
                 },
                 "mirror": {
                   "x": false,
@@ -254,10 +254,442 @@
         },
         {
           "id": "4",
-          "name": "Body",
+          "name": "Screw_2",
           "position": {
+            "x": -10.2,
+            "y": 3.1,
+            "z": 7.8
+          },
+          "orientation": {
             "x": 0,
-            "y": 16,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.8,
+              "y": 1,
+              "z": 0.8
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 1,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 60,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 62,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 62,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 62,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 58,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
+          "name": "Screw_3",
+          "position": {
+            "x": 10.2,
+            "y": 3.1,
+            "z": -7.2
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.8,
+              "y": 1,
+              "z": 0.8
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 1,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 60,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 62,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 62,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 62,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 58,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "6",
+          "name": "Screw_4",
+          "position": {
+            "x": 10.2,
+            "y": 3.1,
+            "z": 7.8
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.8,
+              "y": 1,
+              "z": 0.8
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 1,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 60,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 62,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 62,
+                  "y": 183
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 62,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 58,
+                  "y": 180
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "7",
+          "name": "Bracket",
+          "position": {
+            "x": -8.63,
+            "y": 7.4,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.95333,
+              "y": 1.02222,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 9,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 52,
+                  "y": 137
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 55,
+                  "y": 137
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 56,
+                  "y": 128
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 44,
+                  "y": 137
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 4,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 7,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "8",
+          "name": "Bulge",
+          "position": {
+            "x": -7.5,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -275,22 +707,22 @@
             },
             "stretch": {
               "x": 1,
-              "y": 1,
-              "z": 0.98376
+              "y": 0.97778,
+              "z": 1.04145
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 14,
-                "y": 19,
-                "z": 8
+                "x": 5,
+                "y": 18,
+                "z": 7
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 18,
-                  "y": 21
+                  "x": 48,
+                  "y": 19
                 },
                 "mirror": {
                   "x": false,
@@ -300,8 +732,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 26,
-                  "y": 21
+                  "x": 55,
+                  "y": 19
                 },
                 "mirror": {
                   "x": false,
@@ -310,95 +742,9 @@
                 "angle": 0
               },
               "top": {
-                "offset": {
-                  "x": 104,
-                  "y": 56
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "5",
-          "name": "Body_2",
-          "position": {
-            "x": 0,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0.38268,
-            "y": 0,
-            "z": 0,
-            "w": 0.92388
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 0.99429,
-              "y": 1,
-              "z": 0.98376
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 14,
-                "y": 19,
-                "z": 8
-              }
-            },
-            "textureLayout": {
-              "right": {
                 "offset": {
                   "x": 34,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 42,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 14,
-                  "y": 66
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -408,266 +754,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 28,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "6",
-          "name": "Body_3",
-          "position": {
-            "x": 0,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0.70711,
-            "y": 0,
-            "z": 0,
-            "w": 0.70711
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 0.98857,
-              "y": 1,
-              "z": 0.98376
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 14,
-                "y": 19,
-                "z": 8
-              }
-            },
-            "textureLayout": {
-              "right": {
-                "offset": {
-                  "x": 50,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 58,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 42,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 56,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "7",
-          "name": "Body_4",
-          "position": {
-            "x": 0,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0.92388,
-            "y": 0,
-            "z": 0,
-            "w": 0.38268
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 0.98286,
-              "y": 1,
-              "z": 0.98376
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 14,
-                "y": 19,
-                "z": 8
-              }
-            },
-            "textureLayout": {
-              "right": {
-                "offset": {
-                  "x": 66,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 74,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 70,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 84,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": true,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "8",
-          "name": "EndW",
-          "position": {
-            "x": -8.25,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 0.875,
-              "y": 1,
-              "z": 0.9665
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 4,
-                "y": 21,
-                "z": 9
-              }
-            },
-            "textureLayout": {
-              "right": {
-                "offset": {
-                  "x": 0,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 9,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 122,
-                  "y": 42
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 54,
-                  "y": 56
+                  "x": 39,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -684,10 +772,10 @@
         },
         {
           "id": "9",
-          "name": "EndW_2",
+          "name": "Bulge_2",
           "position": {
-            "x": -8.25,
-            "y": 16,
+            "x": -7.5,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -704,23 +792,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.14,
-              "y": 1,
-              "z": 0.9665
+              "x": 0.984,
+              "y": 0.97778,
+              "z": 1.04145
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 5,
+                "y": 18,
+                "z": 7
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 18,
-                  "y": 0
+                  "x": 0,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -730,8 +818,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 27,
-                  "y": 0
+                  "x": 7,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -741,8 +829,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 66,
-                  "y": 56
+                  "x": 44,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -752,8 +840,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 69,
-                  "y": 56
+                  "x": 49,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -770,10 +858,10 @@
         },
         {
           "id": "10",
-          "name": "EndW_3",
+          "name": "Bulge_3",
           "position": {
-            "x": -8.25,
-            "y": 16,
+            "x": -7.5,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -790,23 +878,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.11333,
-              "y": 1,
-              "z": 0.9665
+              "x": 0.968,
+              "y": 0.97778,
+              "z": 1.04145
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 5,
+                "y": 18,
+                "z": 7
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 36,
-                  "y": 0
+                  "x": 14,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -816,8 +904,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 45,
-                  "y": 0
+                  "x": 21,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -827,8 +915,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 72,
-                  "y": 56
+                  "x": 54,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -838,8 +926,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 75,
-                  "y": 56
+                  "x": 59,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -856,10 +944,10 @@
         },
         {
           "id": "11",
-          "name": "EndW_4",
+          "name": "Bulge_4",
           "position": {
-            "x": -8.25,
-            "y": 16,
+            "x": -7.5,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -876,23 +964,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.08667,
-              "y": 1,
-              "z": 0.9665
+              "x": 0.952,
+              "y": 0.97778,
+              "z": 1.04145
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 5,
+                "y": 18,
+                "z": 7
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 54,
-                  "y": 0
+                  "x": 28,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -902,8 +990,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 63,
-                  "y": 0
+                  "x": 35,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -913,8 +1001,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 78,
-                  "y": 56
+                  "x": 0,
+                  "y": 155
                 },
                 "mirror": {
                   "x": false,
@@ -924,8 +1012,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 81,
-                  "y": 56
+                  "x": 5,
+                  "y": 155
                 },
                 "mirror": {
                   "x": false,
@@ -942,10 +1030,10 @@
         },
         {
           "id": "12",
-          "name": "EndE",
+          "name": "Cap",
           "position": {
-            "x": 8.25,
-            "y": 16,
+            "x": -10.8,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -962,23 +1050,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 0.875,
+              "x": 1.2,
               "y": 1,
-              "z": 0.9665
+              "z": 1.03553
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 4,
-                "y": 21,
-                "z": 9
+                "x": 2,
+                "y": 10,
+                "z": 4
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 72,
-                  "y": 0
+                  "x": 60,
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -988,8 +1076,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 81,
-                  "y": 0
+                  "x": 60,
+                  "y": 55
                 },
                 "mirror": {
                   "x": false,
@@ -999,8 +1087,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 58,
-                  "y": 56
+                  "x": 10,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1010,8 +1098,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 62,
-                  "y": 56
+                  "x": 12,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1028,10 +1116,10 @@
         },
         {
           "id": "13",
-          "name": "EndE_2",
+          "name": "Cap_2",
           "position": {
-            "x": 8.25,
-            "y": 16,
+            "x": -10.8,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -1048,23 +1136,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.14,
+              "x": 1.16,
               "y": 1,
-              "z": 0.9665
+              "z": 1.03553
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 2,
+                "y": 10,
+                "z": 4
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 90,
-                  "y": 0
+                  "x": 60,
+                  "y": 71
                 },
                 "mirror": {
                   "x": false,
@@ -1074,8 +1162,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 99,
-                  "y": 0
+                  "x": 60,
+                  "y": 87
                 },
                 "mirror": {
                   "x": false,
@@ -1085,8 +1173,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 84,
-                  "y": 56
+                  "x": 14,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1096,8 +1184,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 87,
-                  "y": 56
+                  "x": 16,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1114,10 +1202,10 @@
         },
         {
           "id": "14",
-          "name": "EndE_3",
+          "name": "Cap_3",
           "position": {
-            "x": 8.25,
-            "y": 16,
+            "x": -10.8,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -1134,23 +1222,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.11333,
+              "x": 1.12,
               "y": 1,
-              "z": 0.9665
+              "z": 1.03553
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 2,
+                "y": 10,
+                "z": 4
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
-                  "x": 108,
-                  "y": 0
+                  "x": 54,
+                  "y": 103
                 },
                 "mirror": {
                   "x": false,
@@ -1160,8 +1248,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 117,
-                  "y": 0
+                  "x": 58,
+                  "y": 103
                 },
                 "mirror": {
                   "x": false,
@@ -1171,8 +1259,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 90,
-                  "y": 56
+                  "x": 18,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1182,8 +1270,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 93,
-                  "y": 56
+                  "x": 20,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1200,10 +1288,10 @@
         },
         {
           "id": "15",
-          "name": "EndE_4",
+          "name": "Cap_4",
           "position": {
-            "x": 8.25,
-            "y": 16,
+            "x": -10.8,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -1220,23 +1308,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1.08667,
+              "x": 1.08,
               "y": 1,
-              "z": 0.9665
+              "z": 1.03553
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 21,
-                "z": 9
+                "x": 2,
+                "y": 10,
+                "z": 4
               }
             },
             "textureLayout": {
               "right": {
                 "offset": {
                   "x": 0,
-                  "y": 21
+                  "y": 118
                 },
                 "mirror": {
                   "x": false,
@@ -1246,8 +1334,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 9,
-                  "y": 21
+                  "x": 4,
+                  "y": 118
                 },
                 "mirror": {
                   "x": false,
@@ -1257,8 +1345,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 96,
-                  "y": 56
+                  "x": 22,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1268,8 +1356,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 99,
-                  "y": 56
+                  "x": 24,
+                  "y": 174
                 },
                 "mirror": {
                   "x": false,
@@ -1286,11 +1374,11 @@
         },
         {
           "id": "16",
-          "name": "Panel",
+          "name": "Bracket_2",
           "position": {
-            "x": 0,
-            "y": 9.5,
-            "z": 10.25
+            "x": 8.63,
+            "y": 7.4,
+            "z": 0
           },
           "orientation": {
             "x": 0,
@@ -1306,23 +1394,23 @@
               "z": 0
             },
             "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1.25
+              "x": 0.95333,
+              "y": 1.02222,
+              "z": 1
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 20,
+                "x": 3,
                 "y": 9,
-                "z": 2
+                "z": 8
               }
             },
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 14,
-                  "y": 56
+                  "x": 52,
+                  "y": 137
                 },
                 "mirror": {
                   "x": false,
@@ -1332,8 +1420,8 @@
               },
               "back": {
                 "offset": {
-                  "x": 34,
-                  "y": 56
+                  "x": 55,
+                  "y": 137
                 },
                 "mirror": {
                   "x": false,
@@ -1343,8 +1431,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 126,
-                  "y": 42
+                  "x": 56,
+                  "y": 128
                 },
                 "mirror": {
                   "x": false,
@@ -1354,8 +1442,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 102,
-                  "y": 56
+                  "x": 44,
+                  "y": 137
                 },
                 "mirror": {
                   "x": false,
@@ -1365,8 +1453,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 0,
-                  "y": 82
+                  "x": 4,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -1376,8 +1464,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 20,
-                  "y": 82
+                  "x": 7,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -1394,107 +1482,10 @@
         },
         {
           "id": "17",
-          "name": "Ohms",
+          "name": "Bulge_5",
           "position": {
-            "x": 0,
-            "y": 9.5,
-            "z": 11.75
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 0.5,
-              "y": 0.5,
-              "z": 0.5
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 36,
-                "y": 14,
-                "z": 1
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 90,
-                  "y": 21
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 126,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 127,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 40,
-                  "y": 82
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 76,
-                  "y": 82
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "fullbright"
-          }
-        },
-        {
-          "id": "18",
-          "name": "Insulator_W",
-          "position": {
-            "x": -12,
-            "y": 16,
+            "x": 7.5,
+            "y": 18,
             "z": 0
           },
           "orientation": {
@@ -1512,454 +1503,22 @@
             },
             "stretch": {
               "x": 1,
-              "y": 1,
-              "z": 1
+              "y": 0.97778,
+              "z": 1.04145
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 4,
-                "y": 8,
-                "z": 8
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 122,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 0,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 118,
-                  "y": 56
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 98,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 4,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 8,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "19",
-          "name": "Stud_W",
-          "position": {
-            "x": -15,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 2,
-                "y": 4,
-                "z": 4
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 126,
-                  "y": 56
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 126,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 88,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 92,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 104,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 106,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "20",
-          "name": "Insulator_E",
-          "position": {
-            "x": 12,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 4,
-                "y": 8,
-                "z": 8
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 12,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 16,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 106,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 114,
-                  "y": 66
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 20,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 24,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "21",
-          "name": "Stud_E",
-          "position": {
-            "x": 15,
-            "y": 16,
-            "z": 0
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 2,
-                "y": 4,
-                "z": 4
-              }
-            },
-            "textureLayout": {
-              "front": {
-                "offset": {
-                  "x": 108,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
-                  "x": 110,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 96,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 100,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 112,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 114,
-                  "y": 74
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              }
-            },
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          }
-        },
-        {
-          "id": "22",
-          "name": "Socket_N",
-          "position": {
-            "x": 0,
-            "y": 16,
-            "z": -12.5
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "box",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
-            },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false,
-              "size": {
-                "x": 10,
-                "y": 10,
+                "x": 5,
+                "y": 18,
                 "z": 7
               }
             },
             "textureLayout": {
-              "back": {
+              "right": {
                 "offset": {
-                  "x": 112,
-                  "y": 42
+                  "x": 48,
+                  "y": 19
                 },
                 "mirror": {
                   "x": false,
@@ -1967,10 +1526,85 @@
                 },
                 "angle": 0
               },
+              "left": {
+                "offset": {
+                  "x": 55,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 34,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 39,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "18",
+          "name": "Bulge_6",
+          "position": {
+            "x": 7.5,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.984,
+              "y": 0.97778,
+              "z": 1.04145
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 5,
+                "y": 18,
+                "z": 7
+              }
+            },
+            "textureLayout": {
               "right": {
                 "offset": {
                   "x": 0,
-                  "y": 56
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -1981,7 +1615,7 @@
               "left": {
                 "offset": {
                   "x": 7,
-                  "y": 56
+                  "y": 37
                 },
                 "mirror": {
                   "x": false,
@@ -1991,8 +1625,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 60,
-                  "y": 74
+                  "x": 44,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -2002,8 +1636,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 70,
-                  "y": 74
+                  "x": 49,
+                  "y": 146
                 },
                 "mirror": {
                   "x": false,
@@ -2014,9 +1648,2651 @@
             },
             "unwrapMode": "custom",
             "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "19",
+          "name": "Bulge_7",
+          "position": {
+            "x": 7.5,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.968,
+              "y": 0.97778,
+              "z": 1.04145
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 5,
+                "y": 18,
+                "z": 7
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 14,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 21,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 54,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 59,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "20",
+          "name": "Bulge_8",
+          "position": {
+            "x": 7.5,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.952,
+              "y": 0.97778,
+              "z": 1.04145
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 5,
+                "y": 18,
+                "z": 7
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 28,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 35,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 5,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "21",
+          "name": "Cap_5",
+          "position": {
+            "x": 10.8,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.2,
+              "y": 1,
+              "z": 1.03553
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 10,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 60,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 10,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 12,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "22",
+          "name": "Cap_6",
+          "position": {
+            "x": 10.8,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.16,
+              "y": 1,
+              "z": 1.03553
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 10,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 71
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 60,
+                  "y": 87
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 14,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 16,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "23",
+          "name": "Cap_7",
+          "position": {
+            "x": 10.8,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.12,
+              "y": 1,
+              "z": 1.03553
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 10,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 54,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 58,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 18,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 20,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "24",
+          "name": "Cap_8",
+          "position": {
+            "x": 10.8,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.08,
+              "y": 1,
+              "z": 1.03553
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 10,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 118
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 4,
+                  "y": 118
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 22,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 24,
+                  "y": 174
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "25",
+          "name": "Waist",
+          "position": {
+            "x": 0,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.98182,
+              "y": 0.98667,
+              "z": 1.02173
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 11,
+                "y": 15,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 54,
+                  "y": 87
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 34,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 45,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "26",
+          "name": "Waist_2",
+          "position": {
+            "x": 0,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.97455,
+              "y": 0.98667,
+              "z": 1.02173
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 11,
+                "y": 15,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 6,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 12,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 11,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "27",
+          "name": "Waist_3",
+          "position": {
+            "x": 0,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.96727,
+              "y": 0.98667,
+              "z": 1.02173
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 11,
+                "y": 15,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 18,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 24,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 22,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 33,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "28",
+          "name": "Waist_4",
+          "position": {
+            "x": 0,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.96,
+              "y": 0.98667,
+              "z": 1.02173
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 11,
+                "y": 15,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 30,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 36,
+                  "y": 103
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 44,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "29",
+          "name": "Ring",
+          "position": {
+            "x": -7.6,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.93333,
+              "y": 1.02222,
+              "z": 0.95269
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 18,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 48,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 56,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 10,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 13,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "30",
+          "name": "Ring_2",
+          "position": {
+            "x": -7.6,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.90667,
+              "y": 1.02222,
+              "z": 0.95269
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 18,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 0,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 8,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 16,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 19,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "31",
+          "name": "Ring_3",
+          "position": {
+            "x": -7.6,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.88,
+              "y": 1.02222,
+              "z": 0.95269
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 18,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 16,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 24,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 22,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 25,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "32",
+          "name": "Ring_4",
+          "position": {
+            "x": -7.6,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.85333,
+              "y": 1.02222,
+              "z": 0.95269
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 18,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 32,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 40,
+                  "y": 19
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 28,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 31,
+                  "y": 146
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "33",
+          "name": "Ring_5",
+          "position": {
+            "x": -2.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.86667,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 42,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 48,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 56,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 59,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "34",
+          "name": "Ring_6",
+          "position": {
+            "x": -2.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.84,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 54,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 55,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 58,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "35",
+          "name": "Ring_7",
+          "position": {
+            "x": -2.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.22,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 6,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 12,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 62,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 44,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "36",
+          "name": "Ring_8",
+          "position": {
+            "x": -2.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.18,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 18,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 24,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 46,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 48,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "37",
+          "name": "Ring_9",
+          "position": {
+            "x": 1.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.86667,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 42,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 48,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 56,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 59,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "38",
+          "name": "Ring_10",
+          "position": {
+            "x": 1.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.38268,
+            "y": 0,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.84,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 54,
+                  "y": 37
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 0,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 55,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 58,
+                  "y": 162
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "39",
+          "name": "Ring_11",
+          "position": {
+            "x": 1.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.70711,
+            "y": 0,
+            "z": 0,
+            "w": 0.70711
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.22,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 6,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 12,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 62,
+                  "y": 155
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 44,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "40",
+          "name": "Ring_12",
+          "position": {
+            "x": 1.7,
+            "y": 18,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0.92388,
+            "y": 0,
+            "z": 0,
+            "w": 0.38268
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.18,
+              "y": 0.975,
+              "z": 1.07696
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 2,
+                "y": 16,
+                "z": 6
+              }
+            },
+            "textureLayout": {
+              "right": {
+                "offset": {
+                  "x": 18,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 24,
+                  "y": 55
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 46,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 48,
+                  "y": 168
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": true,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "41",
+          "name": "Desk",
+          "position": {
+            "x": 0,
+            "y": 2.8,
+            "z": 4.6
+          },
+          "orientation": {
+            "x": -0.20791,
+            "y": 0,
+            "z": 0,
+            "w": 0.97815
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          },
+          "children": [
+            {
+              "id": "42",
+              "name": "Board",
+              "position": {
+                "x": 0,
+                "y": 4.5,
+                "z": 1.5
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 22,
+                    "y": 9,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 0,
+                      "y": 137
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 22,
+                      "y": 137
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 58,
+                      "y": 137
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 61,
+                      "y": 137
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 24,
+                      "y": 180
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 0,
+                      "y": 183
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "43",
+              "name": "Desk_S_Plate",
+              "position": {
+                "x": -3.7,
+                "y": 4.6,
+                "z": 3.025
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.5,
+                  "y": 0.5,
+                  "z": 0.65
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 28,
+                    "y": 9,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 8,
+                      "y": 118
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 62,
+                      "y": 19
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 63,
+                      "y": 19
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 0,
+                      "y": 186
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 28,
+                      "y": 186
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            }
+          ]
+        },
+        {
+          "id": "44",
+          "name": "Desk_S",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
             "doubleSided": false,
             "shadingMode": "flat"
           }
+        },
+        {
+          "id": "45",
+          "name": "Meter_S",
+          "position": {
+            "x": 7.6,
+            "y": 7.2,
+            "z": 5.4
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "46",
+          "name": "Dial3.6",
+          "position": {
+            "x": 7.6,
+            "y": 7.2,
+            "z": 6
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          },
+          "children": [
+            {
+              "id": "47",
+              "name": "Dial3.6Case",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 1.25
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.99411,
+                  "y": 1.02857,
+                  "z": 1.25
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 3,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 10,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 13,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 50,
+                      "y": 174
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 53,
+                      "y": 174
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "48",
+              "name": "Dial3.6Case_2",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 1.25
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.99411,
+                  "y": 1.02857,
+                  "z": 1.21
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 3,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 16,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 19,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 56,
+                      "y": 174
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 59,
+                      "y": 174
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "49",
+              "name": "Dial3.6Case_3",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 1.25
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.99411,
+                  "y": 1.02857,
+                  "z": 1.17
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 3,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 22,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 25,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 46,
+                      "y": 180
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 49,
+                      "y": 180
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "50",
+              "name": "Dial3.6Case_4",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 1.25
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0.92388,
+                "w": 0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.99411,
+                  "y": 1.02857,
+                  "z": 1.13
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 3,
+                    "y": 7,
+                    "z": 2
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 28,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 31,
+                      "y": 155
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 52,
+                      "y": 180
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 55,
+                      "y": 180
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "51",
+              "name": "Dial3.6Face",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 2.41
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.48333,
+                  "y": 0.48333,
+                  "z": 0.42
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 12,
+                    "y": 12,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 42,
+                      "y": 103
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            }
+          ]
         }
       ]
     }

@@ -77,7 +77,8 @@ final class Dials {
     private final WorldGrid grid;
     private final Map<BlockPos, Block> blocks = new HashMap<>();
     private int round, standing;
-    private boolean failed;
+    /** Models the server does not know; everything else is still shown. */
+    private final Set<String> missing = new HashSet<>();
 
     Dials(WorldGrid grid) {
         this.grid = grid;
@@ -88,7 +89,7 @@ final class Dials {
 
     /** One round, in a task of its own. */
     void tick() {
-        if (failed || DialFace.ALL.isEmpty()) return;
+        if (DialFace.ALL.isEmpty()) return;
         round++;
         if (round % LOOK == 1) look();
         double close = 1 - Math.exp(-RATE * INTERVAL);
@@ -146,22 +147,34 @@ final class Dials {
         return b != null && a.block().equals(b.block()) && a.orientation().equals(b.orientation());
     }
 
-    /** Which sides have something connected. */
+    /** Which sides have a pipe, wire or cable connected. */
     private void fittings(BlockPos at, Block b) {
         if (b.parts.stream().noneMatch(p -> p.face.type() == DialFace.Type.FITTING)) return;
         ElementSpec spec = grid.graph().elementAt(at);
-        Set<Face> linked = spec == null ? Set.of() : linked(spec, at);
-        for (Part p : b.parts) if (p.face.type() == DialFace.Type.FITTING) p.visible = linked.contains(b.info.orientation().toWorld(p.face.side()));
+        Set<String> linked = spec == null ? Set.of() : linked(spec);
+        for (Part p : b.parts) if (p.face.type() == DialFace.Type.FITTING) p.visible = linked.contains(cell(at, b.info.orientation(), p.face.at()) + " " + b.info.orientation().toWorld(p.face.side()) + p.face.key());
     }
 
-    private Set<Face> linked(ElementSpec spec, BlockPos at) {
+    /** The cell of a block that a place in its model lies in. */
+    private static BlockPos cell(BlockPos at, Orientation o, Vector3dc place) {
+        Vector3d w = DialFace.world(at, o, place);
+        return new BlockPos((int) Math.floor(w.x), (int) Math.floor(w.y), (int) Math.floor(w.z));
+    }
+
+    /** The connected sides of each cell, with the kind of fitting (the key of a {@link DialFace}): cell + " NORTHcable". */
+    private Set<String> linked(ElementSpec spec) {
         Set<Integer> ports = new HashSet<>();
         for (Link l : grid.graph().links(spec.id())) {
             if (l.a() == spec.id()) ports.add(l.portA());
             if (l.b() == spec.id()) ports.add(l.portB());
         }
-        Set<Face> out = new HashSet<>();
-        for (PortSpec p : spec.ports()) if (ports.contains(p.index()) && p.block().equals(at)) out.add(p.face());
+        Set<String> out = new HashSet<>();
+        for (PortSpec p : spec.ports()) if (ports.contains(p.index()))
+            out.add(p.block() + " " + p.face() + switch (p.conductor()) {
+                case WATER -> "pipe";
+                case WIRE -> "wire";
+                default -> "cable";
+            });
         return out;
     }
 
@@ -210,13 +223,12 @@ final class Dials {
             }
         } else {
             if (there) remove(p);
-            if (standing >= MOST || !Displays.ticking(grid, place)) return;
+            if (standing >= MOST || missing.contains(p.face.model()) || !Displays.ticking(grid, place)) return;
             try {
                 p.entity = Displays.model(store(), place, rotation, p.face.model(), 1);
                 standing++;
             } catch (RuntimeException | LinkageError e) {
-                failed = true;
-                LOGGER.atWarning().withCause(e).log("Needles and lamps are missing in %s", grid.world.getName());
+                if (missing.add(p.face.model())) LOGGER.atWarning().withCause(e).log("%s is not shown in %s", p.face.model(), grid.world.getName());
                 return;
             }
         }

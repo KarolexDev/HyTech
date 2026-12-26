@@ -277,6 +277,10 @@ burstHead & \SI{40}{m} & pressure at which it bursts\\
 maxFuel & \SI{1200}{s} & largest run time\\
 \end{params}
 
+The heat view (\texttt{/hytech heat}, or the analyzer in its second mode) lists where heat arises and stays: fuel, water,
+losses, cables, resistors, pumps, pipes. Only the boiler has a temperature of its own; water in pipes is shown as
+\SI{23}{\celsius} (fixed).
+
 \subsection{Metering pump (flow source)}
 The water twin of the current source: it pushes $Q_0 \in \{5, 20, 50, 1\}\,\si{L/s}$ into the network
 as long as its head stays below $y + \text{maxHead}$ (\SI{30}{m}); beyond, it holds that head.
@@ -314,8 +318,10 @@ maxPower & \SI{5000}{W} & burns out above\\
 \end{params}
 
 \subsection{Valve}
-Inline, or upright as a block of its own; its five positions set $\text{open} = 1, 0.3, 0.1, 0.03, 0$. The thin
-one has a lever, the others a wheel.
+Inline, or upright as a block of its own; its five positions let through 100, 75, 50, 25 and \SI{0}{\percent} of
+the flow. The resistance grows much faster than the flow falls, because the rest of the line resists too: the positions set
+$\text{open} = 1, 0.107, 0.0385, 0.0132, 0$, which fits a line of 20 pipe blocks that ends in a drain. In longer lines a
+valve changes less, as in reality. The thin one has a lever, the others a wheel.
 \begin{center}
 \begin{circuitikz}
   \draw (0,0) node[ocirc]{} to[tgeneric, l=$r/\text{open}$] (3,0) node[ocirc]{};
@@ -355,6 +361,20 @@ six faces. Its looks H3, H6, H1 set the head.
 \begin{params}
 head & \SI{3}{m} & head above the block's top\\
 $r$ & \SI{0.005}{m/(L/s)} & resistance\\
+\end{params}
+
+\subsection{Pressure source}
+Constant pressure, the water twin of the voltage source: a head of $y + \tfrac12 + \text{head}$ behind $r$ on every side but
+the bottom, whatever flows. Any head up to \SI{1000}{m} can be set.
+\begin{center}
+\begin{circuitikz}
+  \draw (0,0) node[ocirc]{} to[R, l=$r$] (2.5,0) to[V, v^<={$y+\tfrac12+\text{head}$}] (2.5,-2) coordinate(g);
+  \refpot{g}{\SI{0}{m}}
+\end{circuitikz}
+\end{center}
+\begin{params}
+head & \SI{10}{m} & also 50, 200 and \SI{2}{m} by sneaking and using it\\
+$r$ & \SI{0.001}{m/(L/s)} & resistance\\
 \end{params}
 
 \subsection{Drain}
@@ -576,6 +596,8 @@ street lamp & \SI{440}{\ohm} & \SI{120}{W} & \SI{300}{W} & \SI{230}{V}\\
 \end{center}
 The siren (\SI{20}{\ohm}, sounds from \SI{3.5}{W}) and the Tesla coil (\SI{100}{\ohm}, strikes creatures
 near it from \SI{250}{W}) are resistors too.
+
+A lamp also connects from below: a cable there feeds both poles, a single wire is pole $a$.
 
 \subsection{Battery}
 A storage of charge $q$: $U = U_\text{empty} + (U_\text{full} - U_\text{empty})\,q/q_\text{max}$

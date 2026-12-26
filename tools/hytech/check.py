@@ -186,6 +186,10 @@ for p in glob.glob(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', '*.json')
         pair(a['Model'], a['Texture'], os.path.basename(p))
 for p in glob.glob(os.path.join(SERVER, 'Models', 'HyTech', '*.json')):
     pair(load(p)['Model'], load(p)['Texture'], os.path.basename(p))
+for b, faces in load(os.path.join(ROOT, 'src', 'main', 'resources', 'hytech', 'dials.json')).items():
+    for m in {f['model'] for f in faces}:
+        if not os.path.exists(os.path.join(SERVER, 'Models', 'HyTech', m + '.json')):
+            bad.append(f'{b}: its needle, lamp or fitting {m} is not written')
 for p in glob.glob(os.path.join(SERVER, 'Entity', 'Beams', 'HyTech_*.json')):
     if not exists(load(p)['TexturePath'], os.path.basename(p)):
         bad.append(f'{os.path.basename(p)}: no texture')

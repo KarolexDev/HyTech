@@ -762,8 +762,8 @@ def enamel(ramp='beige', v=0.56, seams=(), frame=False):
             c.inset(2, 0.09, 0.05)
         for s in seams:
             c.seam(x=round(s * c.w), amp=0.17)
-        if min(c.w, c.h) >= 10:
-            for _ in range(c.rng.poisson((c.w + c.h) / 34)):
+        if min(c.w, c.h) >= 16:                                        # on small sheets they look like stray pixels
+            for _ in range(c.rng.poisson((c.w + c.h) / 45)):
                 n, k = c.rng.integers(1, 4), c.rng.integers(4)
                 x, y = c.rng.integers(0, c.w - n), c.rng.integers(0, c.h - n)
                 box = [(x, 0, n, 1), (x, c.h - 1, n, 1), (0, y, 1, n), (c.w - 1, y, 1, n)][k]

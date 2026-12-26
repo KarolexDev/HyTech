@@ -8,7 +8,7 @@ from . import dials
 from .emit import Animation
 from .kit import spin
 from .letters import centred, width
-from .paint import RAMP_IDS, enamel, fins, plate, shell, smooth
+from .paint import RAMP_IDS, enamel, fins, over, plate, shell, smooth
 
 VEC = {'W': (-1, 0, 0), 'E': (1, 0, 0), 'N': (0, 0, -1), 'S': (0, 0, 1), 'U': (0, 1, 0), 'D': (0, -1, 0)}
 FACE = {'W': 'left', 'E': 'right', 'N': 'back', 'S': 'front', 'U': 'top', 'D': 'bottom'}
@@ -106,6 +106,14 @@ def cable_socket(m, side, at=(0, 16, 0), inner=10, colours=('L1', 'N')):
     """A cable port: dark collar with a ring of coloured pins, one per conductor. It reaches from `inner` to the cell's face."""
     m.box(f'Socket_{side}', *out(side, inner, 16, 5, at=at), {FACE[side]: _pins(colours), FACE[OPP[side]]: None, 'all': smooth('char', 0.42)},
           key='Socket_' + side + '_'.join(colours) + str(inner))
+
+
+def outlet(m, block, side, at=(0, 16, 0), inner=10, colours=('L1', 'N')):
+    """A cable entry of a machine with several equal ones: a small cover plate on the wall, `inner` from the middle of the cell; its
+    socket appears only while a cable is connected there."""
+    m.box(f'Cover_{side}', *out(side, inner - 1, inner + 0.7, 5.6, at=at), {FACE[side]: over(smooth('char', 0.42), lambda c: c.disc(c.w / 2, c.h / 2, 0.33 * c.w, 'char', 0.3).disc(c.w / 2, c.h / 2, 0.24 * c.w, 'char', 0.12)), FACE[OPP[side]]: None,
+          'all': smooth('char', 0.36)}, key='Cover', dense=2)
+    port(block, side, 'cable', inner, at, colours)
 
 
 def terminal(m, side, pole, at=(0, 16, 0), inner=11):

@@ -46,18 +46,31 @@ Each one is easy to undo; tell me the number if you want it changed.
 42. **Your friend** is credited without a name in CREDITS.md. Tell me the name if it should be there.
 43. **Large machines** (large turbine, large pumps, large vat) have one large flange per side in the middle of the lowest row. Pipes at other places of such machines no longer connect.
 44. **Flanges** sit on every second joint of a straight run, and always at bends, branches, ends, valves and machines.
-45. **Valves** have five positions: 100, 30, 10, 3 and 0 %.
+45. **Valves** have five positions: 100, 75, 50, 25 and 0 % of the flow, tuned for a line of about 20 pipe blocks (changed in round 4).
 46. **Disconnecting:** wire cutters on a wire or cable, wrench on a pipe; the same click joins again. Sneaking takes the block up instead.
 47. **Wires inside blocks:** only full, solid, opaque blocks that are not ours. If the cell is changed to anything else, the wire drops.
 48. **One line reel.** A line costs one light cable per 2 m, twice that for 2 or 3 phases, and is given back when it is taken down.
 49. **Hanging lines** are thin rods now instead of beams. If they look like steps in the game, LineVisuals.LINE_STYLE = BEAMS brings the beams back.
-50. **Multimeter display:** shown as an overlay by default, because the game itself does it that way; "/hytech meter model" shows the number on the held model. The game applies only one appearance rule per item, so digits by player stats are impossible.
+50. **Multimeter display:** the number stands on the held model (changed in round 4); "/hytech meter overlay" shows it as an overlay instead. The game applies only one appearance rule per item, so digits by player stats are impossible.
 51. **Multimeter fuse:** blows above 10 A and costs one wire to replace (sneak + left click). The old two-point mode is gone.
 52. **Analyzer drawing** uses plain characters by default, because the game's chat fonts have no box characters prepared. "/hytech analyzer boxes" switches to Unicode lines.
 53. **Boiler:** burns until 100 degrees and starts again at 95; a full tank of fuel almost heats 800 L from 23 to 100 degrees.
 54. **Hum of generators:** 25 pitch steps, half as steep as in reality, so that slow and fast machines both stay audible. Turbines, wind turbines, water wheels and generator sets hum; pumps and the hand crank keep their old sounds.
 55. **Buzzing** starts at 1000 V, within 8 blocks, at most three places at once.
-56. **Status lamps on turbines** are gone, because all speeds now share one model so that the rotation never jumps.
-57. **Large battery:** its charge bar is painted on; the real charge is in its window.
+56. **Status lamps on turbines** are back as parts of their own (round 4): green runs, amber near the limit, red over it. The rotation stays smooth.
+57. **Large battery:** its ten charge lamps show the real charge (changed in round 4).
 58. **Large electric pump** got weaker values (0.15 m/A, 0.4 Ohm), so that the large turbine can drive it.
 59. **Hitboxes** are one simple box per machine, two where the shape needs it.
+60. **Style:** a power station of about 1960. Steel blue means water, beige enamel means electrical cabinets and boards, black bakelite the small parts, yellow only warnings and moving parts. The rules are in tools/hytech/STYLE.md.
+61. **Moving gauges** are small separate entities that exist only within about 24 blocks of a player. The fallback from the plan (needles as block animations) was not built, because the entities work on the server.
+62. **Fittings on demand:** lamps, poles, water sources and other small devices show a flange, socket or terminal only on sides where something is connected. Devices with different connections (plus and minus, in and out) keep theirs.
+63. **Lamps from below:** a cable under a lamp feeds both poles; a single wire under it is the first pole and needs a second wire to the east.
+64. **Pressure and flow source:** both take any value in their window. The flow source holds 30 m at most, because 50 m would burst small turbines.
+65. **Putting a block around a wire** works in three ways: place it there, aim at the wire and press the use key with the block in your hand, or sneak and use a wire on a full block.
+66. **Heat view:** water in pipes is shown as "23 °C (fixed)", because it is not calculated.
+67. **Sources with a dial** have one model for every value; the needle shows it. The scale is stretched at its lower end, so that 5 V and 1000 V are both readable.
+68. **Wires and cables float** if the block under them is taken away. Before, the server removed them like plants.
+69. **Large machines hide unused cable entries:** a flat cover shows where a cable may go; the socket appears with the cable. Turbines, pumps, the generator set and the water wheel work this way.
+70. **Tank:** bolted plates pressed with a cross, like an old municipal water tank. The edges now also close at inner corners; tools/hytech/tankcheck.py looks for holes in 304 shapes.
+71. **Wind turbines and the water wheel** have no overload limit. Their amber and red lamps go by the current at which more load only pulls the voltage down.
+72. **Number plates** on poles all read 1960.
