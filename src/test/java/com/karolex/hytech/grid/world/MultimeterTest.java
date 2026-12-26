@@ -73,10 +73,37 @@ class MultimeterTest {
             assertNotNull(getClass().getResource("/Server/Entity/Effects/HyTech/HyTech_Meter_" + s + ".json") != null
                     || new java.io.File("src/main/resources/Server/Entity/Effects/HyTech/HyTech_Meter_" + s + ".json").exists() ? s : null, s);
         }
-        String doc = MeterFace.of(MeterMode.DC_VOLTS, -230.4).document(5);
-        assertEquals(doc.chars().filter(c -> c == '{').count(), doc.chars().filter(c -> c == '}').count());
-        // 2: 5 bars, 3: 5, 0: 6, 4: 4, the point, the sign, the glass
-        assertEquals(5 + 5 + 6 + 4 + 3, doc.split("Group \\{", -1).length - 1);
+        // 2: 5 bars, 3: 5, 0: 6, 4: 4, the point, the sign; all of them on the display
+        List<MeterFace.Bar> bars = MeterFace.of(MeterMode.DC_VOLTS, -230.4).bars();
+        assertEquals(5 + 5 + 6 + 4 + 2, bars.size());
+        for (MeterFace f : List.of(MeterFace.of(MeterMode.DC_AMPS, -0.8888), MeterFace.of(MeterMode.OHMS, 88.88e6), MeterFace.of(MeterMode.OHMS, 8888))) {
+            assertTrue(f.bars().size() <= 40);
+            for (MeterFace.Bar b : f.bars()) for (float[] p : new float[][]{{b.x0(), b.y0()}, {b.x1(), b.y1()}})
+                assertTrue(p[0] >= 0 && p[0] <= 46 && p[1] >= 0 && p[1] <= 26 && b.width() >= 1, b.toString());
+        }
+        assertEquals(-230.4, MeterFace.of(MeterMode.DC_VOLTS, -230.4).number(), 1e-9);
+        assertEquals(20000, MeterFace.of(MeterMode.AC_VOLTS, 20000).number(), 1e-6);
+        assertEquals(0.25, MeterFace.of(MeterMode.DC_AMPS, 0.25).number(), 1e-9);
+        assertTrue(Double.isNaN(MeterFace.over(MeterMode.OHMS).number()));
+    }
+
+    /** The old digits move the player's hand, so they change only when the value has settled at another number. */
+    @Test
+    void platesChangeSeldom() {
+        MeterScreen.Settled s = new MeterScreen.Settled();
+        long ms = 1_000_000;
+        MeterFace ten = MeterFace.of(MeterMode.DC_VOLTS, 10);
+        assertEquals(ten, s.pass(ten, 0));
+        int changes = 0;
+        MeterFace last = ten;
+        for (int i = 1; i < 60; i++) { // rises to 20 V in 5 s and then trembles a little
+            MeterFace f = s.pass(MeterFace.of(MeterMode.DC_VOLTS, Math.min(20, 10 + i * 0.5) + 0.02 * (i % 3)), i * 250 * ms);
+            if (!f.equals(last)) changes++;
+            last = f;
+        }
+        assertEquals(1, changes);
+        assertEquals(20, last.number(), 0.1);
+        assertEquals(MeterFace.open(MeterMode.OHMS), s.pass(MeterFace.open(MeterMode.OHMS), 15000 * ms), "another position shows at once");
     }
 
     private static MeterPin.Contact choose(List<MeterPin.Contact> c, boolean red, boolean amps, MeterPin.Contact before, MeterPin.Contact other) {
@@ -121,23 +148,29 @@ class MultimeterTest {
         assertTrue(MeterPin.contacts(null, new Vector3d()).isEmpty());
     }
 
+    /** Wherever the player looks and whichever hand the client draws, no two pieces of a lead meet in a corner. */
     @Test
     void leadsHangWithoutACorner() {
-        Vector3d pin = new Vector3d(0, 0.2, 0), held = new Vector3d(2, 1.4, 0);
-        List<Vector3d> path = MeterLead.path(pin, new Vector3d(0, 1, 0), held);
-        assertEquals(0, path.get(0).distance(pin), 1e-9);
-        // also if the hand is really a little elsewhere: the last piece goes there
-        for (Vector3d hand : List.of(held, new Vector3d(1.93, 1.47, 0.07), new Vector3d(2.07, 1.33, -0.07))) {
-            List<Vector3d> all = new ArrayList<>(path);
-            all.add(hand);
-            for (int i = 2; i < all.size(); i++) {
-                Vector3d a = new Vector3d(all.get(i - 1)).sub(all.get(i - 2)), b = new Vector3d(all.get(i)).sub(all.get(i - 1));
-                assertTrue(Math.toDegrees(a.angle(b)) < 45, "a corner of " + Math.toDegrees(a.angle(b)) + " degrees at " + i + " of " + all);
-            }
-        }
+        Vector3d eye = new Vector3d(0, 1.6, 0);
+        for (Vector3d pin : List.of(new Vector3d(0, 0.6, -2), new Vector3d(1.5, 0.5, -1), new Vector3d(0, 2.4, -2), new Vector3d(3, 0.5, -5), new Vector3d(0, 0.6, -9)))
+            for (Vector3d out : List.of(new Vector3d(0, 1, 0), new Vector3d(0, 0, 1), new Vector3d(1, 0, 0)))
+                for (int pitch = -89; pitch <= 89; pitch += 2) {
+                    Vector3d look = new Vector3d(0, Math.sin(Math.toRadians(pitch)), -Math.cos(Math.toRadians(pitch)));
+                    List<Vector3d> path = MeterLead.path(pin, out, MeterLead.rest(eye, look));
+                    assertEquals(MeterLead.BEADS, path.size());
+                    assertEquals(0, path.get(0).distance(pin), 1e-9);
+                    for (Vector3d hand : MeterLead.hands(eye, look)) {
+                        List<Vector3d> all = new ArrayList<>(path);
+                        all.add(hand);
+                        for (int i = 2; i < all.size(); i++) {
+                            Vector3d a = new Vector3d(all.get(i - 1)).sub(all.get(i - 2)), b = new Vector3d(all.get(i)).sub(all.get(i - 1));
+                            double angle = Math.toDegrees(a.angle(b));
+                            assertTrue(angle < 45, "a corner of " + angle + " degrees at " + i + ", pitch " + pitch + ", pin " + pin + ", hand " + hand);
+                        }
+                    }
+                }
         // looking north, the right hand is to the east
-        Vector3d hand = MeterLead.hand(new Vector3d(), new Vector3d(0, 0, -1));
-        assertTrue(hand.x > 0.1 && hand.z < -0.2 && hand.y < 0, hand.toString());
+        for (Vector3d hand : MeterLead.hands(new Vector3d(), new Vector3d(0, 0, -1))) assertTrue(hand.x > 0.1 && hand.z < -0.2 && hand.y < 0, hand.toString());
     }
 
     @Test

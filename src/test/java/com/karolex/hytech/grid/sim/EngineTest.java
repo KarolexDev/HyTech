@@ -298,7 +298,7 @@ class EngineTest {
 
     @Test
     void addFuelSurvivesInThePendingEdits() {
-        ElementSpec crank = spec(1, ElementKind.HAND_CRANK, params(), List.of(new BlockPos(0, 0, 0)), wire(0, 0, 0, Face.WEST, "minus"),
+        ElementSpec crank = spec(1, ElementKind.HAND_CRANK, params("maxFuel", 20.0), List.of(new BlockPos(0, 0, 0)), wire(0, 0, 0, Face.WEST, "minus"),
                 wire(0, 0, 0, Face.EAST, "plus"));
         byte[] snap = Snapshot.append(Snapshot.write(new Rig().sim), List.of(
                 new GridEdit.Change(List.of(), List.of(crank), List.of(), List.of()), new GridEdit.AddFuel(1, 7)));

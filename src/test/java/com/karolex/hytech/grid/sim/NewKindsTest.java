@@ -205,7 +205,7 @@ class NewKindsTest {
     @Test
     void handCrankRunsForItsTime() {
         Rig g = new Rig();
-        long k = dc(g, ElementKind.HAND_CRANK, params(), 0);
+        long k = dc(g, ElementKind.HAND_CRANK, params("maxFuel", 20.0), 0);
         long r = load(g, 11, 1);
         loop(g, k, r);
         g.commit(0);
@@ -221,6 +221,21 @@ class NewKindsTest {
         assertEquals(List.of("On", "Off"), g.looks(k));
         g.fuel(k, 1000, 20);
         assertEquals(20, g.value(k, "fuel", 20), 1e-9, "no more than maxFuel");
+    }
+
+    /** Turning it again and again keeps it going but stores nothing. */
+    @Test
+    void handCrankStopsSoonAfterTheLastTurn() {
+        Rig g = new Rig();
+        long k = dc(g, ElementKind.HAND_CRANK, params(), 0), r = load(g, 11, 1);
+        loop(g, k, r);
+        g.commit(0);
+        for (int t = 1; t <= 6; t++) {
+            g.fuel(k, com.karolex.hytech.grid.world.Dispatch.CRANK_SECONDS, t);
+            assertEquals(1, g.value(k, "current", t + 0.99), 1e-6);
+        }
+        assertEquals(1, g.value(k, "current", 7.49), 1e-6);
+        assertEquals(0, g.value(k, "current", 7.51), 1e-6);
     }
 
     @Test
@@ -250,7 +265,7 @@ class NewKindsTest {
     @Test
     void fuelAndDriveStayWithTheBlockWhenItIsTurned() {
         Rig g = new Rig();
-        long k = dc(g, ElementKind.HAND_CRANK, params(), 0), s = dc(g, ElementKind.SOLAR_PANEL, params(), 5);
+        long k = dc(g, ElementKind.HAND_CRANK, params("maxFuel", 20.0), 0), s = dc(g, ElementKind.SOLAR_PANEL, params(), 5);
         long f = two(g, ElementKind.FUSE, params(), 7);
         g.commit(0);
         g.fuel(k, 10, 0);

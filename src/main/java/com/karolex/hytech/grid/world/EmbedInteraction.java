@@ -8,6 +8,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
+import com.hypixel.hytale.protocol.WaitForDataFrom;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
@@ -46,6 +47,12 @@ public abstract class EmbedInteraction extends SimpleBlockInteraction {
         protected boolean apply(WorldGrid grid, PlayerRef player, InteractionContext context, CommandBuffer<EntityStore> buffer, BlockPos at) {
             return done(grid, player, context, buffer, at, grid.embedding.into(at, context.getHeldItem()), "The wire is inside the block now");
         }
+    }
+
+    /** The client waits for the answer: a guess of its own would show a second block for a moment. */
+    @Override
+    public WaitForDataFrom getWaitForDataFrom() {
+        return WaitForDataFrom.Server;
     }
 
     protected abstract boolean apply(WorldGrid grid, PlayerRef player, InteractionContext context, CommandBuffer<EntityStore> buffer, BlockPos at);

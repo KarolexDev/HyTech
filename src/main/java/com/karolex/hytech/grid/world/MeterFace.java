@@ -12,12 +12,9 @@ import com.karolex.hytech.grid.api.Reading;
  * none), the sign, and the prefix of the unit (blank, m, k or M). tools/hytech/items.py has the same places on the model.
  */
 record MeterFace(MeterMode mode, String places, int point, boolean minus, char prefix) {
-    /** Width and height of a digit and of the display in the overlay (pixels of the model's display). */
-    private static final int WIDTH = 46, HEIGHT = 26;
     /** Bars of a digit, 7 x 13 pixels: name, left, top, width, height. */
     private static final int[][] BARS = {{'a', 1, 0, 5, 2}, {'g', 1, 6, 5, 1}, {'d', 1, 11, 5, 2}, {'f', 0, 1, 2, 5}, {'b', 5, 1, 2, 5}, {'e', 0, 7, 2, 5}, {'c', 5, 7, 2, 5}};
     private static final String SHAPES = "0abcdef 1bc 2abged 3abgcd 4fgbc 5afgcd 6afgedc 7abc 8abcdefg 9gfabcd Lfed Fafge Ufedcb Eafged -g ";
-    private static final String INK = "#1b1b20", GLASS = "#a2d6bb";
 
     /** The pins hang in the air, or the engine says nothing. */
     static MeterFace open(MeterMode mode) {
@@ -104,32 +101,48 @@ record MeterFace(MeterMode mode, String places, int point, boolean minus, char p
         return out;
     }
 
-    /** The display as an interface document, `scale` screen pixels per pixel. */
-    String document(int scale) {
-        StringBuilder s = new StringBuilder(1024);
-        s.append("Group { Anchor: (Left: 0, Top: 0, Width: ").append(WIDTH * scale).append(", Height: ").append(HEIGHT * scale)
-                .append("); Background: ").append(GLASS).append(";");
+    /** A straight stroke on the display, from one point to another and so wide (pixels from the left upper corner). */
+    record Bar(float x0, float y0, float x1, float y1, float width) {
+    }
+
+    /** Everything on the display that changes, as strokes; the letters of the unit are on the model. */
+    List<Bar> bars() {
+        List<Bar> out = new ArrayList<>();
         for (int i = 0; i < places.length(); i++) {
-            int at = SHAPES.indexOf(places.charAt(i));
             if (places.charAt(i) == ' ') continue;
+            int at = SHAPES.indexOf(places.charAt(i));
             String bars = SHAPES.substring(at + 1, SHAPES.indexOf(' ', at));
-            for (int[] b : BARS) if (bars.indexOf(b[0]) >= 0) bar(s, scale, 6 + 10 * i + b[1], 3 + b[2], b[3], b[4]);
+            for (int[] b : BARS) if (bars.indexOf(b[0]) >= 0) out.add(bar(6 + 10 * i + b[1], 3 + b[2], b[3], b[4]));
         }
-        if (point >= 0) bar(s, scale, 14 + 10 * point, 14, 2, 2);
-        if (minus) bar(s, scale, 1, 9, 4, 1);
-        label(s, scale, 3, 16, current(), "Start");
-        label(s, scale, 21, 22, unit(), "End");
-        return s.append(" }").toString();
+        if (point >= 0) out.add(bar(13.5f + 10 * point, 14.5f, 2, 2));
+        if (minus) out.add(bar(1, 9, 4, 1));
+        switch (prefix) {
+            case 'm' -> strokes(out, 0.5f, 1, 0.5f, 5, 2.5f, 1, 2.5f, 5, 4.5f, 1, 4.5f, 5, 0, 1.5f, 5, 1.5f);
+            case 'k' -> strokes(out, 0.5f, 0, 0.5f, 5, 0.8f, 2.8f, 3.7f, 0.2f, 1.3f, 2.4f, 3.7f, 4.8f);
+            case 'M' -> strokes(out, 0.5f, 0, 0.5f, 5, 4.5f, 0, 4.5f, 5, 0.5f, 0.5f, 2.5f, 2.8f, 4.5f, 0.5f, 2.5f, 2.8f);
+            default -> { }
+        }
+        return out;
     }
 
-    private static void bar(StringBuilder s, int k, int x, int y, int w, int h) {
-        s.append(" Group { Anchor: (Left: ").append(k * x).append(", Top: ").append(k * y).append(", Width: ").append(k * w)
-                .append(", Height: ").append(k * h).append("); Background: ").append(INK).append("; }");
+    private static Bar bar(float x, float y, float w, float h) {
+        return w >= h ? new Bar(x, y + h / 2, x + w, y + h / 2, h) : new Bar(x + w / 2, y, x + w / 2, y + h, w);
     }
 
-    private static void label(StringBuilder s, int k, int x, int w, String text, String align) {
-        s.append(" Label { Anchor: (Left: ").append(k * x).append(", Top: ").append(k * 17).append(", Width: ").append(k * w)
-                .append(", Height: ").append(k * 8).append("); Style: (FontSize: ").append(k * 6).append(", TextColor: ").append(INK)
-                .append(", RenderBold: true, HorizontalAlignment: ").append(align).append("); Text: \"").append(text).append("\"; }");
+    /** Strokes of a small letter at the prefix's place, four numbers each. */
+    private static void strokes(List<Bar> out, float... p) {
+        for (int i = 0; i < p.length; i += 4) out.add(new Bar(27 + p[i], 19 + p[i + 1], 27 + p[i + 2], 19 + p[i + 3], 1));
+    }
+
+    /** The value on the display in the unit without prefix, or NaN if there is none. */
+    double number() {
+        if (!places.chars().allMatch(c -> c >= '0' && c <= '9')) return Double.NaN;
+        double v = Integer.parseInt(places) * (point < 0 ? 1 : Math.pow(10, point - 3)) * switch (prefix) {
+            case 'm' -> 1e-3;
+            case 'k' -> 1e3;
+            case 'M' -> 1e6;
+            default -> 1;
+        };
+        return minus ? -v : v;
     }
 }

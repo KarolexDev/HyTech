@@ -19,6 +19,8 @@ import java.util.function.Supplier;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 
+import com.hypixel.hytale.builtin.beam.BeamComponent;
+import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
@@ -31,6 +33,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.inventory.container.SimpleItemContainer;
 import com.hypixel.hytale.server.core.modules.interaction.BlockPlaceUtils;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
@@ -922,13 +925,16 @@ final class SelfTest {
     private void crank() {
         BlockPos at = new BlockPos(12, 200, 13);
         long[] changes = new long[1];
+        Runnable use = () -> grid.core.submit(new GridEdit.AddFuel(grid.graph().elementAt(at).id(), Dispatch.CRANK_SECONDS));
         step("a hand crank turns", () -> {
             add(Ids.HAND_CRANK, at.x(), at.y(), at.z());
             grid.flush();
-            grid.core.submit(new GridEdit.AddFuel(grid.graph().elementAt(at).id(), 1000));
-        }, 2500, () -> onWorld(() -> {
+            use.run();
+        }, 500, () -> onWorld(() -> grid.spin.told(at) > 0 ? Outcome.note("speed " + grid.spin.told(at)) : Outcome.fail("speed " + grid.spin.told(at))));
+        step("it stops when nobody turns it on", () -> { }, 3000, () -> onWorld(() -> grid.spin.told(at) == 0 ? Outcome.OK : Outcome.fail("speed " + grid.spin.told(at))));
+        step("it turns again", use, 500, () -> onWorld(() -> {
             changes[0] = grid.spin.changes(at);
-            return grid.spin.told(at) > 0 ? Outcome.note("speed " + grid.spin.told(at)) : Outcome.fail("speed " + grid.spin.told(at));
+            return grid.spin.told(at) > 0 ? Outcome.OK : Outcome.fail("speed " + grid.spin.told(at));
         }));
         step("it breaks while it turns", () -> take(at), 1000, () -> onWorld(() -> grid.spin.speed(at) == 0 ? Outcome.OK : Outcome.fail("speed " + grid.spin.speed(at))));
         step("placed again, it stands still", () -> add(Ids.HAND_CRANK, at.x(), at.y(), at.z()), 1000, () -> onWorld(() -> {
@@ -1017,12 +1023,43 @@ final class SelfTest {
             plates.addAll(MeterFace.open(GridEdit.MeterMode.OHMS).signs());
             for (double v : new double[]{-1.111, 22.22, 333.3, 4444, 5555e3, 0.6666, 77777, 8.888, 99.99, 0})
                 for (GridEdit.MeterMode m : List.of(GridEdit.MeterMode.DC_AMPS, GridEdit.MeterMode.OHMS)) plates.addAll(MeterFace.of(m, v).signs());
-            for (Multimeters.Display d : Multimeters.Display.values())
-                for (String s : plates) if (d.signs != null && EntityEffect.getAssetMap().getAsset(Ids.METER_SIGN + d.signs + s) == null) missing.add("plate " + d.signs + s);
+            for (String s : plates) if (EntityEffect.getAssetMap().getAsset(Ids.METER_SIGN + s) == null) missing.add("plate " + s);
             for (String pin : List.of(Ids.PIN_BLACK, Ids.PIN_RED)) if (ModelAsset.getAssetMap().getAsset(pin) == null) missing.add(pin);
             MeterLead.beam(true);
             MeterLead.beam(false);
             return missing.isEmpty() ? Outcome.note(plates.size() + " plates") : Outcome.fail("missing: " + missing);
+        }));
+        step("each way to show the value works on a stand-in and leaves nothing behind", () -> { }, () -> onWorld(() -> {
+            ensureTicking();
+            Store<EntityStore> store = grid.world.getEntityStore().getStore();
+            Vector3d at = new Vector3d(5.5, 203, 10.5);
+            Ref<EntityStore> who = Displays.model(store, at, new Rotation3f(), Ids.PIN_RED, 1);
+            MeterScreen screen = new MeterScreen();
+            List<String> bad = new ArrayList<>();
+            try {
+                for (MeterScreen.Kind k : MeterScreen.Kind.values()) for (double v : new double[]{230.4, 1.234}) {
+                    MeterFace f = MeterFace.of(GridEdit.MeterMode.DC_VOLTS, v);
+                    Object model = store.getComponent(who, ModelComponent.getComponentType());
+                    screen.show(store, who, at, k, f);
+                    BeamComponent beams = store.getComponent(who, BeamComponent.getComponentType());
+                    int bars = beams == null ? 0 : beams.getBeams().size();
+                    if (bars != (k == MeterScreen.Kind.BEAMS ? f.bars().size() : 0)) bad.add(k + ": " + bars + " bars");
+                    boolean own = screen.entity() != null && screen.entity().isValid();
+                    if (own != (k == MeterScreen.Kind.MOUNTED)) bad.add(k + ": display of its own " + own);
+                    if (own && store.getComponent(screen.entity(), ModelComponent.getComponentType()).getModel().getAttachments().length != f.signs().size()) bad.add(k + ": digits");
+                    if (own && store.getComponent(screen.entity(), MountedComponent.getComponentType()) == null) bad.add(k + ": not on the hand");
+                    if (store.getComponent(who, ModelComponent.getComponentType()) != model) bad.add(k + ": the holder's model changed");
+                }
+                screen.show(store, who, at, MeterScreen.Kind.MOUNTED, MeterFace.open(GridEdit.MeterMode.OHMS));
+                Ref<EntityStore> last = screen.entity();
+                screen.show(store, who, at, MeterScreen.Kind.BEAMS, MeterFace.open(GridEdit.MeterMode.OHMS));
+                screen.hide(store, who);
+                if (last.isValid()) bad.add("the display stays");
+                if (!store.getComponent(who, BeamComponent.getComponentType()).isEmpty()) bad.add("bars stay");
+                return bad.isEmpty() ? Outcome.OK : Outcome.fail(String.join(", ", bad));
+            } finally {
+                store.removeEntity(who, RemoveReason.REMOVE);
+            }
         }));
         BlockPos battery = new BlockPos(3, 200, 10), near = new BlockPos(4, 200, 10), wire = new BlockPos(5, 200, 10), after = new BlockPos(6, 200, 10),
                 end = new BlockPos(8, 200, 10);

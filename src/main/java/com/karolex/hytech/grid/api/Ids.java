@@ -121,6 +121,9 @@ public final class Ids {
     public static final String LEAD_BLACK = "HyTech_Lead_Black", LEAD_RED = "HyTech_Lead_Red";
     public static final String PIN_BLACK = "HyTech_Meter_Pin_Black", PIN_RED = "HyTech_Meter_Pin_Red";
     public static final String METER_SIGN = "HyTech_Meter_";
+    /** The beam the bars of its digits are drawn with, and the model of a display on its own. */
+    public static final String METER_INK = "HyTech_Ink";
+    public static final String METER_SCREEN = "HyTech_Screen";
     /** Particle systems of leaks, by level, and of a pipe tearing open (Server/Particles/HyTech/<id>.particlesystem). */
     public static final String LEAK_DRIP = "HyTech_Leak_Drip";
     public static final String LEAK_SPRAY = "HyTech_Leak_Spray";

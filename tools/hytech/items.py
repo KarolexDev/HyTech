@@ -269,32 +269,15 @@ def readings():
     return out
 
 
-def particles():
-    """The same signs as particles, for effects that attach no model and so do not make the client build the player anew. Each is a
-    square picture of the whole display with only that sign on it, fixed to the node Display of the held meter."""
-    one = lambda v: {'Min': v, 'Max': v}
-    size = 0.25                                                  # 64 pixels are half of 64 units, 32 pixels at scale 1 a block
-    for name, (box, paint) in display_signs().items():
-        c = Canvas(round(box[2]), round(box[3]), 'back', 0)
-        c.v[:] = 0.9
-        paint(c)
-        img = np.zeros((64, 64, 4), np.uint8)
-        x, y = 9 + round(box[0]), 19 + round(box[1])
-        img[y:y + c.h, x:x + c.w] = np.clip(np.round(c.rgba(np.ones((c.h, c.w)))), 0, 255)
-        id, folder = 'HyTech_Meter_P_' + name, os.path.join(SERVER, 'Particles', 'HyTech')
-        write_png(os.path.join(COMMON, 'Particles', 'Textures', 'HyTech', id + '.png'), img)
-        write_json(os.path.join(folder, id + '_Sign.particlespawner'), {
-            'RenderMode': 'BlendLinear', 'ParticleRotationInfluence': 'None', 'LinearFiltering': False, 'LightInfluence': 0,
-            'ParticleRotateWithSpawner': True, 'MaxConcurrentParticles': 1, 'TotalParticles': {'Min': 1, 'Max': 1}, 'SpawnBurst': True, 'SpawnRate': one(1.0),
-            'ParticleLifeSpan': one(100000.0), 'TrailSpawnerPositionMultiplier': 1.0, 'TrailSpawnerRotationMultiplier': 1.0,
-            'Particle': {'Texture': f'Particles/Textures/HyTech/{id}.png', 'ScaleRatioConstraint': 'OneToOne', 'SoftParticles': 'Disable',
-                         'Animation': {k: {'Opacity': 1.0} for k in ('0', '100')},
-                         'InitialAnimationFrame': {'Opacity': 1.0, 'Scale': {'X': one(size), 'Y': one(size)}}}})
-        write_json(os.path.join(folder, id + '.particlesystem'), {'Spawners': [{'SpawnerId': id + '_Sign'}], 'CullDistance': 20.0, 'IsImportant': True})
-        there = [{'SystemId': id, 'TargetEntityPart': 'PrimaryItem', 'TargetNodeName': 'Display', 'PositionOffset': {'X': 0, 'Y': 0, 'Z': -0.02},
-                  'RotationOffset': {'Yaw': 180, 'Pitch': 0, 'Roll': 0}, 'ClearParticlesOnRemove': True}]
-        write_json(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', id + '.json'),
-                   {'Infinite': True, 'Debuff': False, 'ApplicationEffects': {'Particles': there, 'FirstPersonParticles': there}})
+def display():
+    """An almost empty model with the player's hand node: the plates of readings() hang on it when the display is an entity of its own."""
+    s = Sheet('Meter_Screen', 'Items/HyTech/Multimeter/Screen.png')
+    m = Model('Screen', s, 'Items/HyTech/Multimeter/Screen.blockymodel')
+    m.box('Back', (-0.2, 29, -6), (0.2, 29.4, -5.6), smooth('char', 0.1), m.group(HAND, (0, 0, 0)), ao=False)
+    s.build().save()
+    write_json(os.path.join(SERVER, 'Models', 'HyTech', IDS['METER_SCREEN'] + '.json'), {
+        'Model': m.path, 'Texture': s.path, 'MinScale': 1, 'MaxScale': 1,
+        'HitBox': {'Max': {'X': 0.04, 'Y': 0.04, 'Z': 0.04}, 'Min': {'X': -0.04, 'Y': -0.04, 'Z': -0.04}}})
 
 
 def pins():
@@ -318,7 +301,7 @@ def finish(dry=False):
         m.sheet.build().save()
         write_json(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', f'HyTech_Meter_{name}.json'),
                    {'Infinite': True, 'Debuff': False, 'ModelAttachments': [{'Model': m.path, 'Texture': m.sheet.path}]})
-    particles()
+    display()
     for m in pins():
         m.sheet.build().save()
         write_json(os.path.join(SERVER, 'Models', 'HyTech', f'HyTech_{m.name}.json'), {
@@ -332,6 +315,10 @@ def finish(dry=False):
         img[17, :, :3] = [int(c * 0.7) for c in rgb]
         write_png(os.path.join(COMMON, 'Trails', f'HyTech_Lead_{name}.png'), img)
         write_json(os.path.join(SERVER, 'Entity', 'Beams', f'HyTech_Lead_{name}.json'), {'TexturePath': f'Trails/HyTech_Lead_{name}.png'})
+    img = np.zeros((32, 32, 4), np.uint8)                                   # the digits' ink: the whole beam
+    img[:] = (22, 22, 26, 255)
+    write_png(os.path.join(COMMON, 'Trails', IDS['METER_INK'] + '.png'), img)
+    write_json(os.path.join(SERVER, 'Entity', 'Beams', IDS['METER_INK'] + '.json'), {'TexturePath': f"Trails/{IDS['METER_INK']}.png"})
     interactions = os.path.join(SERVER, 'Item', 'Interactions')
     write_json(os.path.join(interactions, IDS['PROBE'] + '.json'), {'Type': IDS['PROBE'], 'Failed': {'Type': IDS['PROBE_AIR']}})
     return []

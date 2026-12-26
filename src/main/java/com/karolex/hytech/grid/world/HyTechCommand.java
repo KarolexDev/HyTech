@@ -171,7 +171,7 @@ final class HyTechCommand extends AbstractCommandCollection {
         }
 
         static final class Shown extends AbstractPlayerCommand {
-            private static final String VALUES = "1 (particles on the meter), 2 (plates on the meter) or 3 (overlay)";
+            private static final String VALUES = "1 (digits drawn as beams), 2 (a display of its own on the hand) or 3 (digits attached to you, seldom updated)";
             private final RequiredArg<String> value = withRequiredArg("value", VALUES, ArgTypes.STRING);
 
             Shown() {
@@ -180,7 +180,7 @@ final class HyTechCommand extends AbstractCommandCollection {
 
             @Override
             protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world) {
-                Multimeters.Display d = Multimeters.choose(player.getUuid(), context.get(value));
+                MeterScreen.Kind d = Multimeters.choose(player.getUuid(), context.get(value));
                 player.sendMessage(Message.raw(d == null ? "Say " + VALUES : "Multimeter display " + d.id));
             }
         }

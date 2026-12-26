@@ -13,7 +13,6 @@ import java.util.function.UnaryOperator;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
-import com.hypixel.hytale.assetstore.map.AssetMapWithIndexes;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
@@ -22,9 +21,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.GameMode;
 import com.hypixel.hytale.protocol.SoundCategory;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
-import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -54,33 +51,11 @@ final class Multimeters {
     /** What a blown fuse is replaced with. */
     private static final String FUSE_WIRE = Ids.WIRE;
 
-    /**
-     * How the value is shown. The client takes the held meter out again whenever a model is attached to the player or taken off,
-     * so {@link #MODEL} jerks at each change of a digit; which of the others stays calm only a look at the game can tell.
-     */
-    enum Display {
-        /** Particles fixed to the meter's screen. */
-        PARTICLES("1", "P_"),
-        /** Plates attached to the hand, at most twice a second. */
-        MODEL("2", ""),
-        /** An overlay of the interface. */
-        OVERLAY("3", null);
-
-        final String id;
-        /** What the names of its effects begin with after {@link Ids#METER_SIGN}; null: no effects. */
-        final String signs;
-
-        Display(String id, String signs) {
-            this.id = id;
-            this.signs = signs;
-        }
-    }
-
     /** What players chose; the others see {@link #USUAL}. */
-    private static final Map<UUID, Display> CHOICE = new ConcurrentHashMap<>();
-    static final Display USUAL = Display.PARTICLES;
-    /** Least time (ns) between two changes of the display. */
-    private static final long CALM = 450_000_000L;
+    private static final Map<UUID, MeterScreen.Kind> CHOICE = new ConcurrentHashMap<>();
+    static final MeterScreen.Kind USUAL = MeterScreen.Kind.BEAMS;
+    /** Least time (ns) between two changes of the display, as on a real one. */
+    private static final long CALM = 300_000_000L;
 
     private static final class Session {
         final PlayerRef player;
@@ -95,9 +70,10 @@ final class Multimeters {
         GridEdit.Measure sent;
         boolean asked;
         MeterFace face, shown;
-        Display how;
+        MeterScreen.Kind how;
         long since;
-        MeterHud hud;
+        final MeterScreen screen = new MeterScreen();
+        final MeterScreen.Settled settled = new MeterScreen.Settled();
 
         Session(PlayerRef player) {
             this.player = player;
@@ -191,8 +167,8 @@ final class Multimeters {
     }
 
     /** Chooses how a player sees the value; returns what was chosen, or null if there is no such display. */
-    static Display choose(UUID player, String id) {
-        for (Display d : Display.values()) if (d.id.equalsIgnoreCase(id)) {
+    static MeterScreen.Kind choose(UUID player, String id) {
+        for (MeterScreen.Kind d : MeterScreen.Kind.values()) if (d.id.equalsIgnoreCase(id)) {
             CHOICE.put(player, d);
             return d;
         }
@@ -272,7 +248,7 @@ final class Multimeters {
             if (mode == null) {
                 end(sessions.remove(id), store);
                 if (cleared.add(id)) {
-                    clear(player, who, store);
+                    MeterScreen.clear(store, who);
                     pinsBack(store, who);
                 }
                 continue;
@@ -292,6 +268,7 @@ final class Multimeters {
         if (s == null) return;
         disconnect(s);
         for (int i = 0; i < 2; i++) drop(s, i);
+        s.screen.hide(store, s.player.getReference());
     }
 
     private void disconnect(Session s) {
@@ -359,52 +336,25 @@ final class Multimeters {
 
     private void display(Session s, Ref<EntityStore> who, Store<EntityStore> store) {
         MeterFace face = s.face == null || s.face.mode() != s.mode ? MeterFace.open(s.mode) : s.face;
-        Display how = CHOICE.getOrDefault(s.player.getUuid(), USUAL);
+        MeterScreen.Kind how = CHOICE.getOrDefault(s.player.getUuid(), USUAL);
         long now = System.nanoTime();
+        if (how == MeterScreen.Kind.PLATES) face = s.settled.pass(face, now);
         if (how == s.how && (face.equals(s.shown) || now - s.since < CALM && s.shown != null && face.mode() == s.shown.mode())) return;
         s.how = how;
         s.shown = face;
         s.since = now;
-        signs(who, store, how.signs == null ? List.of() : face.signs().stream().map(n -> how.signs + n).toList());
-        Player p = store.getComponent(who, Player.getComponentType());
-        if (p == null) return;
-        if (how.signs != null) {
-            p.getHudManager().removeCustomHud(s.player, MeterHud.KEY);
-            s.hud = null;
-        } else if (s.hud == null || p.getHudManager().getCustomHud(MeterHud.KEY) != s.hud) {
-            p.getHudManager().addCustomHud(s.player, s.hud = new MeterHud(s.player, face));
-        } else s.hud.show(face);
-    }
-
-    private static void clear(PlayerRef player, Ref<EntityStore> who, Store<EntityStore> store) {
-        signs(who, store, List.of());
-        Player p = store.getComponent(who, Player.getComponentType());
-        if (p != null) p.getHudManager().removeCustomHud(player, MeterHud.KEY);
-    }
-
-    /** Leaves exactly these plates on the held model's display: each is an entity effect that attaches a small model to the hand. */
-    private static void signs(Ref<EntityStore> who, Store<EntityStore> store, List<String> names) {
-        EffectControllerComponent effects = store.getComponent(who, EffectControllerComponent.getComponentType());
-        if (effects == null) return;
-        Set<Integer> want = new HashSet<>();
-        for (String name : names) {
-            int i = EntityEffect.getAssetMap().getIndex(Ids.METER_SIGN + name);
-            if (i != AssetMapWithIndexes.NOT_FOUND) want.add(i);
-        }
-        for (int i : effects.getActiveEffects().keySet().toIntArray()) {
-            EntityEffect e = EntityEffect.getAssetMap().getAsset(i);
-            if (e != null && e.getId().startsWith(Ids.METER_SIGN) && !want.contains(i)) effects.removeEffect(who, i, store);
-        }
-        for (int i : want) if (!effects.hasEffect(i)) effects.addInfiniteEffect(who, i, EntityEffect.getAssetMap().getAsset(i), store);
+        s.screen.show(store, who, TargetUtil.getLook(who, store).getPosition(), how, face);
     }
 
     // ------------------------------------------------------------------ the leads
 
     private void leads(Session s, Store<EntityStore> store) {
         Ref<EntityStore> who = s.player.getReference();
-        if (failed || who == null || !who.isValid() || s.pins[0] == null && s.pins[1] == null) return;
+        if (failed || who == null || !who.isValid()) return;
         var look = TargetUtil.getLook(who, store);
-        Vector3d hand = MeterLead.hand(look.getPosition(), look.getDirection());
+        s.screen.follow(store, look.getPosition());
+        if (s.pins[0] == null && s.pins[1] == null) return;
+        Vector3d hand = MeterLead.rest(look.getPosition(), look.getDirection());
         for (int i = 0; i < 2; i++) {
             if (s.pins[i] == null || s.leads[i] != null && s.leads[i].move(store, hand)) continue;
             drop(s, i);

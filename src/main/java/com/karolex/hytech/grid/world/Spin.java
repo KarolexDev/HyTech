@@ -31,6 +31,8 @@ final class Spin {
     /** The shown speed closes this share of the gap in a second (as a rate), and at least so many turns/s every second. */
     private static final double RATE = 1.4, LEAST = 0.25;
     static final double MAX = 4;
+    /** A crank has little to swing: it gets going and stops so many times faster. */
+    private static final double HAND = 5;
     /** Players farther away see machines at the speed they had. */
     private static final double NEAR = 80;
     /** Every so many rounds a machine's readings are asked for. */
@@ -148,7 +150,7 @@ final class Spin {
             if (!grid.view.loaded(at)) continue;
             boolean near = players.stream().anyMatch(p -> p.distanceSquared(at.x() + 0.5, at.y() + 0.5, at.z() + 0.5) < NEAR * NEAR);
             if (near && r.on && Math.floorMod(round + at.hashCode(), ASK) == 0) ask(at, r, info);
-            if (near || !r.on) r.shown = near ? approach(r.shown, r.target, dt) : 0;
+            if (near || !r.on) r.shown = near ? approach(r.shown, r.target, r.kind == ElementKind.HAND_CRANK ? HAND * dt : dt) : 0;
             if (!r.on && r.shown == 0) {
                 if (grid.actions().setState(at, r.kind, "Off")) grid.core.update(List.of(at));
                 stop(at);

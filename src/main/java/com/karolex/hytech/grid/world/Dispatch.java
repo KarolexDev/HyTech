@@ -141,8 +141,8 @@ public final class Dispatch {
         return (torn ? base + Ids.RUPTURED : base.substring(0, base.length() - Ids.RUPTURED.length())) + state;
     }
 
-    /** Run time one turn of the hand crank gives (s). */
-    public static final double CRANK_SECONDS = 5;
+    /** Run time one turn of the hand crank gives (s): as much as it can hold, so it stops soon after the last turn. */
+    public static final double CRANK_SECONDS = 1.5;
     /** Run time per unit of fuel quality (s): the items a furnace burns, by the game's own fuel values. */
     public static final double FUEL_SECONDS = 20;
 

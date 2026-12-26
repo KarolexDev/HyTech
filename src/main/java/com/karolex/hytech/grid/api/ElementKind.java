@@ -217,7 +217,7 @@ public enum ElementKind {
      * {@link GridEdit.AddFuel} adds seconds, up to maxFuel. The run time is a stored quantity. Look On while running.
      */
     HAND_CRANK("HandCrank", Domain.ELECTRIC, Ids.HAND_CRANK, Shape.DEVICE, "WEST: wire \"minus\", EAST: wire \"plus\"",
-            Map.of("volts", 12.0, "rInternal", 1.0, "maxFuel", 20.0), List.of("Off", "On")),
+            Map.of("volts", 12.0, "rInternal", 1.0, "maxFuel", 1.5), List.of("Off", "On")),
     /** Fuel-burning generator: an AC source while it is `on` (the player's start/stop) and has run time (see HAND_CRANK), whatever the load. Explodes above maxPower. */
     COMBUSTION_GENERATOR("CombustionGenerator", Domain.ELECTRIC, Ids.COMBUSTION_GENERATOR, Shape.DEVICE,
             "WEST, EAST, NORTH, SOUTH: cable \"a\" (CABLE_A) and \"b\" (CABLE_B)",
