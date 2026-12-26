@@ -13,7 +13,7 @@ from .base import write_json, write_png
 from .cables import tube, skin
 from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, FIBRE, IDS, IRON, LEATHER, MAGNET, PARTS, ROCK, SAP, item
 from .kit import COMMON, SERVER, Model, Sheet, rotation
-from .paint import fins, over, plate, screen, shell, smooth
+from .paint import enamel, fins, over, plate, screen, shell, smooth
 from .parts import WIRE, cylinder
 
 HAND = 'R-Attachment'
@@ -119,7 +119,7 @@ def write(c, text, x, y, ramp='char', v=0.12):
 MODES = [('DC_VOLTS', 'V', '=', 'DC', 'V'), ('AC_VOLTS', 'V', '~', 'AC', 'V'), ('DC_AMPS', 'A', '=', 'DC', 'A'), ('AC_AMPS', 'A', '~', 'AC', 'A'),
          ('HERTZ', 'Hz', '', '', 'Hz'), ('OHMS', 'O', '', '', 'O')]
 TURN = [-125 + 50 * i for i in range(6)]
-LCD = (-11.5, 29, 11.5, 42)                    # the display on the meter's body, two pixels per unit
+LCD = (-11.5, 20.5, 11.5, 33.5)                 # the display on the meter's body, two pixels per unit
 DIGITS = [(6 + 10 * i, 3, 7, 13) for i in range(4)]      # on the display, in pixels: x, y, width, height
 SEGMENTS = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'gfabcd',
             'L': 'fed', 'F': 'afge', 'U': 'fedcb', 'E': 'afged', '-': 'g'}
@@ -137,44 +137,58 @@ def body(m):
     return m.group('Body', (0, 3, 0), None, m.piece(HAND, (0, 10, 0)))
 
 
+# which pins the meter still holds: the end of the item state -> (black, red), as in Multimeters.java
+HELD = {'': (True, True), '_Red': (False, True), '_Black': (True, False), '_None': (False, False)}
+
+
 def multimeter():
     s = sheet('Multimeter')
-    models = [meter(s, i) for i in range(len(MODES))]
-    path = lambda i: {'Model': models[i].path, 'Texture': s.path}
+    models = {MODES[i][0] + end: meter(s, i, *pins) for i in range(len(MODES)) for end, pins in HELD.items()}
+    first = MODES[0][0]
+    path = lambda k: {'Model': models[k].path, 'Texture': s.path}
     item(IDS['MULTIMETER'], 'Multimeter', 'Left click puts the black pin on a wire, a cable or a terminal, right click the red one. '
          'Crouch and right click turns the dial, crouch and left click takes the pins off.',
-         Icon(models[0], 155, 18, -8), [(COPPER, 1), (SAP, 1), (IRON, 1)], secondary=IDS['PROBE'], tool=True,
-         extra={**path(0), 'Interactions': {'Primary': IDS['PROBE'], 'Secondary': IDS['PROBE']},
-                'State': {MODES[i][0]: {'Variant': True, 'Recipe': None, **path(i)} for i in range(1, len(MODES))}})
+         Icon(models[first], 155, 18, -8), [(COPPER, 1), (SAP, 1), (IRON, 1)], secondary=IDS['PROBE'], tool=True,
+         extra={**path(first), 'Interactions': {'Primary': IDS['PROBE'], 'Secondary': IDS['PROBE']},
+                'State': {k: {'Variant': True, 'Recipe': None, **path(k)} for k in models if k != first}})
 
 
-def meter(s, mode):
-    """The multimeter with its dial at one position."""
-    m = Held('Multimeter' + ('' if mode == 0 else '_' + MODES[mode][0]), s)
+def meter(s, mode, black, red):
+    """A field instrument of about 1960: beige face in a worn yellow holster, bakelite dial, carrying strap, and a pin clipped to
+    each side as long as it is not in use."""
+    end = next(k for k, v in HELD.items() if v == (black, red))
+    m = Held('Multimeter' + ('' if mode == 0 and not end else f'_{MODES[mode][0]}{end}'), s)
     h = body(m)
-    yellow = smooth('safety', 0.5)
-    m.box('Holster', (-14, -10, -4), (14, 46, 5), yellow, h)
-    m.box('Stand', (-9, 4, 5), (9, 38, 6), plate('char', 0.42, False), h)
-    for x in (-14.7, 11.9):                                      # rubber corners
-        for y in (-10.7, 40):
-            m.box('Corner', (x, y, -5.8), (x + 2.8, y + 6.7, 5.6), smooth('safety', 0.56), h, key=f'corner{x > 0}{y > 0}')
+    m.box('Holster', (-13.5, -10, -4), (13.5, 35.5, 5), smooth('safety', 0.48), h)
+    m.box('Stand', (-9, 0, 5), (9, 29, 6), plate('char', 0.42, False), h)
+    for x in (-14.4, 11.6):                                      # rubber corners, black from use
+        for y in (-10.8, 29.6):
+            m.box('Corner', (x, y, -5.6), (x + 2.8, y + 6.8, 5.6), smooth('bakelite', 0.3), h, key=f'corner{x > 0}{y > 0}')
+    for x in (-8, 6):                                            # the strap
+        m.box('StrapEnd', (x, 34, -1.5), (x + 2, 38.6, 1.5), smooth('leather', 0.5), h, key='strapend')
+        m.box('Buckle', (x - 0.4, 35, -1.9), (x + 2.4, 36.6, 1.9), smooth('steel', 0.6), h, key='buckle')
+    m.box('Strap', (-8, 37.6, -1.4), (8, 39.4, 1.4), smooth('leather', 0.54), h)
 
     def front(c):
-        c.fill('char', 0.36)
+        enamel('beige', 0.7)(c)
+        for x in range(2, c.w - 2):                              # engraved line between dial and sockets
+            c.px(x, 73, dv=-0.12)
+        cx, cy = 24, 52
         for a, (_, letters, sign, _, _) in zip(TURN, MODES):
-            x, y = 24 + 19.5 * math.sin(math.radians(a)), 2 * (44 - 15) - 19.5 * math.cos(math.radians(a))
+            x, y = cx + 18.6 * math.sin(math.radians(a)), cy - 18.6 * math.cos(math.radians(a))
             w = sum(len(FONT[k][0]) + 1 for k in letters) - 1
             top = round(y - (4.5 if sign else 2.5))
-            write(c, letters, round(x - w / 2), top, 'white', 0.86)
+            on = a == TURN[mode]
+            write(c, letters, round(x - w / 2), top, *(('valve', 0.36) if on else ('char', 0.14)))
             if sign:
-                write(c, sign, round(x - 3.5), top + 6, 'white', 0.86)
-            for r in (13.6, 14.6):                               # a tick towards the dial
-                c.px(24 + r * math.sin(math.radians(a)), 58 - r * math.cos(math.radians(a)), v=0.6, ramp='safety')
+                write(c, sign, round(x - 3.5), top + 6, *(('valve', 0.36) if on else ('char', 0.14)))
+            for r in (13, 14):                                   # a tick towards the dial
+                c.px(cx + r * math.sin(math.radians(a)), cy - r * math.cos(math.radians(a)), v=0.16, ramp='char')
         for x, k in ((14, 'minus'), (29, 'plus')):               # beside the sockets
-            c.glyph(k, x, 86, 'white', 0.86)
-    m.box('Front', (-12, -8, -5), (12, 44, -4), {'back': front, 'all': smooth('char', 0.36)}, h, dense=2)
-
-    m.box('Bezel', (-12.4, 27.6, -5.6), (12.4, 43.4, -4.8), smooth('char', 0.22), h)
+            c.glyph(k, x, 77, 'char', 0.14)
+        c.worn = None
+    m.box('Front', (-12, -9, -5), (12, 34.5, -4), {'back': front, 'all': smooth('beige', 0.5)}, h, dense=2)
+    m.box('Bezel', (-12.6, 19.2, -5.7), (12.6, 34.8, -4.8), smooth('bakelite', 0.3), h)
 
     def lcd(c):
         c.fill('patina', 0.86)
@@ -184,22 +198,41 @@ def meter(s, mode):
         c.light()
     x0, y0, x1, y1 = LCD
     m.box('Display', (x0, y0, -6), (x1, y1, -5.4), {'back': lcd, 'all': smooth('char', 0.2)}, h, shade='fullbright', ao=False, dense=2, key=f'display{mode}')
-    cylinder(m, 'Dial', 'z', (0, 15, 0), 6, -6.6, -4.8, paint=shell('iron', 0.42), cap=smooth('iron', 0.4), parent=h)
-    g = m.group('Turn', (0, 15, 0), ('z', TURN[mode]), h)
-    m.box('Knob', (-1.7, -5.6, -8.6), (1.7, 5.6, -6.4), smooth('iron', 0.56), g)
-    m.box('Mark', (-0.6, 1.2, -8.9), (0.6, 5.2, -8.4), smooth('white', 0.86), g)
-    for sx, ramp, v in ((1, 'char', 0.12), (-1, 'valve', 0.55)):  # minus on the player's left, plus on the right
+    at = (0, 8.5, 0)
+    cylinder(m, 'Dial', 'z', at, 6, -6.4, -4.8, paint=smooth('bakelite', 0.34), cap=smooth('bakelite', 0.38), n=12, parent=h)
+    g = m.group('Turn', at, ('z', TURN[mode]), h)
+    m.box('Knob', (-1.7, -5.8, -8.4), (1.7, 5.8, -6.2), smooth('bakelite', 0.52), g)
+    m.box('Mark', (-0.6, 1.2, -8.7), (0.6, 5.4, -8.2), smooth('white', 0.86), g)
+    for sx, ramp, v, there in ((1, 'char', 0.12, black), (-1, 'valve', 0.55, red)):   # minus on the player's left, plus on the right
         x, rubber = sx * 9, smooth(ramp, v)
-        cylinder(m, f'Ring{ramp}', 'z', (x, 0, 0), 3, -5.9, -4.8, paint=smooth('steel', 0.5), cap=smooth(ramp, 0.55 if sx < 0 else 0.3), parent=h)
-        m.box('Plug', (x - 1.6, -1.6, -9.4), (x + 1.6, 1.6, -5.4), rubber, h, key=f'plug{ramp}')
-        m.box('Lead', (x - 1, -12.5, -8.9), (x + 1, -1, -6.9), rubber, h, key=f'lead{ramp}')
+        cylinder(m, f'Ring{ramp}', 'z', (x, -4.5, 0), 2.7, -5.8, -4.8, paint=smooth('steel', 0.5), cap=smooth(ramp, 0.55 if sx < 0 else 0.3), parent=h)
+        m.box('Plug', (x - 1.5, -6, -9), (x + 1.5, -3, -5.4), rubber, h, key=f'plug{ramp}')
+        span = lambda p, q: sorted((sx * p, sx * q))
+        a, b = span(13, 18.6)
+        m.box('Clip', (a, 8, -2.6), (b, 11, 3.4), smooth('steel', 0.46), h, key=f'clip{ramp}')
+        if there:                                                # out to the side, back, and up to the pin in its clip
+            a, b = span(9, 17)
+            m.box('Lead', (a, -5.5, -8.8), (b, -3.5, -6.8), rubber, h, key=f'lead{ramp}')
+            a, b = span(15.1, 17.1)
+            m.box('Turnback', (a + 0.1, -5.65, -8.9), (b + 0.1, -3.65, 1.4), rubber, h, key=f'turn{ramp}')
+            m.box('Rise', (a, -5.5, -0.6), (b, 5, 1.3), rubber, h, key=f'rise{ramp}')
+            at = (sx * 16.1, 0, 0.4)
+            cylinder(m, f'Pin{ramp}', 'y', at, 2.1, 4.5, 19, paint=shell(ramp, v + 0.05, vertical=True), cap=rubber, parent=h)
+            cylinder(m, f'Guard{ramp}', 'y', at, 2.9, 18, 19.6, paint=rubber, cap=rubber, parent=h)
+            m.box('Tip', (at[0] - 0.7, 19, -0.3), (at[0] + 0.7, 27, 1.1), smooth('steel', 0.7), h, key='tip')
+        else:                                                    # its lead hangs down into the hand
+            m.box('Lead', (x - 1, -11.5, -8.6), (x + 1, -5, -6.6), rubber, h, key=f'leaddown{ramp}')
     return m
+
+
+# An effect's model hangs this much lower on the hand than the held item itself (seen in the game).
+LOWER = 10
 
 
 def plate_on(m, box, paint):
     """A thin plate over the display, `box` in its pixels."""
     x, y, w, h = box
-    m.box('Glyph', (LCD[2] - (x + w) / 2, LCD[3] - (y + h) / 2, -6.35), (LCD[2] - x / 2, LCD[3] - y / 2, -6.1),
+    m.box('Glyph', (LCD[2] - (x + w) / 2, LCD[3] - (y + h) / 2 + LOWER, -6.35), (LCD[2] - x / 2, LCD[3] - y / 2 + LOWER, -6.1),
               {'back': paint, 'all': None}, body(m), shade='fullbright', ao=False, dense=2)
 
 

@@ -56,6 +56,10 @@ public final class HyTechUseInteraction extends SimpleBlockInteraction {
         ElementKind kind = info.kind();
         Dispatch.Use use = Dispatch.use(kind, HyTechProbeInteraction.sneaking(context, buffer));
         String held = ItemStack.isEmpty(itemInHand) ? "" : itemInHand.getItemId();
+        if ((kind == ElementKind.WIRE || kind == ElementKind.CABLE) && EmbedInteraction.holdsHost(itemInHand)) {
+            EmbedInteraction.around(grid, player, context, buffer, pos);
+            return;
+        }
         if (kind == ElementKind.FUSE && "Blown".equals(info.look()) && Supplies.wire(held)) use = Dispatch.Use.FUSE;
         Supplies.Desk desk = new Supplies.Desk(grid.core, grid.busy, grid::run, pos, text -> player.sendMessage(Message.raw(text)));
         if (use == Dispatch.Use.TOUCH && info.params().getOrDefault("insulated", 0.0) > 0.5) use = Dispatch.Use.READ;

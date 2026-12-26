@@ -16,16 +16,22 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import org.joml.Vector3d;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.math.vector.Vector3iUtil;
+import com.hypixel.hytale.protocol.BlockRotation;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.core.inventory.container.SimpleItemContainer;
+import com.hypixel.hytale.server.core.modules.interaction.BlockPlaceUtils;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.RotationTuple;
 import com.hypixel.hytale.server.core.universe.world.SetBlockSettings;
@@ -39,6 +45,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlocksUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.storage.GetChunkFlags;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import com.karolex.hytech.grid.api.BlockPos;
@@ -392,7 +399,7 @@ final class SelfTest {
                 ElementSpec e = grid.graph().elementAt(s.at);
                 if (e == null || Dispatch.use(e.kind(), false) != Dispatch.Use.WINDOW && Dispatch.use(e.kind(), true) != Dispatch.Use.WINDOW) continue;
                 String look = grid.view.at(s.at).look();
-                MachinePage.layout(MachineView.of(e, look, null), new UICommandBuilder(), new UIEventBuilder());
+                MachinePage.layout(MachineView.of(e, look, null), Dispatch.range(e.kind()), new UICommandBuilder(), new UIEventBuilder());
                 all.add(grid.core.query(new GridQuery.Element(e.id())).thenApply(r -> {
                     if (r == null) return Outcome.fail(s.id + ": no reading");
                     MachineView v = MachineView.of(e, look, r);
@@ -757,6 +764,20 @@ final class SelfTest {
         set(at, BlockType.getAssetMap().getIndex(HOST), host);
     }
 
+    /** The whole way of a player's click: the server's own placing, with our listener in it. */
+    private void click(BlockPos at) {
+        var chunks = grid.world.getChunkStore().getStore();
+        var entities = grid.world.getEntityStore().getStore();
+        Ref<EntityStore> hand = Displays.block(entities, new Vector3d(at.x() + 0.5, at.y() + 3, at.z() + 0.5), new Rotation3f(0, 0, 0), HOST);
+        try {
+            if (!BlockPlaceUtils.placeBlock(hand, new ItemStack(HOST, 1), HOST, new SimpleItemContainer((short) 1), new Vector3i(0, 1, 0), new Vector3i(at.x(), at.y(), at.z()),
+                    new BlockRotation(), (byte) 0, false, grid.view.section(at.x(), at.y(), at.z()), chunks, entities, false, false, false))
+                throw new IllegalStateException("the server refuses the block at " + at);
+        } finally {
+            entities.removeEntity(hand, RemoveReason.REMOVE);
+        }
+    }
+
     private Outcome inside(BlockPos at) {
         BlockType there = grid.view.blockType(at);
         return !HOST.equals(there.getId()) ? Outcome.fail("the cell holds " + there.getId())
@@ -801,7 +822,7 @@ final class SelfTest {
             add(Ids.WIRE, 12, 200, 10);
             add(Ids.WIRE, 13, 200, 10);
             bury(wire);
-            bury(end);
+            click(end);
         }, 1500, () -> onWorld(() -> {
             grid.flush();
             // without a player the section falls asleep, and only one that ticks shows pieces: wake it and draw at once
@@ -833,12 +854,79 @@ final class SelfTest {
             int ends = grid.embedding.stubs.standing();
             return ends == 0 ? o : o.plus(Outcome.fail(ends + " wire ends are left"));
         }).thenCompose(o -> reading(lamp, "power", 0.5, 1e4).thenApply(o::plus)));
+        BlockPos use = new BlockPos(5, 200, 13), into = new BlockPos(9, 200, 13);
+        step("a click on a wire puts the block around it; a wire goes into a block that stands", () -> {
+            add(Ids.WIRE, use.x(), use.y(), use.z());
+            add(Ids.WIRE, 4, 200, 13);
+            grid.flush();
+            String why = grid.embedding.around(use, new ItemStack(HOST, 1));
+            if (why != null) throw new IllegalStateException(why);
+            BlockType host = BlockType.getAssetMap().getAsset(HOST);
+            set(into, BlockType.getAssetMap().getIndex(HOST), host);
+            add(Ids.WIRE, 8, 200, 13);
+            put.add(into);
+            grid.flush();
+            why = grid.embedding.into(into, new ItemStack(Ids.WIRE, 1));
+            if (why != null) throw new IllegalStateException(why);
+        }, () -> onWorld(() -> {
+            grid.flush();
+            Outcome o = inside(use).plus(inside(into));
+            BlockPos lone = new BlockPos(4, 200, 13), other = new BlockPos(8, 200, 13);
+            if (grid.graph().elementAt(use) != grid.graph().elementAt(lone)) o = o.plus(Outcome.fail("the wire in " + use + " is parted: " + grid.graph().elementAt(use) + " / " + grid.graph().elementAt(lone) + ", shapes " + grid.graph().wanted(use) + " " + grid.graph().wanted(lone) + ", " + grid.graph().info(lone) + " in the world " + grid.view.blockType(lone).getId() + " and at 12: " + grid.view.blockType(new BlockPos(12, 200, 10)).getId()));
+            if (grid.graph().elementAt(into) != grid.graph().elementAt(other)) o = o.plus(Outcome.fail("the wire in " + into + " is not joined"));
+            String twice = grid.embedding.into(into, new ItemStack(Ids.WIRE, 1)), none = grid.embedding.around(new BlockPos(2, 200, 13), new ItemStack(HOST, 1));
+            return twice != null && none != null ? o : o.plus(Outcome.fail("it does not refuse a second wire or an empty cell"));
+        }));
+        step("breaking these blocks brings their wires back too", () -> {
+            for (BlockPos p : List.of(use, into)) set(p, BlockType.EMPTY_ID, BlockType.EMPTY);
+        }, 1000, () -> onWorld(() -> {
+            grid.flush();
+            return shapes(use, into);
+        }));
+        needles();
         step("the joints tests are removed", () -> {
             for (BlockPos p : put) take(p);
         }, () -> onWorld(() -> {
             grid.flush();
             int now = grid.graph().elementCount();
             return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
+        }));
+    }
+
+    /** Needles follow the pressure, and fittings show where something is connected. */
+    private void needles() {
+        BlockPos source = new BlockPos(3, 200, 7), gauge = new BlockPos(4, 200, 7), drain = new BlockPos(3, 200, 8);
+        BlockPos seen = new BlockPos(4, 200, 8);
+        double[] first = new double[2];
+        step("needles stand at the pressure", () -> {
+            add(Ids.PRESSURE_SOURCE, 3, 200, 7);
+            add(Ids.GAUGE, 4, 200, 7);
+            grid.dials.watching.add(new Vector3d(seen.x(), seen.y(), seen.z()));
+            grid.core.setSetting(source, 5);
+        }, 4000, () -> onWorld(() -> {
+            ensureTicking();
+            grid.dials.tick();
+            first[0] = grid.dials.shown(source);
+            first[1] = grid.dials.shown(gauge);
+            Map<DialFace.Type, Integer> parts = grid.dials.count(source);
+            String text = "source " + first[0] + ", gauge " + first[1] + ", parts " + parts + ", " + grid.dials.count(gauge);
+            return first[0] > 0 && first[1] > 0 && parts.getOrDefault(DialFace.Type.NEEDLE, 0) == 2 && parts.getOrDefault(DialFace.Type.FITTING, 0) == 1
+                    ? Outcome.note(text) : Outcome.fail(text);
+        }));
+        step("they follow when it changes, and a new pipe gets its flange", () -> {
+            grid.core.setSetting(source, 40);
+            add(Ids.DRAIN, 3, 200, 8);
+        }, 4000, () -> onWorld(() -> {
+            ensureTicking();
+            grid.dials.tick();
+            double a = grid.dials.shown(source), b = grid.dials.shown(gauge);
+            int fittings = grid.dials.count(source).getOrDefault(DialFace.Type.FITTING, 0);
+            String text = "source " + a + ", gauge " + b + ", " + fittings + " flanges";
+            return a > 1.5 * first[0] && b > 1.5 * first[1] && fittings == 2 ? Outcome.note(text) : Outcome.fail(text);
+        }));
+        step("without anyone near they are gone", () -> grid.dials.watching.clear(), 2000, () -> onWorld(() -> {
+            int left = grid.dials.count(source).size() + grid.dials.count(gauge).size();
+            return left == 0 ? Outcome.OK : Outcome.fail(left + " are left");
         }));
     }
 
@@ -849,6 +937,11 @@ final class SelfTest {
             ItemStack held = new ItemStack(Ids.MULTIMETER, 1);
             for (GridEdit.MeterMode m : GridEdit.MeterMode.values()) {
                 if (Multimeters.mode(held) != m) missing.add("position " + m);
+                for (int pins = 0; pins < 4; pins++) {
+                    ItemStack some = Multimeters.holding(held, (pins & 1) != 0, (pins & 2) != 0);
+                    if (Multimeters.mode(some) != m || pins != 3 && some.getItemId().equals(held.getItemId())) missing.add("pins " + pins + " at " + m);
+                    if (!Multimeters.holding(some, true, true).getItemId().equals(held.getItemId())) missing.add("pins back at " + m);
+                }
                 held = Multimeters.turned(held);
             }
             if (!Ids.MULTIMETER.equals(held.getItemId())) missing.add("the way back to the first position");

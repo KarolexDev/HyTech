@@ -15,7 +15,7 @@ final class Parts {
             case TANK, VAT -> new WaterParts.Tank(s);
             case VALVE -> new WaterParts.Valve(s);
             case PUMP -> new WaterParts.Pump(s);
-            case SPRING -> new WaterParts.Spring(s);
+            case SPRING, PRESSURE_SOURCE -> new WaterParts.Spring(s);
             case DRAIN -> new WaterParts.Drain(s);
             case GENERATOR -> new WaterParts.Generator(s);
             case RESERVOIR -> new WaterParts.Reservoir(s);

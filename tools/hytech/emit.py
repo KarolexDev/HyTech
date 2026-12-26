@@ -22,7 +22,7 @@ _SERIES = 'WE:wire+cable'              # in the line: wire or cable on both ends
 PORTS = {
     'Valve': 'WE:water', 'Pump': 'WE:water', 'CheckValve': 'WE:water', 'Gauge': 'WE:water',
     'Spring': 'WENSUD:water', 'Vat': 'WENSUD:water', 'Reservoir': 'WENSUD:water',
-    'Drain': 'WENSU:water', 'FlowSource': 'WENSU:water',
+    'Drain': 'WENSU:water', 'FlowSource': 'WENSU:water', 'PressureSource': 'WENSU:water',
     'Generator': 'WE:water NSU:cable', 'ElectricPump': 'WE:water NSU:cable',
     'Switch': _SERIES, 'Breaker': _SERIES, 'Fuse': _SERIES, 'Diode': 'WE:wire',
     'FloatSwitch': 'WE:wire D:water', 'Splitter': 'W:cable NS:wire', 'Rectifier': 'WE:cable', 'Rcd': 'WE:cable',
@@ -194,13 +194,15 @@ def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
     bid = s['id']
     bt = {'Material': 'Empty' if s['kind'] in ('Wire', 'Cable') else 'Solid', 'DrawType': 'Model', 'Opacity': 'Transparent', 'CustomModel': _path(model),
           'CustomModelTexture': [{'Texture': _path(texture), 'Weight': 1}], 'HitboxType': hitbox}
+    if bt['Material'] == 'Empty':
+        bt['Support'] = {}                                          # without this the server wants ground under them, as under plants
     if rotation:
         bt['VariantRotation'] = rotation
     g = s['group']
     bt.update({'Group': g, 'Flags': {},
                'Gathering': {'Breaking': {'GatherType': 'Rocks', 'ItemId': s.get('drop', bid)}} if s['heavy'] else {'Soft': {'ItemId': s.get('drop', bid)}},
                'BlockParticleSetId': g, 'ParticleColor': colour, 'BlockSoundSetId': g, 'PhysicalMaterialId': g,
-               'Interactions': {'Use': IDS['USE']}})
+               'Interactions': {'Use': IDS['USE'], **({'Secondary': IDS['EMBED']} if s['kind'] in ('Wire', 'Cable') else {})}})
     bt.update(extra)
     comp = {'Kind': s['kind']}
     if s['params']:
@@ -213,7 +215,8 @@ def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
     return {'TranslationProperties': {'Name': f'server.items.{bid}.name', 'Description': f'server.items.{bid}.description'},
             'ItemLevel': 10, 'MaxStack': 64 if s['heavy'] else 100, 'Icon': f'Icons/ItemsGenerated/{bid}.png',
             'Categories': [tab(s)], 'PlayerAnimationsId': 'Block',
-            'Interactions': {'Primary': 'Block_Primary', 'Secondary': 'Block_Secondary'},
+            # HyTech_Place is Block_Secondary without asking the clicked block first: wires answer a right click themselves
+            'Interactions': {'Primary': 'Block_Primary', 'Secondary': 'HyTech_Place', **({'Use': 'HyTech_Wire_Use'} if s['kind'] in ('Wire', 'Cable') else {})},
             **({'Recipe': recipe(s['recipe'], s['out'])} if s['recipe'] else {}), 'BlockType': bt,
             'Tags': {'Type': ['Metal'], 'Family': ['HyTech']},
             'IconProperties': {'Scale': round(0.8 / max(s.get('size', (1,))), 3), 'Rotation': [22.5, 45, 22.5], 'Translation': [0, -13.5]},
@@ -311,7 +314,7 @@ def emit(specs):
 TABS = {'Pipes': ('Pipes and Valves', 'HyTech_Valve'), 'Water': ('Water Machines', 'HyTech_Pump'), 'Generators': ('Generators', 'HyTech_Generator'),
         'Cables': ('Wires and Cables', 'HyTech_Cable_Red'), 'Devices': ('Electric Devices', 'HyTech_Bulb'), 'Tools': ('Tools', 'HyTech_Multimeter'),
         'Parts': ('Parts', 'HyTech_Copper_Coil')}
-TAB_KINDS = {'Pipes': 'Pipe Valve CheckValve Gauge', 'Water': 'Tank Vat Reservoir Pump ElectricPump Spring Drain FlowSource FloatSwitch Boiler',
+TAB_KINDS = {'Pipes': 'Pipe Valve CheckValve Gauge', 'Water': 'Tank Vat Reservoir Pump ElectricPump Spring PressureSource FlowSource Drain FloatSwitch Boiler',
              'Generators': 'Generator SolarPanel ThermalGenerator WindTurbine WaterWheel HandCrank CombustionGenerator Battery VoltageSource '
                            'CurrentSource AcVoltageSource AcCurrentSource',
              'Cables': 'Wire Cable Splitter CableSplitter Distributor Pole'}
@@ -340,8 +343,8 @@ def write_tab():
     return ['', '# creative tab', 'ui.itemcategory.hytech = HyTech'] + [f'ui.itemcategory.hytech_{t.lower()} = {name}' for t, (name, _) in TABS.items()]
 
 
-def parts(s, look=None):
-    """What to render for a spec."""
+def parts(s, look=None, sides=''):
+    """What to render for a spec; sides: where something is connected (parts.port shows only there)."""
     if s['type'] == 'item':
         return [(s['model'], s['model'].sheet.image, (0, 0, 0), 0)]
     if s['type'] == 'chain':
@@ -350,7 +353,8 @@ def parts(s, look=None):
         return [(m, _image(s['texture']), (0, 0, 0), 0)]
     ms = s['models'] if isinstance(s['models'], dict) else {'default': s['models']}
     look = look or s['icon'] or [k for k in ms if k not in ('Burnt', 'Blown', 'Low')][-1]
-    return [(ms[look], ms[look].sheet.image, (0, 0, 0), s['yaw'])]
+    from .dials import shown
+    return [(ms[look], ms[look].sheet.image, (0, 0, 0), s['yaw'])] + [(j, tex, (0, 0, 0), s['yaw']) for j, tex in shown(s['id'], 0 if look in ('Off', 'Fill0') else 0.62, sides)]
 
 
 def check(s):

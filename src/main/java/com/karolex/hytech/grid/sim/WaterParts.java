@@ -906,7 +906,7 @@ final class WaterParts {
         }
     }
 
-    /** SPRING: every port on one node, a fixed head y + 1 + head behind r: H - R Q_in = y + 1 + head. */
+    /** SPRING, PRESSURE_SOURCE: every port on one node, a fixed head y + 1 + head (y + 0.5 + head) behind r: H - R Q_in = that. */
     static final class Spring extends Part {
         private int j = -1, src = -1, srcEdge = -1;
 
@@ -915,7 +915,7 @@ final class WaterParts {
         }
 
         private Law law() {
-            return new Earth(yLow + 1 + p("head"), p("r"));
+            return new Earth(yLow + (spec().kind() == ElementKind.SPRING ? 1 : 0.5) + p("head"), p("r"));
         }
 
         @Override
@@ -938,6 +938,7 @@ final class WaterParts {
         @Override
         void values(View v, Map<String, Double> m) {
             m.put("head", p("head"));
+            if (spec().kind() == ElementKind.PRESSURE_SOURCE) m.put("pressure", G * p("head"));
             if (!burnt) m.put("flow", -isl.net.sign(src, srcEdge) * v.v(isl.net.varI(srcEdge)));
         }
     }

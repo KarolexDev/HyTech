@@ -105,6 +105,10 @@ final class Displays<K> {
 
     /** Whether an entity can live at `p`: in a section that is loaded and ticks. */
     private boolean ticking(Vector3dc p) {
+        return ticking(grid, p);
+    }
+
+    static boolean ticking(WorldGrid grid, Vector3dc p) {
         Ref<ChunkStore> s = grid.view.section((int) Math.floor(p.x()), (int) Math.floor(p.y()), (int) Math.floor(p.z()));
         return s != null && !grid.world.getChunkStore().getStore().getArchetype(s).contains(ChunkStore.REGISTRY.getNonTickingComponentType());
     }

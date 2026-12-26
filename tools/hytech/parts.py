@@ -1,11 +1,14 @@
-"""Shared parts of the new look (see STYLE.md): pipe flanges, cable sockets, wire terminals, cylinders, frames."""
+"""Shared parts of the look (see STYLE.md): pipe flanges, cable sockets, wire terminals, cylinders, and everything on an
+operating place (Panel): dials, signal lamps, switches, knobs, name plates, grilles."""
 import math
 
 import numpy as np
 
+from . import dials
 from .emit import Animation
 from .kit import spin
-from .paint import RAMP_IDS, mouth, plate, shell, smooth
+from .letters import centred, width
+from .paint import RAMP_IDS, enamel, fins, plate, shell, smooth
 
 VEC = {'W': (-1, 0, 0), 'E': (1, 0, 0), 'N': (0, 0, -1), 'S': (0, 0, 1), 'U': (0, 1, 0), 'D': (0, -1, 0)}
 FACE = {'W': 'left', 'E': 'right', 'N': 'back', 'S': 'front', 'U': 'top', 'D': 'bottom'}
@@ -33,27 +36,75 @@ def out(side, d0, d1, a, b=None, at=(0, 16, 0)):
     return tuple(lo), tuple(hi)
 
 
-def big_flange(m, side, at=(0, 16, 0), ramp='iron', v=0.5):
+def _his(d, w, h, face=None, large=False):
+    """A painter with the friend's own texels: a face of the flange on side d."""
+    def f(c):
+        from . import pipes
+        n = face or c.face
+        c.worn = None
+        c.picture(pipes.mouth(pipes.kind_of(n)) if large else pipes.his_flange(d, c.w, c.h, n))
+    return f
+
+
+def _flange(m, side, at, half, large, key):
+    paint = {f: _his(side, 0, 0, large=large and f in (FACE[side], FACE[OPP[side]])) for f in ('front', 'back', 'left', 'right', 'top', 'bottom')}
+    m.box(f'Flange_{side}', *out(side, 12, 16, half, at=at), paint, key=key + side)
+
+
+def big_flange(m, side, at=(0, 16, 0)):
     """The water port of a large machine: 31 x 31 x 4 like the large pipe's (28 thick), at the cell centred at `at`."""
-    m.box(f'Flange_{side}', *out(side, 12, 16, 15.5, at=at), {FACE[side]: mouth(ramp, v, 10.5), 'all': plate(ramp, v, False)}, key='BigFlange_' + side)
+    _flange(m, side, at, 15.5, True, 'BigFlange_')
 
 
-def flange(m, side, at=(0, 16, 0), ramp='iron', neck=0, v=0.5):
-    """A water port at the cell centred at `at`: 18 x 18 x 4 like the pipes', plus a 14 x 14 neck `neck` long inwards."""
-    m.box(f'Flange_{side}', *out(side, 12, 16, 9, at=at), {FACE[side]: mouth(ramp, v), 'all': plate(ramp, v, False)}, key='Flange_' + side)
+def flange(m, side, at=(0, 16, 0), neck=0, thin=False):
+    """A water port at the cell centred at `at`: the friend's flange, 18 x 18 x 4, plus a 14 x 14 neck `neck` long inwards."""
+    _flange(m, side, at, 9, False, 'Flange_')
     if neck:
-        m.box(f'Neck_{side}', *out(side, 12 - neck, 12, 7, at=at), {FACE[side]: None, FACE[OPP[side]]: None, 'all': smooth(ramp, v)}, key=f'Neck_{side}_{neck}')
+        def skin(c):
+            from . import pipes
+            along = side in 'WE' or c.face in ('left', 'right') and side in 'NS'
+            strip = pipes.STRIPS[pipes.kind_of(c.face)][0 if along else 1]
+            c.picture(pipes.fit(strip, c.w, c.h))
+        m.box(f'Neck_{side}', *out(side, 12 - neck, 12, 7, at=at), {FACE[side]: None, FACE[OPP[side]]: None, 'all': skin}, key=f'Neck_{side}_{neck}')
 
 
-def cable_socket(m, side, at=(0, 16, 0), inner=10, colours=('L1', 'N')):
-    """A cable port: dark collar with a ring of coloured pins, one per conductor. It reaches from `inner` to the cell's face."""
+def port(block, side, kind, inner=11, at=(0, 16, 0), colours=('L1', 'N'), pole=None):
+    """A connection that shows only while something is connected on this side of the cell centred at `at`: kind 'pipe' (flange and
+    neck), 'cable' (socket) or 'wire' (insulator and stud). It reaches from `inner` to the cell's face. For small devices; machines
+    whose sides mean different things keep their flanges and sockets."""
+    name = f'{kind}_{inner:g}_' + ('_'.join(colours) if kind == 'cable' else pole or '')
+
+    def draw(m):
+        def box(n, z0, z1, a, front, sides, dense=0.5):
+            m.box(n, (-2 * a, -2 * a, 2 * z0), (2 * a, 2 * a, 2 * z1), {'front': front, 'back': None, 'all': sides}, shade='flat', dense=dense, ao=False)
+        if kind == 'pipe':
+            def skin(c):
+                from . import pipes
+                c.picture(pipes.fit(pipes.STRIPS[pipes.kind_of(c.face)][0 if c.face in ('left', 'right') else 1], c.w, c.h))
+            m.box('Flange', (-18, -18, 24), (18, 18, 32), {f: _his('U' if side == 'U' else 'S', 0, 0, {'front': 'top', 'back': 'bottom', 'top': 'back', 'bottom': 'front'}.get(f, f) if side == 'U' else f) for f in FACE.values()}, dense=0.5, ao=False)
+            if inner < 12:
+                box('Neck', inner, 12, 7, None, skin)
+        elif kind == 'cable':
+            box('Socket', inner, 16, 5, _pins(colours), smooth('char', 0.42))
+        else:
+            box('Insulator', inner, 14, 3.4, smooth(WIRE.get(pole, 'char'), 0.55), smooth(WIRE.get(pole, 'char'), 0.5), 1)
+            box('Stud', 14, 16, 1.8, smooth('steel', 0.66), smooth('steel', 0.6), 1)
+    dials.fitting(block, side, at, name.rstrip('_') + ('_Up' if side == 'U' and kind == 'pipe' else ''), draw)
+
+
+def _pins(colours):
     def face(c):
         smooth('char', 0.45)(c)
         c.fill('char', 0.08, (2, 2, c.w - 4, c.h - 4))
         n = len(colours)
         for (x, y), k in zip(PINS[n], colours):
             c.fill(WIRE[k], 0.62, (x, y, 2 if n < 3 else 1, 2 if n < 3 else 1))
-    m.box(f'Socket_{side}', *out(side, inner, 16, 5, at=at), {FACE[side]: face, FACE[OPP[side]]: None, 'all': smooth('char', 0.42)},
+    return face
+
+
+def cable_socket(m, side, at=(0, 16, 0), inner=10, colours=('L1', 'N')):
+    """A cable port: dark collar with a ring of coloured pins, one per conductor. It reaches from `inner` to the cell's face."""
+    m.box(f'Socket_{side}', *out(side, inner, 16, 5, at=at), {FACE[side]: _pins(colours), FACE[OPP[side]]: None, 'all': smooth('char', 0.42)},
           key='Socket_' + side + '_'.join(colours) + str(inner))
 
 
@@ -63,6 +114,23 @@ def terminal(m, side, pole, at=(0, 16, 0), inner=11):
     m.box(f'Stud_{side}', *out(side, 14, 16, 2, at=at), smooth('steel', 0.6), key='Stud_' + side)
 
 
+def disc(ramp='iron', v=0.5, rings=(), rivets=0, dish=0.05):
+    """The end of a cylinder. Its facets lie across each other, so everything on it depends only on the distance to the middle:
+    a rubbed rim, a soft dish, seams at `rings` (parts of the radius)."""
+    def f(c):
+        c.fill(ramp, v)
+        c.worn = None
+        long = max(c.w, c.h) / 2
+        yy, xx = np.mgrid[0:c.h, 0:c.w] + 0.5
+        d = np.hypot(xx - c.w / 2, yy - c.h / 2) / long
+        c.v += dish * (0.5 - d)
+        c.v[d > 1 - 1.2 / long] += 0.07
+        for q in rings:
+            c.v[np.abs(d - q) < 0.55 / long] -= 0.13
+            c.v[np.abs(d - q - 1.05 / long) < 0.55 / long] += 0.06
+    return f
+
+
 def cylinder(m, name, axis, centre, r, d0, d1, paint=None, cap=None, n=8, parent=None, ramp='iron', v=0.5):
     """A round body with n = 8 or 12 facets along axis 'x', 'y' or 'z', from d0 to d1 (absolute on that axis).
     r is the distance to the flat facets. paint: facet material (default shell, running along the axis); cap: the ends."""
@@ -70,7 +138,7 @@ def cylinder(m, name, axis, centre, r, d0, d1, paint=None, cap=None, n=8, parent
     k = 'xyz'.index(axis)
     vertical = axis == 'y'
     paint = paint or shell(ramp, v, vertical=vertical)
-    cap = cap or smooth(ramp, v)
+    cap = cap or disc(ramp, v)
     half = {'x': (0, r, w), 'y': (w, 0, r), 'z': (w, r, 0)}[axis]
     faces = {'x': ('top', 'bottom', 'left', 'right'), 'y': ('front', 'back', 'top', 'bottom'), 'z': ('top', 'bottom', 'front', 'back')}[axis]
     for i in range(n // 2):
@@ -121,3 +189,136 @@ def hull(*boxes):
     """One hitbox around all of these. A machine has one box, or two stacked ones without a gap: the game lets a player
     climb onto the outline of all boxes together, so every ledge below that outline is one to fall onto."""
     return [(tuple(min(b[0][i] for b in boxes) for i in range(3)), tuple(max(b[1][i] for b in boxes) for i in range(3)))]
+
+
+# ==================================================================== operating places
+class Panel:
+    """What stands on one wall. Coordinates are those of someone who looks at it: x to the right, y up, z towards them, from
+    `at` (in the block's units) on. side: W E N S U or an angle, see dials.facing. dial() and lamp() move by themselves: `block` is the id their values come from.
+
+        p = Panel(m, 'HyTech_Battery_Large', 'S', (0, 40, 15))
+        p.box('Desk', (-12, -6, 0), (12, 6, 2), enamel())
+        p.dial(-6, 1, 4, 'volts', 60, 'V', z=2)
+        p.lamp(6, 2, 'green', 'running', z=2)
+        p.text(0, -4, 'BATTERY', z=2)"""
+
+    def __init__(self, m, block, side, at, name='Panel'):
+        self.m, self.block, self.side, self.at, self.name = m, block, side, tuple(at), f'{name}_{side}'
+        self.g = m.group(self.name, at, rot=dials.facing(side)[0])
+
+    def world(self, x, y, z):
+        a, b, c = self.at
+        if self.side == 'U':
+            return a + x, b + z, c - y
+        w = math.radians(dials.facing(self.side)[2] or 0)
+        return a + x * math.cos(w) + z * math.sin(w), b + y, c - x * math.sin(w) + z * math.cos(w)
+
+    def box(self, name, lo, hi, paint, **kw):
+        return self.m.box(f'{self.name}_{name}', lo, hi, paint, parent=self.g, **kw)
+
+    def round(self, name, x, y, r, z0, z1, ramp='char', v=0.4, cap=None, n=8):
+        cylinder(self.m, f'{self.name}_{name}', 'z', (x, y, 0), r, z0, z1, paint=smooth(ramp, v), cap=cap or smooth(ramp, v + 0.04), n=n, parent=self.g)
+
+    def dial(self, x, y, r, key, top, label='', z=0, **kw):
+        """A round instrument whose needle shows `key`; see dials.instrument."""
+        dials.instrument(self.m, self.block, self.world(x, y, z), self.side, r, key, top, label, **kw)
+
+    def lamp(self, x, y, colour, key='running', lo=0.5, hi=None, r=1.4, z=0):
+        """A signal lamp in a chrome ring; it lights while the value is at least `lo` and below `hi`."""
+        self.round(f'Ring{r}', x, y, r + 0.7, z - 0.4, z + 0.8, 'steel', 0.5)
+        dark = {'green': ('green', 0.24), 'amber': ('orange', 0.2), 'red': ('valve', 0.2), 'blue': ('blue', 0.24), 'white': ('white', 0.4)}[colour]
+        self.round(f'Lens{colour}', x, y, r, z, z + 1.5, *dark)
+        dials.lamp(self.block, self.world(x, y, z + 1.4), self.side, colour, r, key, lo, hi)
+
+    def bar(self, x, y, w, h, colour, key, lo, z=0):
+        """A flat light of a level display, w x h, lit from `lo` on."""
+        self.box(f'Bar{w}', (x - w / 2, y - h / 2, z - 0.3), (x + w / 2, y + h / 2, z + 0.4), smooth('char', 0.16), key=f'{self.name}Bar{w}x{h}', ao=False)
+        dials.lamp(self.block, self.world(x, y, z + 0.4), self.side, colour, 0, key, lo, shape=(w - 0.5, h - 0.5))
+
+    def toggle(self, x, y, up=True, z=0, ramp='steel'):
+        """A tumbler switch."""
+        self.round('Nut', x, y, 1.5, z - 0.3, z + 0.7, 'steel', 0.48, n=8)
+        self.box('Toggle', (x - 0.55, y + (0 if up else -2.6), z + 0.6), (x + 0.55, y + (2.6 if up else 0), z + 1.8), smooth(ramp, 0.62), rot=('x', -28 if up else 28))
+
+    def knob(self, x, y, r=2.2, angle=-40, z=0):
+        """A rotary switch: skirt, knob with a white line."""
+        self.round(f'Skirt{r}', x, y, r, z - 0.3, z + 0.8, 'char', 0.3)
+        self.round(f'Knob{r}', x, y, r * 0.72, z, z + 2.4, 'bakelite', 0.4)
+        a = math.radians(angle)
+        self.box('Mark', (x + r * 0.4 * math.sin(a) - 0.3, y + r * 0.4 * math.cos(a) - r * 0.3, z + 2), (x + r * 0.4 * math.sin(a) + 0.3, y + r * 0.4 * math.cos(a) + r * 0.3, z + 2.65),
+                 smooth('white', 0.85), rot=('z', -angle))
+
+    def text(self, x, y, words, z=0, ramp='char', v=0.16, plate_ramp='brass', w=None):
+        """A name plate with raised letters (letters.py): 2 units per letter, 4.5 high."""
+        w = w or (width(words) + 6) / 2
+
+        def f(c):
+            c.fill(plate_ramp, 0.5 if plate_ramp == 'brass' else 0.72).glaze(0.05).edge(0.12, 0.12)
+            centred(c, words, (c.h - 5) / 2, ramp, v)
+            for q in ((1, c.h // 2), (c.w - 2, c.h // 2)) if c.w > width(words) + 7 else ():
+                c.px(*q, v=0.25)
+        self.box('Plate', (x - w / 2, y - 2.25, z - 0.3), (x + w / 2, y + 2.25, z + 0.35), {'front': f, 'back': None, 'all': smooth(plate_ramp, 0.42)}, dense=2, ao=False,
+                 key=f'{self.name}Plate{words}{plate_ramp}')
+
+    def grille(self, x0, y0, x1, y1, z=0, vertical=False, ramp='char', v=0.3):
+        """Louvres over something hot."""
+        def f(c):
+            fins(ramp, v, 3, vertical, 0.2)(c)
+            c.edge(0.1, 0.1)
+        self.box('Grille', (x0, y0, z - 0.4), (x1, y1, z + 0.5), {'front': f, 'back': None, 'all': smooth(ramp, v)})
+
+    def bolts(self, x0, y0, x1, y1, nx=2, ny=2, r=0.8, z=0, ramp='steel', v=0.5):
+        """Bolt heads on the border of a rectangle."""
+        for i in range(nx):
+            for j in range(ny):
+                if i in (0, nx - 1) or j in (0, ny - 1):
+                    x, y = x0 + (x1 - x0) * i / max(1, nx - 1), y0 + (y1 - y0) * j / max(1, ny - 1)
+                    self.box('Bolt', (x - r, y - r, z - 0.3), (x + r, y + r, z + 0.7), smooth(ramp, v), key=self.name + f'Bolt{r}', ao=False)
+
+    def handle(self, x, y, w=7, z=0, ramp='bakelite', v=0.36, upright=False):
+        """A door or lifting handle on two posts."""
+        a, b = ((w / 2, 0.8) if not upright else (0.8, w / 2))
+        self.box('Grip', (x - a, y - b, z + 1.6), (x + a, y + b, z + 3), smooth(ramp, v))
+        for s in (-1, 1):
+            px, py = (x + s * (w / 2 - 0.9), y) if not upright else (x, y + s * (w / 2 - 0.9))
+            self.box('Post', (px - 0.7, py - 0.7, z - 0.3), (px + 0.7, py + 0.7, z + 2), smooth('steel', 0.5))
+
+
+def conduit(m, points, r=1.3, ramp='steel', v=0.42, name='Conduit'):
+    """A cable tube along straight pieces between points (x, y, z), with a clamp at every bend."""
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        k = next(j for j in range(3) if abs(a[j] - b[j]) > 1e-6)
+        lo, hi = [min(p, q) - r for p, q in zip(a, b)], [max(p, q) + r for p, q in zip(a, b)]
+        m.box(f'{name}{"xyz"[k]}', [p + 0.03 * i for p in lo], [p + 0.03 * i for p in hi], shell(ramp, v, vertical=k == 1), key=f'{name}{i}')
+
+
+def eye(m, at, ramp='safety'):
+    """A lifting eye on top of something heavy: its two posts and the bar, along x."""
+    x, y, z = at
+    for s in (-1, 1):
+        m.box('EyePost', (x + s * 2 - 0.8, y - 0.5, z - 0.9), (x + s * 2 + 0.8, y + 3, z + 0.9), smooth(ramp, 0.5), key='EyePost')
+    m.box('EyeBar', (x - 2.9, y + 2.4, z - 1), (x + 2.9, y + 4.2, z + 1), smooth(ramp, 0.54), key='EyeBar')
+
+
+def railing(m, points, y, h=9, ramp='safety', v=0.52, closed=False):
+    """A handrail with posts along the corner points (x, z), from height y on."""
+    pts = list(points) + ([points[0]] if closed else [])
+    for i, ((x0, z0), (x1, z1)) in enumerate(zip(pts, pts[1:])):
+        lo, hi = (min(x0, x1), min(z0, z1)), (max(x0, x1), max(z0, z1))
+        for j, k in enumerate((0.55, 1)):
+            m.box('Rail', (lo[0] - 0.6, y + h * k - 1.2 + 0.03 * i, lo[1] - 0.6), (hi[0] + 0.6, y + h * k + 0.03 * i, hi[1] + 0.6), smooth(ramp, v), key=f'Rail{i}{j}')
+        n = max(1, round(math.hypot(x1 - x0, z1 - z0) / 16))
+        for j in range(n + (i == len(pts) - 2 and not closed)):
+            x, z = x0 + (x1 - x0) * j / n, z0 + (z1 - z0) * j / n
+            m.box('RailPost', (x - 0.75, y, z - 0.75), (x + 0.75, y + h - 0.6, z + 0.75), smooth(ramp, v - 0.05), key='RailPost')
+
+
+def ladder(m, side, at, h, w=9):
+    """Rungs and two stiles on a wall; at: the middle of its foot on the wall."""
+    p = Panel(m, '', side, at, 'Ladder')
+    for s in (-1, 1):
+        p.box('Stile', (s * w / 2 - 0.7, 0, 1.6), (s * w / 2 + 0.7, h, 3), smooth('steel', 0.46), key='Stile')
+    for i in range(int(h // 5)):
+        p.box('Rung', (-w / 2, 2.5 + 5 * i, 1.8), (w / 2, 3.7 + 5 * i, 2.8), {'ends': None, 'all': smooth('steel', 0.56)}, key='Rung')
+    for y in (3, h - 4):
+        p.box('Hold', (-w / 2 - 0.5, y, -0.4), (w / 2 + 0.5, y + 1.4, 1.8), smooth('char', 0.4), key='Hold')

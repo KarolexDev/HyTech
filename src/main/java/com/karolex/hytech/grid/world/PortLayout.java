@@ -76,7 +76,7 @@ public final class PortLayout {
             case VALVE, GAUGE, BOILER -> List.of(p(WEST, WATER, ""), p(EAST, WATER, ""));
             case PUMP, CHECK_VALVE -> List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out"));
             case SPRING -> all(WATER, false);
-            case DRAIN, FLOW_SOURCE -> all(WATER, true);
+            case DRAIN, FLOW_SOURCE, PRESSURE_SOURCE -> all(WATER, true);
             case VAT, RESERVOIR -> all(WATER, false); // on all six sides, see everyCell
             case GENERATOR, ELECTRIC_PUMP -> cat(List.of(p(WEST, WATER, "in"), p(EAST, WATER, "out")),
                     ac(NORTH, n), ac(SOUTH, n), ac(UP, n));

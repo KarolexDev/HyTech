@@ -225,6 +225,7 @@ public final class Readouts {
             case SPLITTER, DISTRIBUTOR -> name + ": " + sides(spec, r);
             case GAUGE -> gauge(spec, r);
             case BULB -> name + ": " + num(value(r, "power")) + " W";
+            case PRESSURE_SOURCE -> name + ": " + num(value(r, "head")) + " m = " + num(value(r, "pressure")) + " kPa, gives " + num(value(r, "flow")) + " L/s";
             case FLOW_SOURCE, CHECK_VALVE -> name + ": " + num(Math.abs(value(r, "flow"))) + " L/s";
             case ELECTRIC_PUMP -> name + ": lifts " + num(value(r, "flow")) + " L/s by " + num(value(r, "head")) + " m with "
                     + num(value(r, "power")) + " W";

@@ -98,6 +98,28 @@ public final class Dispatch {
         return new Step(sorted.get(Math.clamp(rise ? i + 1 : i - 1, 0, last)), rise);
     }
 
+    /** The values a source can be set to besides its looks, and the steps of its window's buttons. */
+    public record Range(double low, double high, List<Double> steps) {
+        /** The value a step away, within the range and without rounding dust. */
+        public double moved(double value, double step) {
+            return Math.clamp(Math.rint((value + step) * 1000) / 1000, low, high);
+        }
+    }
+
+    private static final Range METRES = new Range(0, 1000, List.of(0.1, 1.0, 10.0, 100.0)), LITRES = new Range(0, 1000, List.of(0.1, 1.0, 10.0, 100.0)),
+            VOLTS = new Range(0, 10000, List.of(1.0, 10.0, 100.0)), AMPS = new Range(0, 1000, List.of(0.1, 1.0, 10.0));
+
+    /** What a source can be set to, null for all other kinds: their looks are their only settings. */
+    public static Range range(ElementKind kind) {
+        return switch (kind) {
+            case PRESSURE_SOURCE -> METRES;
+            case FLOW_SOURCE -> LITRES;
+            case VOLTAGE_SOURCE, AC_VOLTAGE_SOURCE -> VOLTS;
+            case CURRENT_SOURCE, AC_CURRENT_SOURCE -> AMPS;
+            default -> null;
+        };
+    }
+
     private static final String STATES = "_State_Definitions_";
 
     /** A block id without its state: "*HyTech_Wire_State_Definitions_Lup" is a HyTech_Wire. */

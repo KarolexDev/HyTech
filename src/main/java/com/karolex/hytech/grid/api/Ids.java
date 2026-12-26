@@ -33,6 +33,7 @@ public final class Ids {
     public static final String GROUND = "HyTech_Ground";
     public static final String VAT = "HyTech_Vat_Small";
     public static final String RESERVOIR = "HyTech_Reservoir";
+    public static final String PRESSURE_SOURCE = "HyTech_Pressure_Source";
     public static final String FLOW_SOURCE = "HyTech_Flow_Source";
     public static final String CHECK_VALVE = "HyTech_Check_Valve";
     public static final String ELECTRIC_PUMP = "HyTech_Electric_Pump";
@@ -107,6 +108,10 @@ public final class Ids {
     public static final String CUT = "HyTech_Cut";
     public static final String ANALYZE = "HyTech_Analyze";
     /** Root interaction of the line reel (its Secondary). */
+    /** A right click on a wire or cable with a full block in the hand: the block goes around it. */
+    public static final String EMBED = "HyTech_Embed";
+    /** The use key on any block with a wire or cable in the hand: the wire goes into that block. */
+    public static final String INSERT = "HyTech_Insert";
     public static final String HANG_LINE = "HyTech_Hang_Line";
     /** The beam a line is drawn with (Server/Entity/Beams/<id>.json). */
     public static final String LINE_BEAM = "HyTech_Line";

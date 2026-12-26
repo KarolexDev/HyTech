@@ -1,0 +1,148 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Pressure_Source.name",
+    "Description": "server.items.HyTech_Pressure_Source.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/HyTech_Pressure_Source.png",
+  "Categories": [
+    "HyTech.Water"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "HyTech_Place"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 5
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "HyTech_Machine_Parts",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Pressure_Source/Pressure_Source.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Pressure_Source/Pressure_Source_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "HyTech_Pressure_Source"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#303639",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "PressureSource"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_PressureSource",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Pressure_Source,*HyTech_Pressure_Source_State_Definitions_H10,*HyTech_Pressure_Source_State_Definitions_H50,*HyTech_Pressure_Source_State_Definitions_H200,*HyTech_Pressure_Source_State_Definitions_H2"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "H10": {
+          "CustomModel": "Blocks/HyTech/Pressure_Source/Pressure_Source.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pressure_Source/Pressure_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "H50": {
+          "CustomModel": "Blocks/HyTech/Pressure_Source/Pressure_Source.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pressure_Source/Pressure_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "H200": {
+          "CustomModel": "Blocks/HyTech/Pressure_Source/Pressure_Source.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pressure_Source/Pressure_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "H2": {
+          "CustomModel": "Blocks/HyTech/Pressure_Source/Pressure_Source.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Pressure_Source/Pressure_Source_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#303639"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

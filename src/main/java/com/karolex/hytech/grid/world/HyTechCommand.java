@@ -32,16 +32,18 @@ import com.karolex.hytech.grid.api.EngineStats;
 import com.karolex.hytech.grid.api.GridQuery;
 import com.karolex.hytech.grid.api.Ids;
 
-/** The debug command {@code /hytech} ({@link Ids#COMMAND}): inspect, stats, rebuild, selftest, meter, analyzer. */
+/** The debug command {@code /hytech} ({@link Ids#COMMAND}): inspect, heat, stats, rebuild, selftest, meter, analyzer. */
 final class HyTechCommand extends AbstractCommandCollection {
     HyTechCommand() {
-        super(Ids.COMMAND, "HyTech networks: inspect, stats, rebuild, selftest, meter, analyzer");
+        super(Ids.COMMAND, "HyTech networks: inspect, heat, stats, rebuild, selftest, meter, dials, analyzer");
         setPermissionGroups(HytalePermissionsProvider.GROUP_BUILDER);
         addSubCommand(new Inspect());
+        addSubCommand(new HeatView());
         addSubCommand(new Stats());
         addSubCommand(new Rebuild());
         addSubCommand(new SelfTestCommand());
         addSubCommand(new Choice("meter", "Where the multimeter shows its value: on the held model, or in an overlay", "model", "overlay", Multimeters::onModel));
+        addSubCommand(new Choice("dials", "How needles move, for everybody: turned smoothly, or made anew in steps if they stand still in your game", "steps", "smooth", (player, steps) -> Dials.anew = steps));
         addSubCommand(new Choice("analyzer", "What the analyzer draws with: box characters, or plain ones if boxes do not show", "boxes", "plain", (player, boxes) -> {
             if (boxes) ToolInteraction.Analyzer.BOXES.add(player);
             else ToolInteraction.Analyzer.BOXES.remove(player);
@@ -86,6 +88,24 @@ final class HyTechCommand extends AbstractCommandCollection {
                 if (t != null) player.sendMessage(Message.raw("No reading: " + t.getMessage()));
                 else send(player, Readouts.readingLines(r));
             }));
+        }
+    }
+
+    /** Where the network of the targeted block makes heat. */
+    static final class HeatView extends AbstractPlayerCommand {
+        HeatView() {
+            super("heat", "Show what the block you look at and its network turn into heat");
+        }
+
+        @Override
+        protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world) {
+            WorldGrid grid = grid(player, world);
+            if (grid == null) return;
+            Vector3i target = TargetUtil.getTargetBlock(ref, 10, store);
+            grid.flush();
+            ElementSpec spec = target == null ? null : grid.graph().elementAt(new BlockPos(target.x, target.y, target.z));
+            if (spec == null) player.sendMessage(Message.raw("Look at a pipe, a cable or a machine"));
+            else ToolInteraction.Analyzer.look(grid, spec, player, true);
         }
     }
 

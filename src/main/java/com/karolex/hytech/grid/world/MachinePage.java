@@ -82,14 +82,14 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         ElementSpec spec = grid.graph().elementAt(pos);
         if (spec == null || spec.kind() != kind) return;
         BlockView.Info info = grid.graph().info(pos);
-        layout(MachineView.of(spec, look(), null), commands, events);
+        layout(MachineView.of(spec, look(), null), Dispatch.range(kind), commands, events);
         if (info == null || info.block().isEmpty()) commands.set("#Title.Text", kind.id);
         else commands.set("#Title.TextSpans", Message.translation("server.items." + info.block() + ".name"));
         write(MachineView.of(spec, look(), null), commands, events);
     }
 
     /** Adds the parts this kind has; they stay the same while the window is open. */
-    static void layout(MachineView view, UICommandBuilder commands, UIEventBuilder events) {
+    static void layout(MachineView view, Dispatch.Range range, UICommandBuilder commands, UIEventBuilder events) {
         commands.append(FOLDER + "Machine.ui");
         int height = 125 + 30 * view.bars().size() + 24 * ((view.rows().size() + 1) / 2);
         for (int i = 0; i < view.bars().size(); i++) {
@@ -109,6 +109,18 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
                 commands.append("#Choices", FOLDER + "MachineChoice.ui");
                 commands.set(at + " #Pick.Text", view.choices().get(i).text());
                 press(events, at + " #Pick", "Look", view.choices().get(i).look());
+            }
+            if (range != null) {
+                height += 74;
+                commands.append("#Sections", FOLDER + "MachineSteps.ui");
+                List<Double> steps = new ArrayList<>();
+                for (double s : range.steps().reversed()) steps.add(-s);
+                steps.addAll(range.steps());
+                for (int i = 0; i < steps.size(); i++) {
+                    commands.append("#Steps", FOLDER + "MachineStep.ui");
+                    commands.set("#Steps[" + i + "] #Pick.Text", (steps.get(i) > 0 ? "+" : "-") + MachineView.number(Math.abs(steps.get(i))));
+                    press(events, "#Steps[" + i + "] #Pick", "Step", Double.toString(steps.get(i)));
+                }
             }
         }
         if (view.fuelled()) {
@@ -150,6 +162,7 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         String of = data.of == null ? "" : data.of;
         switch (data.button == null ? "" : data.button) {
             case "Look" -> grid.run(() -> choose(of));
+            case "Step" -> grid.run(() -> step(of));
             case "Fuel" -> fuel(of, false);
             case "Fill" -> fuel(null, true);
             case "Main" -> {
@@ -174,9 +187,27 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         BlockView.Info info = grid.view.at(pos);
         if (info == null || info.kind() != kind || kind.lookParam == null || !kind.looks.contains(look)) return;
         String now = Dispatch.lookName(kind, info.look());
+        if (Dispatch.range(kind) != null) grid.core.setSetting(pos, Double.NaN);
         if (!look.equals(now))
             HyTechUseInteraction.set(grid, grid.world.getEntityStore().getStore(), pos, info, look, kind.lookValue(look) > kind.lookValue(now));
         soon();
+    }
+
+    /** Moves a source's value by a step of one of the buttons. */
+    private void step(String by) {
+        ElementSpec spec = grid.graph().elementAt(pos);
+        Dispatch.Range range = Dispatch.range(kind);
+        if (spec == null || spec.kind() != kind || range == null) return;
+        double step;
+        try {
+            step = Double.parseDouble(by);
+        } catch (NumberFormatException e) {
+            return;
+        }
+        if (range.steps().contains(Math.abs(step))) {
+            grid.core.setSetting(pos, range.moved(spec.param(kind.lookParam), step));
+            click(Ids.SFX_CLICK);
+        }
     }
 
     private void click(String sound) {
@@ -277,6 +308,8 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         for (int i = 0; i < view.rows().size(); i++) any |= text(commands, row(i) + " #Value.Text", view.rows().get(i).text());
         for (int i = 0; i < view.choices().size(); i++)
             any |= text(commands, "#Choices[" + i + "] #Mark.Background", view.choices().get(i).chosen() ? "#f0b428" : "#2b3038");
+        ElementSpec spec = grid.graph().elementAt(pos);
+        if (spec != null && MachineView.set(spec) != null) any |= text(commands, "#Set.Text", "Set to " + MachineView.set(spec));
         if (view.button() != null) {
             any |= text(commands, "#Buttons[0] #Press.Text", view.button());
             any |= flag(commands, "#Buttons[0] #Press.Disabled", !view.usable());

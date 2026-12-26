@@ -220,8 +220,10 @@ class GridIntegrationTest {
                 }
                 for (int i = 0; i < 6 && there != null; i++)
                     if (!BlockGraph.isEmpty(core.setPhase(pos, Face.values()[i], 1 + rnd.nextInt(3)))) chosen++;
-                Face face = Face.values()[rnd.nextInt(6)];
-                if (!BlockGraph.isEmpty(core.setCut(pos, face, !graph.cut(pos, face)))) cuts++;
+                for (int i = 0; i < 3; i++) {
+                    Face face = Face.values()[rnd.nextInt(6)];
+                    if (!BlockGraph.isEmpty(core.setCut(pos, face, !graph.cut(pos, face)))) cuts++;
+                }
                 check("op " + op + " (lines, phases and cuts)");
             }
             if (there != null && rnd.nextInt(3) > 0) {

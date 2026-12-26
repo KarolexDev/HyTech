@@ -124,6 +124,11 @@ public final class GridCore implements AutoCloseable {
         return push(graph.setPhase(pos, face, phase));
     }
 
+    /** Sets a source to any value; see {@link BlockGraph#setSetting}. */
+    public Change setSetting(BlockPos pos, double value) {
+        return push(graph.setSetting(pos, value));
+    }
+
     private Change push(Change c) {
         if (!BlockGraph.isEmpty(c)) submit(c);
         for (GridEdit.SetParam p : graph.takeParamEdits()) submit(p);

@@ -199,7 +199,7 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
         }
     }
 
-    /** Draws the whole network a block belongs to, with its values (see {@link NetworkMap}). */
+    /** Draws the whole network a block belongs to, with its values (see {@link NetworkMap}); sneaking: its heat ({@link Heat}). */
     public static final class Analyzer extends ToolInteraction {
         public static final BuilderCodec<Analyzer> CODEC = BuilderCodec.builder(Analyzer.class, Analyzer::new, SimpleBlockInteraction.CODEC).build();
         /** Players whose client shows the box characters (`/hytech analyzer boxes`). */
@@ -210,22 +210,28 @@ public abstract class ToolInteraction extends SimpleBlockInteraction {
             WorldGrid grid = hit.grid();
             ElementSpec start = grid.graph().elementAt(hit.pos());
             if (start == null) return false;
+            look(grid, start, hit.player(), hit.sneaking());
+            grid.actions().sound(Ids.SFX_PROBE, hit.pos());
+            return true;
+        }
+
+        /** Sends a player the drawing of a network, or where it makes heat. */
+        static void look(WorldGrid grid, ElementSpec start, PlayerRef player, boolean heat) {
             List<ElementSpec> net = network(grid.graph(), start, MAX_ELEMENTS);
             List<CompletableFuture<Reading>> asked = new ArrayList<>();
             for (ElementSpec e : net) asked.add(grid.core.query(new GridQuery.Element(e.id())).exceptionally(t -> null));
             CompletableFuture.allOf(asked.toArray(CompletableFuture[]::new)).whenComplete((v, t) -> {
                 List<Reading> readings = new ArrayList<>();
                 for (CompletableFuture<Reading> f : asked) readings.add(f.join());
-                List<String> summary = Readouts.network(net, readings);
+                List<String> summary = heat ? new ArrayList<>(Heat.block(start, readings.get(0))) : Readouts.network(net, readings);
+                if (heat && net.size() > 1) summary.addAll(Heat.network(net, readings));
                 if (net.size() == MAX_ELEMENTS) summary.add("Only the " + MAX_ELEMENTS + " nearest parts were looked at");
                 grid.run(() -> {
-                    NetworkMap.draw(net, grid.graph()::links, readings, BOXES.contains(hit.player().getUuid()) ? NetworkMap.Glyphs.BOXES : NetworkMap.Glyphs.PLAIN)
-                            .forEach(line -> hit.player().sendMessage(Message.raw(line).monospace(true)));
-                    summary.forEach(hit::say);
+                    if (!heat) NetworkMap.draw(net, grid.graph()::links, readings, BOXES.contains(player.getUuid()) ? NetworkMap.Glyphs.BOXES : NetworkMap.Glyphs.PLAIN)
+                            .forEach(line -> player.sendMessage(Message.raw(line).monospace(true)));
+                    summary.forEach(line -> player.sendMessage(Message.raw(line)));
                 });
             });
-            grid.actions().sound(Ids.SFX_PROBE, hit.pos());
-            return true;
         }
     }
 

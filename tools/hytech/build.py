@@ -2,14 +2,14 @@
 
 Without modules: everything, and the language file. With modules (pipes, water, power, poles, electric, cables, items): only
 those, for quick looks. --preview DIR writes DIR/<module>.png contact sheets (every spec from two sides, then its
-other looks); --dry writes no resources; --lang paints nothing and writes only the language file (after building single
-modules)."""
+other looks); --dry writes no resources; --lang paints nothing and writes only what belongs to all modules together: the
+language file, the creative tab, dials.json (after building single modules, also several at once)."""
 import importlib
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from hytech import emit, kit  # noqa: E402
+from hytech import dials, emit, kit  # noqa: E402
 from hytech.base import write_text  # noqa: E402
 
 MODULES = ['pipes', 'water', 'power', 'poles', 'electric', 'cables', 'items']
@@ -50,6 +50,7 @@ def main(argv):
                 print(line)
         if not dry:
             lang += emit.emit(specs)
+            dials.write_files([s['id'] for s in specs], name == chosen[-1] and set(chosen) == set(MODULES))
             if hasattr(mod, 'finish'):
                 lang += mod.finish()
         if out:
@@ -63,6 +64,8 @@ def main(argv):
             for i in range(0, len(cells), per):
                 kit.contact_sheet(os.path.join(out, f'{name}{i // per + 1}.png'), cells[i:i + per], 300, 6)
         print(f'{name}: {len(specs)} specs, {len(sheets)} textures')
+    if names_only and set(chosen) == set(MODULES):
+        dials.write_list()
     if not dry and set(chosen) == set(MODULES):
         lang += emit.write_tab()
         lang += ['', '# v1 leftovers'] + [f'items.Debug_{n}.name = Debug {n} (v1)' for n in ('Pipe', 'Pump', 'Sink', 'Source', 'Tank', 'Valve')]

@@ -32,7 +32,7 @@ items.HyTech_Pipe_High_Pressure.description = Thick-walled steel with a yellow l
 items.HyTech_Pipe_High_Pressure_Ruptured.name = Ruptured High Pressure Pipe
 items.HyTech_Pipe_High_Pressure_Ruptured.description = Torn open by too much pressure: water pours out. Use a wrench to mend it.
 items.HyTech_Pipe_Thin.name = Thin Steel Pipe
-items.HyTech_Pipe_Thin.description = A cheap thin pipe for short branches and small flows. Joins every other pipe.
+items.HyTech_Pipe_Thin.description = A slim cheap pipe for short branches and small flows, less than half as thick as the steel pipe. Joins every other pipe.
 items.HyTech_Pipe_Thin_Ruptured.name = Ruptured Thin Steel Pipe
 items.HyTech_Pipe_Thin_Ruptured.description = Torn open by too much pressure: water pours out. Use a wrench to mend it.
 items.HyTech_Pipe_Large.name = Large Steel Pipe
@@ -40,21 +40,21 @@ items.HyTech_Pipe_Large.description = A wide pipe with hardly any resistance, fo
 items.HyTech_Pipe_Large_Ruptured.name = Ruptured Large Steel Pipe
 items.HyTech_Pipe_Large_Ruptured.description = Torn open by too much pressure: water pours out. Use a wrench to mend it.
 items.HyTech_Valve.name = Valve
-items.HyTech_Valve.description = Lets water through a pipe or stops it. Use it to turn the wheel. The white line shows how far it is open: along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve.description = Lets water through a pipe or stops it. Use it to turn the wheel. The white line shows how much water it lets through: along the pipe = all, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Valve_Vertical.name = Upright Valve
-items.HyTech_Valve_Vertical.description = A valve for a pipe that runs up and down. The white line shows how far it is open: along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve_Vertical.description = A valve for a pipe that runs up and down. The white line shows how much water it lets through: along the pipe = all, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Valve_Thin.name = Lever Valve
-items.HyTech_Valve_Thin.description = A small valve for thin pipes. Use it to swing the lever. The lever lies along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve_Thin.description = A small valve for thin pipes. Use it to swing the lever. The lever lies along the pipe = all the water, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Valve_Thin_Vertical.name = Upright Lever Valve
-items.HyTech_Valve_Thin_Vertical.description = A small valve for thin pipes that run up and down. The lever lies along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve_Thin_Vertical.description = A small valve for thin pipes that run up and down. The lever lies along the pipe = all the water, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Valve_Large.name = Large Valve
-items.HyTech_Valve_Large.description = A gate valve with a big hand wheel, for large pipes. The white line shows how far it is open: along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve_Large.description = A gate valve with a big hand wheel, for large pipes. The white line shows how much water it lets through: along the pipe = all, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Valve_Large_Vertical.name = Upright Large Valve
-items.HyTech_Valve_Large_Vertical.description = A gate valve for large pipes that run up and down. The white line shows how far it is open: along the pipe = open, across the pipe = closed, with three steps between.
+items.HyTech_Valve_Large_Vertical.description = A gate valve for large pipes that run up and down. The white line shows how much water it lets through: along the pipe = all, across the pipe = none, with 75, 50 and 25 % between.
 items.HyTech_Check_Valve.name = Check Valve
 items.HyTech_Check_Valve.description = Lets water pass only in the direction of the arrow. Its flap shuts when the water tries to run back.
 items.HyTech_Gauge.name = Pressure Gauge
-items.HyTech_Gauge.description = A piece of pipe with a pressure dial. Use it to read the pressure of the water.
+items.HyTech_Gauge.description = A piece of pipe with a pressure dial, up to 600 kPa. Use it to read the pressure of the water exactly.
 items.HyTech_Pump.name = Pump
 items.HyTech_Pump.description = Pushes water from its left side to its right side and lifts it 6 m. Switch it on and off by hand.
 items.HyTech_Pump_Large.name = Large Pump
@@ -73,8 +73,10 @@ items.HyTech_Spring.name = Wellhead
 items.HyTech_Spring.description = A drilled well that never runs dry. It pushes water into pipes on any side. Use it to set the pressure: 1, 3 or 6 m, shown by one to three blue bars.
 items.HyTech_Drain.name = Drain
 items.HyTech_Drain.description = Water that reaches it runs off into the ground. Takes pipes on every side and on top.
-items.HyTech_Flow_Source.name = Metering Pump
-items.HyTech_Flow_Source.description = Pushes the same amount of water into the pipes every second. Use it to choose 1, 5, 20 or 50 litres per second; the display shows the setting.
+items.HyTech_Pressure_Source.name = Pressure Source
+items.HyTech_Pressure_Source.description = Keeps the pressure of the water constant, however much flows. Use it to set any height of water from 0 to 1000 m (10 m are about 1 bar); the needle shows it.
+items.HyTech_Flow_Source.name = Flow Source
+items.HyTech_Flow_Source.description = Keeps the flow constant: it pushes the same amount of water into the pipes every second, up to a height of 30 m. Use it to set any flow from 0 to 1000 litres per second; the needle shows what really flows.
 items.HyTech_Reservoir.name = Reservoir
 items.HyTech_Reservoir.description = An open basin whose water level never changes, no matter how much you take out or pour in. Pipes join on every side. Use it to set the level: full, half or low; the scale counts in tenths.
 items.HyTech_Vat_Small.name = Small Vat

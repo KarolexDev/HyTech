@@ -64,10 +64,50 @@ final class Embedding {
         grid.flush();
         BlockView.Info info = grid.view.at(p);
         if (info == null || info.kind() != ElementKind.WIRE && info.kind() != ElementKind.CABLE || !grid.graph().contains(p)) return;
-        BlockOperations.setBlock(grid.world.getChunkStore(), grid.view.section(p.x(), p.y(), p.z()), p.x(), p.y(), p.z(), BlockType.EMPTY_ID,
-                BlockType.EMPTY, 0, FillerBlockUtil.NO_FILLER, CLEAR);
+        set(p, BlockType.EMPTY_ID, BlockType.EMPTY, 0, CLEAR);
         placing.add(p);
         grid.mark(p, true);
+    }
+
+    /** Puts the block of `item` around the wire at `p`, as a right click does; returns why it cannot, or null. */
+    String around(BlockPos p, ItemStack item) {
+        String key = ItemStack.isEmpty(item) ? null : item.getBlockKey();
+        BlockType host = key == null ? null : BlockType.getAssetMap().getAsset(key);
+        if (!WorldBlocks.host(host)) return "Only full, solid blocks can hold a wire";
+        place(p, item);
+        if (!placing.contains(p)) return "There is no wire to put this around";
+        set(p, BlockType.getAssetMap().getIndex(key), host, 0, SetBlockSettings.PERFORM_BLOCK_UPDATE);
+        settle();
+        return null;
+    }
+
+    /** Puts a wire or cable into the full block at `p`; returns why it cannot, or null. */
+    String into(BlockPos p, ItemStack wire) {
+        String key = ItemStack.isEmpty(wire) ? null : wire.getBlockKey();
+        BlockType what = key == null ? null : BlockType.getAssetMap().getAsset(key), host = grid.view.blockType(p);
+        if (what == null || !WorldBlocks.host(host)) return "Only full, solid blocks can hold a wire";
+        grid.flush();
+        if (grid.graph().embedded(p)) return "There is a wire in this block already";
+        if (host.getBlockEntity() != null) return "This block has no room for a wire";
+        BlockSection blocks = grid.view.blocks(grid.view.section(p.x(), p.y(), p.z()));
+        int id = blocks.get(p.x(), p.y(), p.z()), rotation = blocks.getRotationIndex(p.x(), p.y(), p.z());
+        set(p, BlockType.EMPTY_ID, BlockType.EMPTY, 0, CLEAR);
+        set(p, BlockType.getAssetMap().getIndex(key), what, 0, CLEAR);
+        grid.core.update(List.of(p));
+        boolean known = grid.graph().contains(p);
+        set(p, BlockType.EMPTY_ID, BlockType.EMPTY, 0, CLEAR);
+        set(p, id, host, rotation, CLEAR);
+        if (known) {
+            placing.add(p);
+            settle();
+        }
+        grid.mark(p, true);
+        return known ? null : "The wire found no hold here";
+    }
+
+    private void set(BlockPos p, int id, BlockType type, int rotation, int settings) {
+        BlockOperations.setBlock(grid.world.getChunkStore(), grid.view.section(p.x(), p.y(), p.z()), p.x(), p.y(), p.z(), id, type, rotation,
+                FillerBlockUtil.NO_FILLER, settings);
     }
 
     /** Before the graph reads the world again: what became of the cells that made room. */

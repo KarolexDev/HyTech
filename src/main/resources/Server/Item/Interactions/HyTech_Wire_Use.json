@@ -1,0 +1,13 @@
+{
+  "Type": "Simple",
+  "Effects": {
+    "ItemAnimationId": "Interact"
+  },
+  "Next": {
+    "Type": "UseBlock",
+    "Failed": {
+      "Type": "UseEntity",
+      "Failed": "HyTech_Insert"
+    }
+  }
+}

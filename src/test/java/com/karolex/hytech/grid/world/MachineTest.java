@@ -99,7 +99,7 @@ class MachineTest {
             assertFalse(burnt.usable());
             assertFalse(none.usable());
         }
-        assertEquals(21, n);
+        assertEquals(22, n);
     }
 
     @Test
@@ -107,7 +107,7 @@ class MachineTest {
         MachineView v = view(ElementKind.VOLTAGE_SOURCE, "default");
         assertEquals(List.of("12 V", "24 V", "120 V", "230 V"), v.choices().stream().map(MachineView.Choice::text).toList());
         assertEquals(List.of("V24"), v.choices().stream().filter(MachineView.Choice::chosen).map(MachineView.Choice::look).toList());
-        assertEquals(List.of("Closed", "1/4", "1/2", "3/4", "Open"), view(ElementKind.VALVE, "HalfUp").choices().stream().map(MachineView.Choice::text).toList());
+        assertEquals(List.of("0 %", "25 %", "50 %", "75 %", "100 %"), view(ElementKind.VALVE, "HalfUp").choices().stream().map(MachineView.Choice::text).toList());
         assertEquals("0.10 A", MachineView.setting(ElementKind.CURRENT_SOURCE, "A0p1"));
         assertEquals("20 %", MachineView.setting(ElementKind.RESERVOIR, "Low"));
         assertEquals("Open", MachineView.setting(ElementKind.BREAKER, "Tripped"));
@@ -157,12 +157,12 @@ class MachineTest {
     void documentsHoldWhatThePageNames() throws IOException {
         Path folder = Path.of("src/main/resources/Common/UI/Custom/Pages/HyTech");
         Set<String> ids = new HashSet<>();
-        for (String name : List.of("Machine", "MachineBar", "MachineRow", "MachineChoices", "MachineChoice", "MachineFuel", "MachineSlot", "MachineFlame", "MachineButtons", "MachineButton")) {
+        for (String name : List.of("Machine", "MachineBar", "MachineRow", "MachineChoices", "MachineChoice", "MachineFuel", "MachineSlot", "MachineFlame", "MachineButtons", "MachineButton", "MachineSteps", "MachineStep")) {
             String text = Files.readString(folder.resolve(name + ".ui")).replaceAll("//.*", "").replaceAll("\"[^\"]*\"", "");
             for (char[] b : new char[][]{{'{', '}'}, {'(', ')'}})
                 assertEquals(text.chars().filter(c -> c == b[0]).count(), text.chars().filter(c -> c == b[1]).count(), name);
             Matcher m = Pattern.compile("\\w+ #(\\w+) \\{").matcher(text);
-            while (m.find()) assertTrue(ids.add(m.group(1)) || List.of("Name", "Value").contains(m.group(1)), m.group(1) + " twice");
+            while (m.find()) assertTrue(ids.add(m.group(1)) || List.of("Name", "Value", "Pick").contains(m.group(1)), m.group(1) + " twice");
         }
         String page = Files.readString(Path.of("src/main/java/com/karolex/hytech/grid/world/MachinePage.java"));
         Matcher m = Pattern.compile("[\" ]#([A-Z]\\w+)[\\[.\" ]").matcher(page);

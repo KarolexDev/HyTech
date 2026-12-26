@@ -32,7 +32,7 @@ CELL = np.array([0, 16.0, 0])
 LUMA = np.array([0.3, 0.59, 0.11])
 # how much two colours may differ on average (0..255): across a seam in the middle of a surface; along a joint; from the top to the bottom of a side face
 SEAM, JOINT, UPSIDE = 16.0, 11.0, 8.0
-HALF = {0: (6, 8), 1: (7, 9), 2: (14, 15.5)}   # half the pipe, half the flange, by the parameter size
+HALF = {0: (3, 5), 1: (7, 9), 2: (14, 15.5)}   # half the pipe, half the flange, by the parameter size
 
 
 class Shape:
@@ -201,7 +201,8 @@ def study_joint(job):
     P, D = rays(CELL + n * 16, 16.0, 150, 80)
     q = (CELL + n * 16 - P)[:, ax] / np.where(np.abs(D[:, ax]) < 1e-9, 1e-9, D[:, ax])
     near = np.abs((P + D * q[:, None] - CELL - n * 16)).max(1) < 18
-    bad = [('see through at the joint', f'{s.label[i]} {FACES[f]}', None) for i, f in s.behind(P[near], D[near], imgs)]
+    bad = [('see through at the joint', f'{s.label[i]} {FACES[f]}', None) for i, f in s.behind(P[near], D[near], imgs)
+           if not re.match(r'Dial.*Face', s.label[i])]   # a disc on a closed case; its square's corners are transparent
     if bare:
         for side, (a2, s2) in AXIS.items():
             if a2 == ax:
@@ -246,6 +247,8 @@ def study(job):
     torn = names[0].endswith('_Torn')
     P, D = rays(CELL, 16.0, 150 if torn else DIRECTIONS)
     for i, f in s.behind(P, D, [imgs[0]] * len(s.size)):
+        if re.match(r'Dial.*Face', s.label[i]):
+            continue                    # a disc on a closed case; its square's corners are transparent
         report('see through', i, FACES[f])
     if torn:
         return s.name, bad, []
@@ -256,7 +259,8 @@ def study(job):
     for img, name in zip(imgs, names):
         hole = texel(img, uv)[:, 3] < 255
         for i, f in sorted(set(zip(box[good][hole].tolist(), face[good][hole].tolist()))):
-            report('see through: transparent pixel', i, FACES[f], name)
+            if not re.match(r'Dial.*Face', s.label[i]):
+                report('see through: transparent pixel', i, FACES[f], name)
     # 2. slits beside the edges; 3. breaks in the paint there
     edges = []
     for i in range(len(s.size)):
@@ -302,6 +306,8 @@ def study(job):
             world = s.R[i] @ nn
             for img, name in zip(imgs, names):
                 c = texel(img, uv)
+                if re.match(r'Dial.*Face', s.label[i]):
+                    continue
                 if vis[i, FACES.index(f)] and (c[:, 3] < 255).any():
                     report('transparent pixels on', i, f, name)
                     continue

@@ -12,7 +12,8 @@
   "PlayerAnimationsId": "Block",
   "Interactions": {
     "Primary": "Block_Primary",
-    "Secondary": "Block_Secondary"
+    "Secondary": "HyTech_Place",
+    "Use": "HyTech_Wire_Use"
   },
   "Recipe": {
     "TimeSeconds": 1,
@@ -45,6 +46,7 @@
       }
     ],
     "HitboxType": "HyTech_Chain_5_Disconnected",
+    "Support": {},
     "Group": "Metal",
     "Flags": {},
     "Gathering": {
@@ -57,7 +59,8 @@
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
-      "Use": "HyTech_Use"
+      "Use": "HyTech_Use",
+      "Secondary": "HyTech_Embed"
     },
     "BlockEntity": {
       "Components": {

@@ -82,6 +82,8 @@ public final class BlockGraph {
         final int[] phase = new int[6];
         /** Chain blocks: the faces that are cut. A joint of two chain blocks is cut on both. */
         int cut;
+        /** The value a player set in place of the look's one, NaN: none. */
+        double setting = Double.NaN;
 
         Block(BlockView.Info info) {
             set(info);
@@ -89,6 +91,7 @@ public final class BlockGraph {
 
         void set(BlockView.Info info) {
             if (this.info != null && this.info.kind() != info.kind()) Arrays.fill(phase, 0);
+            if (this.info != null && !this.info.look().equals(info.look())) setting = Double.NaN;
             this.info = info;
             low = high = new BlockPos(0, 0, 0);
             for (BlockPos o : info.cells()) {
@@ -516,6 +519,16 @@ public final class BlockGraph {
         return apply(Map.of(), List.of(origin));
     }
 
+    /** Sets a source to any value within its {@link Dispatch#range}; NaN: back to the value of its look. */
+    public Change setSetting(BlockPos pos, double value) {
+        BlockPos origin = originOf(pos);
+        Block b = origin == null ? null : blocks.get(origin);
+        Dispatch.Range range = b == null ? null : Dispatch.range(b.info.kind());
+        if (range == null) return EMPTY;
+        b.setting = Double.isNaN(value) ? Double.NaN : Math.clamp(value, range.low(), range.high());
+        return apply(Map.of(), List.of(origin));
+    }
+
     /** A device's cable face with a choice of phase and the cable (or device) with fewer phases that touches it. */
     public record PhaseFace(BlockPos cell, Face face, int phases, int cable) {
     }
@@ -887,7 +900,7 @@ public final class BlockGraph {
         Element e = elements.get(id);
         if (e == null || e.spec().kind().lookParam == null) return;
         // a device's blocks start with its origin
-        Map<String, Double> params = withLook(e.spec().kind(), e.base(), blocks.get(e.spec().blocks().get(0)).info.look());
+        Map<String, Double> params = withLook(e.spec().kind(), e.base(), blocks.get(e.spec().blocks().get(0)));
         if (params.equals(e.spec().params())) return;
         paramEdits(id, e.spec().params(), params);
         ElementSpec s = e.spec();
@@ -910,10 +923,11 @@ public final class BlockGraph {
         return out;
     }
 
-    private static Map<String, Double> withLook(ElementKind kind, Map<String, Double> base, String look) {
+    private static Map<String, Double> withLook(ElementKind kind, Map<String, Double> base, Block block) {
+        String look = block.info.look();
         if (kind.lookParam == null || !("default".equals(look) || kind.looks.contains(look))) return base;
         TreeMap<String, Double> out = new TreeMap<>(base);
-        out.put(kind.lookParam, kind.lookValue(look));
+        out.put(kind.lookParam, Double.isNaN(block.setting) ? kind.lookValue(look) : block.setting);
         return Collections.unmodifiableMap(out);
     }
 
@@ -1235,7 +1249,7 @@ public final class BlockGraph {
             sealed[i] = d.sealed();
         }
         Map<String, Double> base = Collections.unmodifiableMap(new TreeMap<>(own));
-        Map<String, Double> params = withLook(kind, base, blocks.get(first).info.look());
+        Map<String, Double> params = withLook(kind, base, blocks.get(first));
         return new Group(kind, List.copyOf(members), List.copyOf(specs), sealed, base, params, first, lineFrom);
     }
 
@@ -1360,7 +1374,7 @@ public final class BlockGraph {
 
     private static final int MAGIC = 0x48594752; // "HYGR"
     /** Version 2 added the cells of each block (1: only one-cell blocks), 3 the phases chosen on faces and the lines, 4 cuts, embedded wires and block ids. */
-    private static final int VERSION = 4;
+    private static final int VERSION = 5;
 
     /** The whole graph (blocks, elements, ports, links, id counter) for saving. */
     public byte[] write() {
@@ -1385,6 +1399,7 @@ public final class BlockGraph {
                 for (BlockPos c : b.info.cells()) writePos(out, c);
                 for (int phase : b.phase) out.writeByte(phase);
                 out.writeByte(b.cut);
+                out.writeDouble(b.setting);
                 out.writeBoolean(embedded.contains(p));
                 out.writeUTF(b.info.block());
                 out.writeLong(b.element);
@@ -1452,10 +1467,12 @@ public final class BlockGraph {
             int[] phase = new int[6];
             if (version >= 3) for (int j = 0; j < 6; j++) phase[j] = in.readUnsignedByte();
             int cut = version >= 4 ? in.readUnsignedByte() : 0;
+            double setting = version >= 5 ? in.readDouble() : Double.NaN;
             if (version >= 4 && in.readBoolean()) g.embedded.add(p);
             Block b = new Block(normalize(new BlockView.Info(kind, params, connections, o, look, cells, version >= 4 ? in.readUTF() : "")));
             System.arraycopy(phase, 0, b.phase, 0, 6);
             b.cut = cut;
+            b.setting = setting;
             b.element = in.readLong();
             for (BlockPos c : b.info.cells()) if (!cell(p, c).equals(p)) g.filler.put(cell(p, c), p);
             g.blocks.put(p, b);

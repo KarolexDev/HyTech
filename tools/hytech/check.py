@@ -132,6 +132,8 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
         climbable(bid, load(mine)['Boxes'])
     if bool(params.get('bigPort')) != (bid in ('HyTech_Generator_Large', 'HyTech_Pump_Large', 'HyTech_Electric_Pump_Large', 'HyTech_Vat_Large')) or params.get('bigPort') and params.get('size') != 2:
         bad.append(f'{bid}: large water port (bigPort, size) wrong')
+    if bt['Material'] == 'Empty' and 'Support' not in bt:
+        bad.append(f'{bid}: falls off without ground under it')
     if (bt['Material'] == 'Empty') != (kind in ('Wire', 'Cable', 'WallSwitch')):
         bad.append(f'{bid}: only wires, cables and wall switches can be walked through')
     if kind == 'WallSwitch' and 'North' not in bt.get('Support', {}):

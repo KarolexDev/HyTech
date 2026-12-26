@@ -70,9 +70,12 @@ public enum ElementKind {
      */
     TANK("Tank", Domain.WATER, Ids.TANK, Shape.REGION, "any face touching a water port",
             Map.of("area", 1.0, "burstHead", 15.0), List.of()),
-    /** Inline valve: resistance r / open (open = 1, 0.3, 0.1, 0.03, 0); closed is no flow. */
+    /**
+     * Inline valve: resistance r / open; closed is no flow. The looks are steps of a quarter of the flow, not of the opening: the
+     * openings make the flow about 3/4, 1/2 and 1/4 in a line of 20 pipe blocks as wide as the valve that ends in a drain.
+     */
     VALVE("Valve", Domain.WATER, Ids.VALVE, Shape.DEVICE, "WEST, EAST: water (vertical = 1: DOWN, UP)",
-            Map.of("r", 0.01, "open", 1.0, "vertical", 0.0), List.of("Open", "Q3", "Half", "Q1", "Closed"), "open", 1.0, 0.3, 0.1, 0.03, 0.0),
+            Map.of("r", 0.01, "open", 1.0, "vertical", 0.0), List.of("Open", "Q3", "Half", "Q1", "Closed"), "open", 1.0, 0.107, 0.0385, 0.0132, 0.0),
     /**
      * Pump: raises the head from port "in" to port "out" by `head` when on, behind resistance r.
      * It cannot suck air: no flow while the head at "in" is below the inlet.
@@ -82,6 +85,9 @@ public enum ElementKind {
     /** Spring: a fixed head y + 1 + head (y = the block's floor) behind resistance r. */
     SPRING("Spring", Domain.WATER, Ids.SPRING, Shape.DEVICE, "all six faces: water",
             Map.of("head", 3.0, "r", 0.005), List.of("H3", "H6", "H1"), "head", 3.0, 6.0, 1.0),
+    /** Constant pressure: the head y + 0.5 + head (y = the block's floor) behind resistance r, whatever flows. */
+    PRESSURE_SOURCE("PressureSource", Domain.WATER, Ids.PRESSURE_SOURCE, Shape.DEVICE, "all faces but DOWN: water",
+            Map.of("head", 10.0, "r", 0.001), List.of("H10", "H50", "H200", "H2"), "head", 10.0, 50.0, 200.0, 2.0),
     /** Drain: free outflow at the block's floor: Q = max(H - y, 0) / r. */
     DRAIN("Drain", Domain.WATER, Ids.DRAIN, Shape.DEVICE, "all faces but DOWN: water",
             Map.of("r", 0.02), List.of()),

@@ -1,0 +1,11 @@
+$C = "../../Common.ui";
+
+// Moves the value of a source by the number on it.
+Group {
+  LayoutMode: Top;
+  Anchor: (Width: 59, Height: 40, Right: 3);
+
+  $C.@SmallSecondaryTextButton #Pick {
+    @Text = "";
+  }
+}

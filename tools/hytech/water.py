@@ -7,7 +7,7 @@ from .base import write_json, write_png
 from .emit import COIL, COPPER, IRON, MAGNET, PARTS, IDS, Animation, device
 from .kit import COMMON, SERVER, Model, Sheet, render, spin
 from .paint import fins, light, over, plate, shell, smooth
-from .parts import big_flange, cable_socket, cylinder, flange, lamp, spinning
+from .parts import Panel, big_flange, cable_socket, cylinder, flange, lamp, port, spinning
 
 BLOCKS = 'Blocks/HyTech/'
 FAMILY = {}  # the tank's sheet and models, for finish()
@@ -285,30 +285,64 @@ DIGITS = {'3': ['###', '..#', '.##', '..#', '###'], '4': ['#.#', '#.#', '###', '
           '5': ['###', '#..', '###', '..#', '###']}
 
 
-def flow_source():
-    s = Sheet('Flow_Source')
-    models = {}
-    for look, num in (('Q5', '5'), ('Q20', '20'), ('Q50', '50'), ('Q1', '1')):
-        m = models[look] = Model('Flow_Source_' + look, s)
-        m.box('Base', (-13, 0, -13), (13, 4, 13), plate('char', 0.4, False))
-        cylinder(m, 'Motor', 'y', (0, 0, 0), 11, 4, 22, paint=fins('char', 0.46, 4, False), cap=smooth('char', 0.42), n=8)
-        cylinder(m, 'Head', 'y', (0, 0, 0), 11.8, 20, 27, ramp='safety', v=0.55, cap=smooth('safety', 0.52), n=8)
-        for f in 'WENS':
-            flange(m, f, neck=3)
-        flange(m, 'U', neck=2)
+def source(bid):
+    """The common body of the two sources, a pair: the same foot, the same round body, and an instrument in front and behind."""
+    name = bid[len('HyTech_'):]
+    s = Sheet(name)
+    m = Model(name, s)
+    m.box('Base', (-13.5, 0, -13.5), (13.5, 3.5, 13.5), over(plate('char', 0.4, False), lambda c: c.bolts(3)))
+    for f in 'WENSU':
+        port(bid, f, 'pipe', 9 if f != 'U' else 11)
+    return m
 
-        def digits(c, num=num):
-            c.fill('char', 0.1)
-            x0 = (c.w - 4 * len(num) + 1) // 2
-            for i, ch in enumerate(num):
-                for j, row in enumerate(DIGITS[ch]):
-                    for k, on in enumerate(row):
-                        if on == '#':
-                            c.px(x0 + 4 * i + k, 2 + j, v=0.75, ramp='lime')
-            c.light()
-        panel(m, 'Display', (-4, 8, 10), (4, 17, 16.9), {'front': digits, 'all': smooth('char', 0.42)}, key='Display' + look)
-    device('HyTech_Flow_Source', 'FlowSource', 'Metering Pump', 'Pushes the same amount of water into the pipes every second. Use it to choose 1, 5, 20 or 50 litres per second; the display shows the setting.',
-           models, [(IRON, 4), (COPPER, 1), (PARTS, 1)], heavy=True, icon='Q50')
+
+def pressure_source():
+    """A pressure vessel with hoops, a riveted dome and a relief valve: it keeps what the round gauge shows."""
+    bid = IDS['PRESSURE_SOURCE']
+    m = source(bid)
+    cylinder(m, 'Vessel', 'y', (0, 0, 0), 12, 5, 24, v=0.5, n=12)
+    for y in (3.4, 21.5):
+        cylinder(m, f'Hoop{y}', 'y', (0, 0, 0), 12.9, y, y + 2.8, v=0.44, n=12)
+    cylinder(m, 'Dome', 'y', (0, 0, 0), 9.5, 23, 27, v=0.54, n=12)
+    cylinder(m, 'Crown', 'y', (0, 0, 0), 6, 26, 29.5, v=0.56, n=8)
+    for side in 'SN':
+        p = Panel(m, bid, side, (0, 15, 12))
+        p.box('Mount', (-4, -9.5, -0.6), (4, 8, 1.2), smooth('char', 0.36))
+        p.dial(0, 1.5, 6.6, 'head', 200, 'm', z=0.8, zone=(0.88, 1), curve=0.5, marks=[0, 10, 50, 100, 200], numbers=False, deep=2)
+        p.text(0, -7.6, 'P=', z=1.2, w=9)
+    for yaw in (45, 225):                                           # the relief valve with its spring
+        p = Panel(m, bid, yaw, (0, 0, 0), f'Relief{yaw}')
+        p.box('Seat', (-2, 14, 10), (2, 19, 14.6), smooth('steel', 0.46))
+        p.box('Spring', (-1.3, 19, 12), (1.3, 26, 14.4), fins('valve', 0.5, 2, False, 0.2))
+        p.box('Cap', (-1.8, 25.6, 11.6), (1.8, 27.4, 14.9), smooth('valve', 0.44))
+    device(bid, 'PressureSource', 'Pressure Source', 'Keeps the pressure of the water constant, however much flows. Use it to set any height of water from 0 to 1000 m (10 m are about 1 bar); the needle shows it.',
+           {k: m for k in ('H10', 'H50', 'H200', 'H2')}, [(IRON, 5), (COPPER, 1), (PARTS, 1)], heavy=True, icon='H50')
+
+
+def flow_source():
+    """A metering pump: a finned motor under a blue pump head. It keeps the flow that the round gauge shows."""
+    bid = IDS['FLOW_SOURCE']
+    m = source(bid)
+    cylinder(m, 'Motor', 'y', (0, 0, 0), 11.6, 3.4, 15, paint=fins('char', 0.46, 4, False), cap=smooth('char', 0.42), n=12)
+    cylinder(m, 'Stripe', 'y', (0, 0, 0), 12.6, 14.4, 16.4, ramp='safety', v=0.5, cap=smooth('safety', 0.48), n=12)
+    cylinder(m, 'Head', 'y', (0, 0, 0), 12, 16.2, 25.5, v=0.52, n=12)
+    cylinder(m, 'Lid', 'y', (0, 0, 0), 9, 25, 28.4, v=0.46, n=12)
+    for i in range(6):
+        a = math.radians(60 * i + 30)
+        x, z = 10.4 * math.sin(a), 10.4 * math.cos(a)
+        m.box('Bolt', (x - 1, 25, z - 1), (x + 1, 26.8, z + 1), smooth('steel', 0.5), key='Bolt')
+    for side in 'SN':
+        p = Panel(m, bid, side, (0, 15, 11.6))
+        p.box('Mount', (-4, -9.5, -0.6), (4, 8, 1.6), smooth('char', 0.36))
+        p.dial(0, 1.5, 6.6, 'flow', 100, 'L/s', z=1.2, curve=0.5, marks=[0, 5, 20, 50, 100], numbers=False, deep=2)
+        p.text(0, -7.6, 'Q=', z=1.6, w=9)
+    for yaw in (45, 225):                                           # the stroke setting: a bakelite wheel
+        p = Panel(m, bid, yaw, (0, 20.6, 0), f'Stroke{yaw}')
+        p.round('Wheel', 0, 0, 4, 11.4, 14, 'bakelite', 0.42)
+        p.round('Axle', 0, 0, 1.3, 13.6, 15, 'steel', 0.6)
+        p.box('Mark', (-0.4, 1.6, 13.4), (0.4, 3.8, 14.3), smooth('white', 0.8))
+    device(bid, 'FlowSource', 'Flow Source', 'Keeps the flow constant: it pushes the same amount of water into the pipes every second, up to a height of 30 m. Use it to set any flow from 0 to 1000 litres per second; the needle shows what really flows.',
+           {k: m for k in ('Q5', 'Q20', 'Q50', 'Q1')}, [(IRON, 4), (COPPER, 1), (PARTS, 1)], heavy=True, icon='Q50')
 
 
 # ==================================================================== standing water
@@ -579,6 +613,7 @@ def define():
     generator_large()
     spring()
     drain()
+    pressure_source()
     flow_source()
     reservoir()
     vat_small()

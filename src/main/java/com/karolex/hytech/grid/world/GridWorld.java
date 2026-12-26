@@ -44,6 +44,7 @@ public final class GridWorld {
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Around());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Quick());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Spinning());
+        plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Showing());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Sounds());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Placing());
         plugin.getEntityStoreRegistry().registerSystem(new GridSystems.Scopes());
@@ -55,6 +56,8 @@ public final class GridWorld {
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.CUT, ToolInteraction.Cutters.class, ToolInteraction.Cutters.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.ANALYZE, ToolInteraction.Analyzer.class, ToolInteraction.Analyzer.CODEC);
         plugin.getCodecRegistry(Interaction.CODEC).register(Ids.HANG_LINE, LineInteraction.class, LineInteraction.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.EMBED, EmbedInteraction.Around.class, EmbedInteraction.Around.CODEC);
+        plugin.getCodecRegistry(Interaction.CODEC).register(Ids.INSERT, EmbedInteraction.Into.class, EmbedInteraction.Into.CODEC);
         plugin.getCommandRegistry().registerCommand(new HyTechCommand());
     }
 

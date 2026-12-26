@@ -47,6 +47,7 @@ final class WorldGrid {
     final Shapes shapes = new Shapes(this);
     final Embedding embedding = new Embedding(this);
     final Spin spin = new Spin(this);
+    final Dials dials = new Dials(this);
     final MachineSounds sounds = new MachineSounds(this);
     /** Blocks a player steps through whose looks went up last time (see {@link Dispatch#step}). */
     final Map<BlockPos, Boolean> cycles = new HashMap<>();

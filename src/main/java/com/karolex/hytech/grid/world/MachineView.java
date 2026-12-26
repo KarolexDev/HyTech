@@ -52,12 +52,13 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
         double v = kind.lookValue(look);
         return switch (kind) {
             case VALVE -> switch (look) {
-                case "Q3" -> "3/4";
-                case "Half" -> "1/2";
-                case "Q1" -> "1/4";
-                default -> look;
+                case "Q3" -> "75 %";
+                case "Half" -> "50 %";
+                case "Q1" -> "25 %";
+                case "Closed" -> "0 %";
+                default -> "100 %";
             };
-            case SPRING -> plain(v) + " m";
+            case SPRING, PRESSURE_SOURCE -> plain(v) + " m";
             case RESERVOIR -> plain(100 * v) + " %";
             case FLOW_SOURCE -> plain(v) + " L/s";
             case RESISTOR -> plain(v) + " Ohm";
@@ -67,6 +68,24 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
             case BREAKER, RCD -> v > 0.5 ? "Closed" : "Open";
             default -> look;
         };
+    }
+
+    /** The value a source is set to, with its unit; null for kinds that have only their looks. */
+    static String set(ElementSpec spec) {
+        ElementKind kind = spec.kind();
+        if (Dispatch.range(kind) == null) return null;
+        double v = spec.param(kind.lookParam);
+        return switch (kind) {
+            case PRESSURE_SOURCE -> number(v) + " m = " + Readouts.num(Readouts.KPA_PER_M * v) + " kPa";
+            case FLOW_SOURCE -> number(v) + " L/s";
+            case VOLTAGE_SOURCE, AC_VOLTAGE_SOURCE -> number(v) + " V";
+            default -> number(v) + " A";
+        };
+    }
+
+    /** All digits of a setting: "12.5", "230". */
+    static String number(double v) {
+        return v == Math.rint(v) ? Long.toString((long) v) : java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString();
     }
 
     /** The line at the bottom: what works without the window. */
@@ -259,6 +278,10 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
                     row("Gives", "flow", "L/s");
                     row("Water level", "level", "m");
                 }
+                case PRESSURE_SOURCE -> {
+                    row("Pressure", "pressure", "kPa");
+                    row("Gives", "flow", "L/s");
+                }
                 case FLOW_SOURCE -> {
                     row("Gives", "flow", "L/s");
                     row("Head", "head", "m");
@@ -300,7 +323,8 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
             else if (r.burnt()) status("Burnt out", RED);
             List<Choice> choices = new ArrayList<>();
             String now = kind.lookParam == null ? "" : Dispatch.lookName(kind, look);
-            for (String l : sorted(kind)) choices.add(new Choice(l, setting(kind, l), l.equals(now)));
+            boolean preset = kind.lookParam == null || kind.lookValue(now) == spec.param(kind.lookParam);
+            for (String l : sorted(kind)) choices.add(new Choice(l, setting(kind, l), preset && l.equals(now)));
             return new MachineView(status, tone, List.copyOf(bars), List.copyOf(rows), List.copyOf(choices), button, usable, fuelled,
                     ready && (kind == ElementKind.COMBUSTION_GENERATOR ? on("on") && get("fuel") > 0 : on("burning")));
         }

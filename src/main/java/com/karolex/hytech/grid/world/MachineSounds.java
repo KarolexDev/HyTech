@@ -129,7 +129,7 @@ final class MachineSounds {
     static String click(ElementKind kind, Map<String, Double> params, String look) {
         boolean on = kind.lookParam != null && kind.lookValue(look) > 0.5;
         return switch (kind) {
-            case VALVE, SPRING, RESERVOIR -> Ids.SFX_VALVE;
+            case VALVE, SPRING, RESERVOIR, PRESSURE_SOURCE, FLOW_SOURCE -> Ids.SFX_VALVE;
             case BREAKER, RCD -> on ? Ids.SFX_BREAKER_ON : Ids.SFX_BREAKER_OFF;
             case WALL_SWITCH -> params.getOrDefault("button", 0.0) > 0.5 ? on ? Ids.SFX_BUTTON_ON : Ids.SFX_BUTTON_OFF
                     : on ? Ids.SFX_SWITCH_ON : Ids.SFX_SWITCH_OFF;

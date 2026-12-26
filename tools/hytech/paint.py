@@ -10,7 +10,11 @@ from .base import hexc
 
 # dark .. light. Never pure black or white; shadows lean blue-purple, lights lean warm.
 RAMPS = {
-    'iron':     ['#1c2430', '#28343f', '#354652', '#445965', '#566d79', '#6c858f', '#8aa3aa', '#afc4c6'],  # the pipes' blue-grey
+    # the friend's pipes, texel by texel: medians of his texture at eight brightnesses. A wall painted at 0.5 is as bright as his
+    'iron':     ['#11181d', '#1b252b', '#222f36', '#2d3d45', '#43565e', '#5b6d75', '#71848c', '#92a5ac'],
+    # enamel of electrical cabinets, control panels and generator housings: warm grey-yellow, a little aged
+    'beige':    ['#2b2627', '#473f3b', '#6a5e51', '#8d7d67', '#ac9a7d', '#c5b393', '#dacaaa', '#ece1c6'],
+    'bakelite': ['#130f11', '#1d1618', '#291f1f', '#392a27', '#4c3830', '#654a3c', '#85644e', '#aa886a'],  # knobs, handles, plugs
     'char':     ['#151418', '#201f24', '#2b2a30', '#38363d', '#47454c', '#5a585f', '#737177', '#97959a'],  # charcoal housings
     'safety':   ['#4f2a12', '#85491a', '#b86d22', '#dc922c', '#f0b03a', '#f9c650', '#ffdc78', '#ffefb0'],  # safety yellow, the accent
     'valve':    ['#33131a', '#551e25', '#772b30', '#93383b', '#a94648', '#bd5f5e', '#d28380', '#e8b3ae'],  # valves and emergency parts
@@ -54,7 +58,7 @@ RAMPS = {
 RAMP_RGB = {k: np.array([hexc(c) for c in v], float) for k, v in RAMPS.items()}
 RAMP_IDS = {k: i for i, k in enumerate(RAMPS)}
 RAMP_TABLE = np.stack([RAMP_RGB[k] for k in RAMPS])
-WORN = [RAMP_IDS[k] for k in ('iron', 'char', 'safety', 'valve', 'steel')]  # painted or bare metal: these show wear
+WORN = [RAMP_IDS[k] for k in ('iron', 'char', 'safety', 'valve', 'steel', 'beige')]  # painted or bare metal: these show wear
 
 GLYPHS = {
     'plus': ['..#..', '..#..', '#####', '..#..', '..#..'],
@@ -108,6 +112,10 @@ class Canvas:
         self.a = np.ones((h, w))       # 0 = hole (fully transparent)
         self.lit = np.zeros((h, w))    # 1 = ignores occlusion (light sources, glints)
         self.worn = None               # which borders show wear: 'x' (left and right), 'y', 'xy'; None: a clean face
+        self.low = None                # a wall's lower edge above the floor in units (kit sets it); None: no wall
+        self.weeps = []                # (x, y) below which rust water has run: bolts, vents, rims
+        self.hot = []                  # (x, y, r): what hands and tools touch often
+        self.raw = None                # colours that are drawn as they are, without ramps and shadows (the friend's texels)
 
     # ------------------------------------------------------------ basics
     def _box(self, box):
@@ -203,6 +211,18 @@ class Canvas:
             return self
         for x, y in only or ((margin, margin), (a, margin), (margin, b), (a, b)):
             self.px(x, y, dv=dv).px(x, y + 1, dv=-dv * 0.7)
+            self.weeps.append((x, y + 2))
+        return self
+
+    def touched(self, x, y, r=5):
+        """Hands or tools work here: more scratches."""
+        self.hot.append((x, y, r))
+        return self
+
+    def picture(self, rgb):
+        """Texels as they are, w x h."""
+        self.raw = np.asarray(rgb, float)
+        assert self.raw.shape[:2] == (self.h, self.w), (self.raw.shape, self.w, self.h)
         return self
 
     def slots(self, box, n=3, vertical=False, depth=0.05):
@@ -473,35 +493,60 @@ class Canvas:
 
     # ------------------------------------------------------------ wear
     def scuff(self):
-        """The last coat: a few thin scratches, a shallow dent, edges rubbed lighter here and there; as much as on the
-        friend's pipes (wear.py measures both). Only on faces painted with plate, smooth or shell, and there only on
-        metal: no lights, dials, labels, glass or insulators."""
-        if self.worn is None or min(self.w, self.h) < 8:
+        """The last coat, wear with a reason. Scratches: few on calm areas, most near the floor (boots, trolleys), along edges and
+        around what hands touch (`touched`). Dents: as large as the sheet allows, broad and shallow on large ones, none on small ones.
+        Below bolts water has run down; the foot of a wall is dusty. Only on faces painted with plate, smooth, shell or enamel, and
+        only on metal: no lights, dials, labels, glass or insulators."""
+        if self.worn is None or min(self.w, self.h) < 8 or self.raw is not None:
             return self
         rng, (h, w) = np.random.default_rng(self.rng.integers(1 << 32)), self.v.shape
         yy, xx = np.mgrid[0:h, 0:w] + 0.5
-        d = np.zeros((h, w))
-        for _ in range(rng.poisson(w * h / 850)):      # a cluster of two or three nearly parallel strokes
-            x, y, a = rng.uniform(2, w - 2), rng.uniform(2, h - 2), math.radians(rng.choice([-1, 1]) * rng.uniform(18, 50))
+        d, small = np.zeros((h, w)), min(w, h)
+        wall = self.low is not None
+        up = (h - yy) + self.low if wall else np.full((h, w), 40.0)          # units above the floor
+        side = np.minimum(np.minimum(xx, w - xx) if 'x' in self.worn else 99, np.minimum(yy, h - yy) if 'y' in self.worn else 99)
+        risk = 0.28 + 1.5 * np.exp(-up / 7) + 0.75 * np.exp(-side / 2.5)
+        if self.face == 'bottom':
+            risk *= 0.2
+        for x, y, r in self.hot:
+            risk += 2.2 * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * r * r))
+        flat = np.cumsum(risk.ravel())
+        for _ in range(rng.poisson(min(flat[-1] / 620, 26))):                # a cluster of two or three nearly parallel strokes
+            k = int(np.searchsorted(flat, rng.uniform(0, flat[-1])))
+            x, y = k % w + 0.5, k // w + 0.5
+            a = math.radians(rng.choice([-1, 1]) * rng.uniform(4, 26 if up[int(y), int(x)] < 14 else 50))
             for _ in range(rng.integers(2, 4)):
-                x0, y0, t, n = x + rng.normal(0, 4), y + rng.normal(0, 2.5), a + rng.normal(0, 0.3), rng.uniform(3, 12)
+                x0, y0, t, n = x + rng.normal(0, 3), y + rng.normal(0, 2), a + rng.normal(0, 0.25), rng.uniform(3, min(14, 4 + small / 3))
                 u, q = (xx - x0) * math.cos(t) + (yy - y0) * math.sin(t), (yy - y0) * math.cos(t) - (xx - x0) * math.sin(t)
                 d += rng.uniform(0.05, 0.11) * np.clip(1 - np.abs(q) / 1.45, 0, 1) * np.clip((n / 2 + 0.5 - np.abs(u)) / 1.5, 0, 1)
-        for _ in range(rng.poisson(w * h / 950)):      # a dent: its upper side in shadow, a faint lip below
-            x, y, rx, ry = rng.uniform(3, w - 3), rng.uniform(3, h - 3), rng.uniform(2, 3.6), rng.uniform(1.6, 2.4)
-            r = np.hypot((xx - x) / rx, (yy - y) / ry)
-            d += np.clip(1.25 - r, 0, 0.8) * np.clip((yy - y) / ry, -1, 1) * 0.12
+        if small >= 12:                                                      # dents: a shallow bowl, its upper side in shadow
+            for _ in range(min(5, rng.poisson(0.35 + w * h / (small * small) * 0.55 + small / 70))):
+                rx, ry = small * rng.uniform(0.09, 0.2), small * rng.uniform(0.07, 0.14)
+                x, y = rng.uniform(rx, w - rx), rng.uniform(ry, h - ry)
+                if wall and rng.random() < 0.6:                              # most stand where something can hit
+                    y = max(y, rng.uniform(ry, h - ry))
+                p, q = (xx - x) / rx, (yy - y) / ry
+                g = np.exp(-(p * p + q * q) * 1.1)
+                d += (0.115 - min(0.05, small / 1600)) * 1.9 * (0.75 * q + 0.25 * p) * g
+        for x, y in self.weeps:                                              # runs below bolts
+            if wall and rng.random() < 0.55:
+                n = rng.uniform(4, 5 + h * 0.3)
+                d -= 0.055 * np.clip(1.3 - np.abs(xx - x - 0.5), 0, 1) * np.clip((n - (yy - y)) / n, 0, 1) * (yy > y)
+        if wall:
+            d += (-0.055 * np.exp(-up / 3.5) + 0.02 * np.exp(-np.maximum(up - 4, 0) / 5)) * (h > 10)
         rim = np.zeros((h, w))
         for across, n, dist, along in (('y', w, (yy, h - yy), xx), ('x', h, (xx, w - xx), yy)):
-            for side in dist if across in self.worn else ():        # rubbed edges
+            for edge in dist if across in self.worn else ():                 # rubbed edges
                 for _ in range(rng.poisson(n / 26)):
                     c, k = rng.uniform(0, n), rng.uniform(2, 5)
-                    rim = np.maximum(rim, 0.085 * np.clip(1.6 - side, 0, 1) * np.clip((k - np.abs(along - c)) / 2, 0, 1))
-        self.v += (d + rim) * (np.isin(self.r, WORN) & (self.lit == 0) & (self.v > 0.27))
+                    rim = np.maximum(rim, 0.085 * np.clip(1.6 - edge, 0, 1) * np.clip((k - np.abs(along - c)) / 2, 0, 1))
+        self.v += (d + rim) * (np.isin(self.r, WORN) & (self.lit == 0) & (self.v > 0.24))
         return self
 
     # ------------------------------------------------------------ output
     def rgba(self, ao):
+        if self.raw is not None:
+            return np.concatenate([self.raw, np.where(self.a > 0, 255, 0)[..., None]], 2)
         lit = np.maximum(self.lit, 0)
         v = np.clip(self.v, 0.0, 1.0)
         k = ao * (1 - lit) + lit
@@ -704,6 +749,34 @@ def shell(ramp='iron', v=0.5, vertical=False, ends=0.05):
         if n >= 6:
             for i, k in ((0, 1.0), (n - 1, -1.0)):
                 c.add(ends * k, (0, i, c.w, 1) if vertical else (i, 0, 1, c.h))
+    return f
+
+
+def enamel(ramp='beige', v=0.56, seams=(), frame=False):
+    """Sheet metal with a thick glossy coat: a soft shine from above, dark gaps between its sheets (`seams`: parts of the width),
+    chips at the edges where the primer shows."""
+    def f(c):
+        c.fill(ramp, v).brush(0.03, 13).gradient(0.05, -0.05).glaze(0.05, 0.35, 0.2).edge(0.09, 0.08)
+        c.worn = 'xy'
+        if frame and min(c.w, c.h) >= 14:
+            c.inset(2, 0.09, 0.05)
+        for s in seams:
+            c.seam(x=round(s * c.w), amp=0.17)
+        if min(c.w, c.h) >= 10:
+            for _ in range(c.rng.poisson((c.w + c.h) / 34)):
+                n, k = c.rng.integers(1, 4), c.rng.integers(4)
+                x, y = c.rng.integers(0, c.w - n), c.rng.integers(0, c.h - n)
+                box = [(x, 0, n, 1), (x, c.h - 1, n, 1), (0, y, 1, n), (c.w - 1, y, 1, n)][k]
+                c.fill('char', 0.34, box)
+    return f
+
+
+def rows(base, n=3, dv=0.1, size=1):
+    """A material with a row of n rivets along its upper and lower edge (n = 0: about one per 6 pixels)."""
+    def f(c):
+        base(c)
+        k = n or max(2, round(c.w / 6))
+        c.bolts(only=[(round(1.5 + i * (c.w - 4) / (k - 1)), y) for i in range(k) for y in (1, c.h - 3)], dv=dv)
     return f
 
 

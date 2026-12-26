@@ -46,7 +46,7 @@ class Size:
         self.end = 16 - t       # where the flange begins
 
 
-THIN, MEDIUM, LARGE = Size('Thin', 6, 8, 3), Size('Medium', 7, 9, 4, his=True), Size('Large', 14, 15.5, 4)
+THIN, MEDIUM, LARGE = Size('Thin', 3, 5, 3), Size('Medium', 7, 9, 4, his=True), Size('Large', 14, 15.5, 4)
 
 
 def cut(x, y, w, h, turned=False):
@@ -161,8 +161,8 @@ class Cut(Model):
                 if p is None:
                     continue
                 if not isinstance(p, Spot):
-                    w, h = face_px(n.size, f)
-                    p = p.fitted(self.sheet, f, w, h) if hasattr(p, 'fitted') else painted(self.sheet, n.key, f, (w, h), p)
+                    w, h = face_px(np.array(n.size) * n.dense, f)
+                    p = p.fitted(self.sheet, f, w, h) if hasattr(p, 'fitted') else painted(self.sheet, n.key, f, (w, h), p, n.dense == 1 and n.ao)
                 n.layout[f] = p
 
     def to_json(self):
@@ -182,15 +182,15 @@ class Cut(Model):
 LIGHT = {'top': 0.13, 'bottom': -0.22}
 
 
-def painted(skin, key, face, size, painter):
+def painted(skin, key, face, size, painter, shaded=True):
     """A tile made with a painter of paint.py, lit like the friend's paint: tops light, sides fading down, undersides dark."""
     c = Canvas(*size, face, zlib.crc32(repr((key, face, size)).encode()))
     painter(c)
-    if not getattr(painter, 'plain', False):
+    if shaded and not getattr(painter, 'plain', False):
         c.add(LIGHT.get(face, 0))
         if face not in LIGHT and not getattr(painter, 'even', False):
             c.gradient(0.05, -0.08)
-    return skin.put(c.rgba(np.ones((size[1], size[0])))[..., :3], kind='paint')
+    return skin.put(c.rgba(np.ones((size[1], size[0])))[..., :3], None if c.a.all() else c.a > 0, kind='paint')
 
 
 # ==================================================================== copying his paint
@@ -379,7 +379,12 @@ def his_flange(d, w, h, face=None):
     rgb, ok = his('fullyconnected', pts.reshape(-1, 3), n)
     assert ok.all(), (d, face)
     rgb = rgb.reshape(pts.shape)
-    return fit(rgb, w, h, 4 if min(rgb.shape[:2]) > 4 else 1)
+    a = fit(rgb, w, h, 4 if min(rgb.shape[:2]) > 4 else 1)
+    if w == h < 14:                      # too small for his mouth: the same one, only narrower
+        y, x = np.abs(np.mgrid[0:h, 0:w] + 0.5 - w / 2)
+        k = np.clip((w * 0.27 + 0.7 - np.maximum(np.maximum(x, y), (x + y) * 0.7)) / 1.4, 0, 1)[..., None]
+        a = a * (1 - k) + np.array((13, 17, 20.0)) * k
+    return a
 
 
 def main_of(dirs):
@@ -884,69 +889,74 @@ def pointer(m, g, r, w, d0, d1):
 
 # -------------------------------------------------------------------- thin: a lever
 def lever_valve(dirs):
-    """A ball valve: small body, stem, and a lever with a red grip. On the flat one it lies on top, on the upright one in front."""
+    """A ball valve: small hexagon body, stem, and a lever with a red grip. On the flat one it lies on top, on the upright one in front."""
     def build(m, angle):
         inline(m, THIN, dirs)
         d = 'E' if 'E' in dirs else 'U'
-        m.box('Body', *along(d, -7, 7, 7.5), STEEL)
-        for k, a, b in (('A', -9, -7), ('B', 7, 9)):
-            m.box('Collar_' + k, *along(d, a, b, 6.8), DARK)
+        m.box('Body', *along(d, -5, 5, 5), STEEL)
+        for k, a, b in (('A', -7.5, -5), ('B', 5, 7.5)):
+            m.box('Collar_' + k, *along(d, a, b, 4), DARK)
         g = m.group('Turn', (0, 16, 0), rot=('y' if d == 'E' else 'z', angle + (0 if d == 'E' else 90)))
         f = m.group('Lever', (0, 0, 0), rot=('x', -90) if d == 'E' else None, parent=g)      # drawn in front, laid on top
-        m.box('Gland', (-3.5, -3.5, 7.5), (3.5, 3.5, 9), DARK, parent=f)
-        m.box('Stem', (-2, -2, 9), (2, 2, 11.6), STEEL, parent=f)
-        m.box('Bar', (-3, -1.5, 9.6), (6, 1.5, 11), DARK, parent=f)
-        m.box('Grip', (5, -2, 9.4), (14.5, 2, 11.3), Red(), parent=f)
-        m.box('Line', (6, -0.6, 11), (13.5, 0.6, 11.6), line(), parent=f)
+        m.box('Gland', (-2.5, -2.5, 5), (2.5, 2.5, 6.5), DARK, parent=f)
+        m.box('Stem', (-1.8, -1.8, 6.5), (1.8, 1.8, 9), STEEL, parent=f)
+        m.box('Bar', (-2.5, -1.5, 7.2), (5, 1.5, 8.4), DARK, parent=f)
+        m.box('Grip', (4, -2, 7), (14, 2, 8.8), Red(), parent=f)
+        m.box('Line', (5, -0.6, 8.5), (13, 0.6, 9.1), line(), parent=f)
     return build
 
 
 # -------------------------------------------------------------------- large: gate valve with bonnet, yoke and a big wheel
 def gate_valve(dirs):
+    """Wider than its pipe everywhere: a cast body between the flanges, bonnet, yoke and wheel in front of the block."""
     def build(m, angle):
         from .parts import cylinder
         d = 'E' if 'E' in dirs else 'U'
         p = Pipe(m, LARGE, dirs)
         for k in dirs:
             p.flange(k)
-            m.box('Shoulder_' + k, *along(k, 9, 12, 12.5), STEEL)
-        m.box('Body', *along(d, -9, 9, 9.5), STEEL)
+            m.box('Shoulder_' + k, *along(k, 8, 12.2, 14.6), STEEL)
+        m.box('Body', *along(d, -8, 8, 16.2), STEEL)
         across = 'U' if d == 'E' else 'E'
-        m.box('Gate', *along(across, -13, 13, 5.5), DARK)            # the slot the gate slides in
-        cylinder(m, 'Bonnet', 'z', (0, 16, 0), 7.5, 9, 11, paint=flat('iron', 0.46), cap=flat('iron', 0.5), n=8)
-        for k, x in (('A', -5.5), ('B', 3.5)):
-            lo, hi = ((x, 14, 11), (x + 2, 18, 13)) if d == 'U' else ((-2, x + 16, 11), (2, x + 18, 13))
+        m.box('Gate', *along(across, -17.4, 17.4, 5), DARK)            # the ribs of the slot the gate slides in
+        m.box('Seat', (-11.5, 4.5, 16), (11.5, 27.5, 18.4), STEEL)
+        m.box('SeatBack', (-11.5, 4.5, -18), (11.5, 27.5, -16), STEEL)
+        for i, (x, y) in enumerate(((-9.6, 6.4), (7.6, 6.4), (-9.6, 23.6), (7.6, 23.6))):
+            m.box('Stud', (x, y, 18.2), (x + 2, y + 2, 19.4), DARK, key='Stud')
+        cylinder(m, 'Bonnet', 'z', (0, 16, 0), 8, 18.2, 22, paint=flat('iron', 0.46), cap=flat('iron', 0.5), n=8)
+        for k, x in (('A', -6.5), ('B', 4)):
+            lo, hi = ((x, 14, 21.8), (x + 2.5, 18, 25)) if d == 'U' else ((-2, x + 16, 21.8), (2, x + 18.5, 25))
             m.box('Yoke_' + k, lo, hi, STEEL)
-        m.box('Bridge', *(((-5.7, 14.2, 12), (5.7, 17.8, 13.2)) if d == 'U' else ((-1.8, 10.3, 12), (1.8, 21.7, 13.2))), DARK)
+        m.box('Bridge', *(((-6.7, 14.2, 24), (6.7, 17.8, 25.4)) if d == 'U' else ((-1.8, 9.3, 24), (1.8, 22.7, 25.4))), DARK)
         g = m.group('Turn', (0, 16, 0), rot=('z', angle + (90 if d == 'U' else 0)))
-        m.box('Spindle', (-1.6, -1.6, 9), (1.6, 1.6, 14), STEEL, parent=g)
-        ring(m, 'Rim', (0, 0, 0), 10, 2.6, 13.4, 15.6, Red(), g)
-        m.box('Spoke', (-1.3, -9.5, 13.7), (1.3, 9.5, 15.1), Red(0.85), parent=g)
-        pointer(m, g, 10.6, 1.8, 13.5, 15.65)
-        m.box('Hub', (-2.6, -2.6, 13.3), (2.6, 2.6, 15.9), DARK, parent=g)
-        m.box('EndBack', (-4.5, -2.5, -11), (4.5, 2.5, -9.5), DARK, parent=g)
-        m.box('LineBack', (-4, -0.8, -11.3), (4, 0.8, -10.8), line(), parent=g)
+        m.box('Spindle', (-1.7, -1.7, 21), (1.7, 1.7, 29.4), STEEL, parent=g)
+        ring(m, 'Rim', (0, 0, 0), 13, 3, 25.6, 28.4, Red(), g)
+        m.box('Spoke', (-1.6, -12.4, 26), (1.6, 12.4, 27.8), Red(0.85), parent=g)
+        pointer(m, g, 13.6, 2, 25.8, 28.45)
+        m.box('Hub', (-3, -3, 25.5), (3, 3, 28.9), DARK, parent=g)
+        m.box('EndBack', (-5, -2.8, -20), (5, 2.8, -18), DARK, parent=g)
+        m.box('LineBack', (-4.4, -0.8, -20.4), (4.4, 0.8, -19.8), line(), parent=g)
     return build
 
 
 def valves():
-    read = 'The white line shows how far it is open: along the pipe = open, across the pipe = closed, with three steps between.'
+    read = 'The white line shows how much water it lets through: along the pipe = all, across the pipe = none, with 75, 50 and 25 % between.'
     up = {'vertical': 1.0}
     valve_device('HyTech_Valve', 'Valve', 'Lets water through a pipe or stops it. Use it to turn the wheel. ' + read, [(IRON, 1), (COPPER, 1)],
                  wheel_valve('WE'), 'z', 1, boxes=[((-16, 7, -9), (16, 25, 9)), ((-10, 6, 9), (10, 26, 16))])
     valve_device('HyTech_Valve_Vertical', 'Upright Valve', 'A valve for a pipe that runs up and down. ' + read, [('HyTech_Valve', 1)],
                  wheel_valve('DU'), 'z', 1, params=up, boxes=[((-9, 0, -9), (9, 32, 9)), ((-10, 6, 9), (10, 26, 16))])
-    lever = 'The lever lies along the pipe = open, across the pipe = closed, with three steps between.'
+    lever = 'The lever lies along the pipe = all the water, across the pipe = none, with 75, 50 and 25 % between.'
     thin, large = {'size': 0.0, 'r': 0.05}, {'size': 2.0, 'r': 0.0004}
     valve_device('HyTech_Valve_Thin', 'Lever Valve', 'A small valve for thin pipes. Use it to swing the lever. ' + lever, [(IRON, 1)],
-                 lever_valve('WE'), 'y', -1, params=thin, boxes=[((-16, 8, -8), (16, 24, 8)), ((-4, 23, -4), (15, 28, 15))])
+                 lever_valve('WE'), 'y', -1, params=thin, boxes=[((-16, 11, -5), (16, 21, 5)), ((-4, 21, -4), (14, 25.2, 14))])
     valve_device('HyTech_Valve_Thin_Vertical', 'Upright Lever Valve', 'A small valve for thin pipes that run up and down. ' + lever, [('HyTech_Valve_Thin', 1)],
-                 lever_valve('DU'), 'z', -1, params={**thin, **up}, boxes=[((-8, 0, -8), (8, 32, 8)), ((-4, 12, 7), (15, 31, 12))])
-    box = [((-16, 0.5, -15.5), (16, 31.5, 15.9))]
+                 lever_valve('DU'), 'z', -1, params={**thin, **up}, boxes=[((-5, 0, -5), (5, 32, 5)), ((-4, 12, 5), (14, 30, 9.2))])
+    box = [((-16, 0, -16), (16, 32, 16))]
     valve_device('HyTech_Valve_Large', 'Large Valve', 'A gate valve with a big hand wheel, for large pipes. ' + read, [(IRON, 4), (COPPER, 2)],
                  gate_valve('WE'), 'z', 1, params=large, boxes=box)
     valve_device('HyTech_Valve_Large_Vertical', 'Upright Large Valve', 'A gate valve for large pipes that run up and down. ' + read, [('HyTech_Valve_Large', 1)],
-                 gate_valve('DU'), 'z', 1, params={**large, **up}, boxes=[((-15.5, 0, -15.5), (15.5, 32, 15.9))])
+                 gate_valve('DU'), 'z', 1, params={**large, **up}, boxes=box)
 
 
 ARROW = ['......#.....', '......##....', '......###...', '##########..', '############', '############', '##########..', '......###...',
@@ -972,25 +982,14 @@ def check_valve():
 
 
 def gauge():
-    """The dial is all boxes: a round rim, a smooth white disc behind it, five marks, a red end sector and the hand."""
-    from .parts import cylinder
+    """A length of pipe with a pressure instrument on a short neck; its needle is an entity (dials.py)."""
+    from .dials import instrument
     m = Cut('Gauge', Skin('Gauge', 'Blocks/HyTech/Gauge/Gauge_Texture.png'))
     inline(m, MEDIUM, 'WE')
     m.box('Collar', (-4, 8.4, -7.6), (4, 23.6, 7.6), DARK)
     m.box('Neck', (-3, 13, 7), (3, 19, 9), DARK)
-    cylinder(m, 'Case', 'z', (0, 16, 0), 9.8, 8.6, 12.4, paint=flat('char', 0.42), cap=flat('char', 0.36), n=12)
-    cylinder(m, 'Dial', 'z', (0, 16, 0), 8.6, 12, 12.9, paint=line('white', 0.8), cap=line('white', 0.86), n=12)
-    ring(m, 'Rim', (0, 16, 0), 9.4, 2.2, 11.8, 14.6, flat('char', 0.46), None)
-    for i, a in enumerate((-120, -60, 0)):
-        g = m.group(f'Mark_{i}', (0, 16, 0), rot=('z', -a))
-        m.box('Mark', (-0.4, 5.6, 12.6), (0.4, 7.8, 13.15), line('char', 0.2), parent=g, key='Mark')
-    for i, a in enumerate((67.5, 90, 112.5)):
-        g = m.group(f'Red_{i}', (0, 16, 0), rot=('z', -a))
-        m.box('Red', (-1.6, 6, 12.6), (1.6, 7.9, 13.1 + 0.04 * i), line('valve', 0.55), parent=g, key='Red')
-    g = m.group('Hand', (0, 16, 0), rot=('z', 35))
-    m.box('Needle', (-0.45, -2, 13.2), (0.45, 6.4, 13.6), line('char', 0.12), parent=g)
-    m.box('Pin', (-1.1, -1.1, 13), (1.1, 1.1, 14), line('char', 0.3), parent=g)
-    device('HyTech_Gauge', 'Gauge', 'Pressure Gauge', 'A piece of pipe with a pressure dial. Use it to read the pressure of the water.',
+    instrument(m, 'HyTech_Gauge', (0, 16, 8.6), 'S', 10, 'pressure', 600, 'bar', zone=(0.82, 1), deep=4, shown=0.01, marks=[0, 1, 2, 3, 4, 5, 6])
+    device('HyTech_Gauge', 'Gauge', 'Pressure Gauge', 'A piece of pipe with a pressure dial, up to 600 kPa. Use it to read the pressure of the water exactly.',
            m, [(IRON, 1), (COPPER, 1)], boxes=[((-16, 8, -8), (16, 24, 8)), ((-10.6, 5.4, 8), (10.6, 26.6, 14.7))])
 
 
@@ -1011,7 +1010,7 @@ KINDS = {
 }
 # the other sizes: id ending -> (size, its parameter, name, recipe, how many, resistance, burst head, text)
 SIZES = {
-    'Thin': (THIN, 0.0, 'Thin Steel Pipe', [(IRON, 1)], 8, 0.05, 90.0, 'A cheap thin pipe for short branches and small flows.'),
+    'Thin': (THIN, 0.0, 'Thin Steel Pipe', [(IRON, 1)], 8, 0.05, 90.0, 'A slim cheap pipe for short branches and small flows, less than half as thick as the steel pipe.'),
     'Large': (LARGE, 2.0, 'Large Steel Pipe', [(IRON, 4)], 2, 0.0004, 500.0,
               'A wide pipe with hardly any resistance, for large turbines, pumps and vats. Holds a water column of 500 metres.'),
 }

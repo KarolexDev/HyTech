@@ -14,6 +14,8 @@ Look variants of one block are several Models on one Sheet. A box is identified 
 model using the same name with the same size and the same place reuses the pixels already painted; give another
 name or key when its paint differs.
 """
+import hashlib
+import inspect
 import math
 import os
 import zlib
@@ -21,7 +23,7 @@ import zlib
 import numpy as np
 
 from .base import write_png, write_json, quat, qmul, qmat, r5
-from .paint import Canvas
+from .paint import RAMP_IDS, Canvas
 from .zfight import fights
 
 FACES = ('front', 'back', 'right', 'left', 'top', 'bottom')
@@ -34,6 +36,7 @@ AO_RAYS, AO_DIST = 48, 9.0
 AO_FLOOR = 0.42   # the darkest a visible texel gets
 GAP = 0.06        # between two faces that would else lie in one plane
 AXIS_OF = {'right': 0, 'left': 0, 'top': 1, 'bottom': 1, 'front': 2, 'back': 2}
+DAY = 0.12, 0.2   # the pipes' steel: how much lighter its tops and darker its undersides are, as the friend paints them
 SKY = 0.17        # how much brighter a face looking up is than one looking sideways
 
 
@@ -237,10 +240,15 @@ class Model:
                 key = (n.key, f, w, h)
                 if key not in regions:
                     c = Canvas(w, h, f, zlib.crc32(repr((self.sheet.name,) + key).encode()))
+                    _, u, down, out = _frame(n.size, f)
+                    if abs((R @ out)[1]) < 0.35 and (R @ down)[1] < -0.5 * np.linalg.norm(down):
+                        c.low = max(0.0, float((T + R @ (out * np.array(n.size) / 2 + down / 2))[1]))
                     p(c)
+                    up = float((R @ _frame(n.size, f)[3])[1])
+                    c.v += (DAY[0] if up > 0 else DAY[1]) * up * (c.r == RAMP_IDS['iron'])
                     c.scuff()
                     regions[key] = Region(w, h, c, np.ones((h, w)))
-                    if n.ao and n.shade != 'fullbright':
+                    if c.raw is None and n.ao and n.shade != 'fullbright':
                         todo.append((regions[key], n, R, T, f))
                 n.layout[f] = regions[key]
         if todo:
@@ -276,9 +284,9 @@ def _frame(size, face):
         'front': ((-x, y, z), (2 * x, 0, 0), (0, -2 * y, 0)), 'back': ((x, y, -z), (-2 * x, 0, 0), (0, -2 * y, 0)),
         'right': ((x, y, z), (0, 0, -2 * z), (0, -2 * y, 0)), 'left': ((-x, y, -z), (0, 0, 2 * z), (0, -2 * y, 0)),
         'top': ((-x, y, -z), (2 * x, 0, 0), (0, 0, 2 * z)), 'bottom': ((-x, -y, z), (2 * x, 0, 0), (0, 0, -2 * z))}[face]
-    o, u, v = map(np.array, (o, u, v))
-    n = np.cross(v, u)
-    return o, u, v, n / np.linalg.norm(n)
+    n = np.zeros(3)
+    n[{'r': 0, 'l': 0, 't': 1}.get(face[0], 1 if face == 'bottom' else 2)] = 1 if face in ('front', 'right', 'top') else -1
+    return np.array(o, float), np.array(u, float), np.array(v, float), n
 
 
 def _hemisphere(n):
@@ -288,7 +296,35 @@ def _hemisphere(n):
     return np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - i / n)], 1)
 
 
+AO_STORE = os.path.join(ROOT, 'build', 'hytech-shadows')
+
+
 def _bake(todo, boxes):
+    """The shadows of a model; those of shapes that were computed before come from build/hytech-shadows (safe to delete)."""
+    ids = {id(b[0]): i for i, b in enumerate(boxes)}
+    h = hashlib.sha1(repr((AO_RAYS, AO_DIST, AO_FLOOR, SKY, inspect.getsource(_bake_now), inspect.getsource(_spread))).encode())
+    for reg, n, R, T, f in todo:
+        h.update(repr((reg.w, reg.h, ids[id(n)], f)).encode())
+    for n, R, T in boxes:
+        h.update(repr((n.shade == 'fullbright', np.round(np.array(n.size, float), 6).tolist())).encode())
+        h.update((np.round(np.concatenate([np.ravel(R), np.ravel(T)]).astype(float), 6) + 0.0).tobytes())
+    path = os.path.join(AO_STORE, h.hexdigest() + '.npy')
+    try:
+        flat = np.load(path)
+    except (OSError, ValueError, EOFError):
+        _bake_now(todo, boxes)
+        os.makedirs(AO_STORE, exist_ok=True)
+        part = f'{path}.{os.getpid()}.npy'
+        np.save(part, np.concatenate([reg.ao.ravel() for reg, *_ in todo]))
+        os.replace(part, path)
+        return
+    k = 0
+    for reg, *_ in todo:
+        reg.ao = flat[k:k + reg.w * reg.h].reshape(reg.h, reg.w).copy()
+        k += reg.w * reg.h
+
+
+def _bake_now(todo, boxes):
     """Ambient occlusion per texel: rays against every other box and, half as dark, the floor."""
     dirs = _hemisphere(AO_RAYS)
     P, D, N, owner, count = [], [], [], [], []

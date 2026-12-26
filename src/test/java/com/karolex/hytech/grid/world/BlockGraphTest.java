@@ -469,7 +469,7 @@ class BlockGraphTest {
     void lookSetsTheCycledParameter() {
         view.device(ElementKind.VALVE, p(0, 0, 0), Orientation.NONE).look(p(0, 0, 0), "Half");
         place(p(0, 0, 0));
-        assertEquals(0.1, at(0, 0, 0).param("open"));
+        assertEquals(0.0385, at(0, 0, 0).param("open"));
 
         // a new look keeps the element and changes nothing for the engine (it gets a SetParam)
         view.look(p(0, 0, 0), "Closed");
@@ -912,7 +912,7 @@ class BlockGraphTest {
         assertEquals(List.of(1.0, 2.0), v.ports().stream().map(PortSpec::elevation).toList());
         assertEquals(Set.of(at(0, 0, 0).id(), at(0, 2, 0).id()), partners(v.id()));
         assertEquals(PIPE_COLUMN, at(0, 0, 0).kind());
-        assertEquals(0.1, v.param("open"));
+        assertEquals(0.0385, v.param("open"));
 
         view.params(p(0, 1, 0), Map.of());
         update(p(0, 1, 0));

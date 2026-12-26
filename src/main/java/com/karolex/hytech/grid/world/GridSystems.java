@@ -165,6 +165,19 @@ final class GridSystems {
         }
     }
 
+    /** Needles, floats, signal lamps and fittings. */
+    static final class Showing extends DelayedSystem<EntityStore> {
+        Showing() {
+            super(Dials.INTERVAL);
+        }
+
+        @Override
+        public void delayedTick(float dt, int systemIndex, Store<EntityStore> store) {
+            WorldGrid grid = GridWorld.grid(store.getExternalData().getWorld());
+            if (grid != null) grid.run(grid.dials::tick);
+        }
+    }
+
     /** Machines hum, high voltage buzzes. */
     static final class Sounds extends DelayedSystem<EntityStore> {
         Sounds() {

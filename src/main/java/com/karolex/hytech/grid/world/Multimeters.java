@@ -54,8 +54,8 @@ final class Multimeters {
     /** What a blown fuse is replaced with. */
     private static final String FUSE_WIRE = Ids.WIRE;
 
-    /** Players who want the value on the held model; all others get the overlay. */
-    private static final Set<UUID> ON_MODEL = ConcurrentHashMap.newKeySet();
+    /** Players who want the value in an overlay; all others read it on the held model. */
+    private static final Set<UUID> OVERLAY = ConcurrentHashMap.newKeySet();
 
     private static final class Session {
         final PlayerRef player;
@@ -98,14 +98,36 @@ final class Multimeters {
         if (held.getItemId().equals(Ids.MULTIMETER)) return MeterMode.DC_VOLTS;
         Item item = Item.getAssetMap().getAsset(Ids.MULTIMETER);
         String state = item == null ? null : item.getStateForItem(held.getItemId());
-        for (MeterMode m : MeterMode.values()) if (m.name().equals(state)) return m;
+        return mode(state);
+    }
+
+    /** The dial's position in the name of a state: "OHMS", or "OHMS_Red" while the meter holds only its red pin. */
+    static MeterMode mode(String state) {
+        if (state != null) for (MeterMode m : MeterMode.values()) if (state.startsWith(m.name())) return m;
         return null;
     }
 
-    /** The item id of a multimeter with its dial there, or null if there is none. */
-    static String id(MeterMode mode) {
+    /** The name of the state with the dial there and the pins that are not in use clipped to its sides. */
+    static String state(MeterMode mode, boolean black, boolean red) {
+        return mode.name() + (black ? red ? "" : "_Black" : red ? "_Red" : "_None");
+    }
+
+    /** The item id of a multimeter with its dial there and these pins on it, or null if there is none. */
+    static String id(MeterMode mode, boolean black, boolean red) {
         Item item = Item.getAssetMap().getAsset(Ids.MULTIMETER);
-        return mode == MeterMode.DC_VOLTS ? Ids.MULTIMETER : item == null ? null : item.getItemIdForState(mode.name());
+        String state = state(mode, black, red);
+        return state.equals(MeterMode.DC_VOLTS.name()) ? Ids.MULTIMETER : item == null ? null : item.getItemIdForState(state);
+    }
+
+    static String id(MeterMode mode) {
+        return id(mode, true, true);
+    }
+
+    /** The multimeter with only these pins on it; the same stack if nothing changes. */
+    static ItemStack holding(ItemStack held, boolean black, boolean red) {
+        MeterMode mode = mode(held);
+        String id = mode == null ? null : id(mode, black, red);
+        return id == null || id.equals(held.getItemId()) ? held : new ItemStack(id, 1, held.getMetadata());
     }
 
     private static boolean blown(ItemStack held) {
@@ -115,7 +137,10 @@ final class Multimeters {
     /** The multimeter with its dial one position further. */
     static ItemStack turned(ItemStack held) {
         MeterMode[] all = MeterMode.values();
-        String id = id(all[(mode(held).ordinal() + 1) % all.length]);
+        Item item = Item.getAssetMap().getAsset(Ids.MULTIMETER);
+        String state = item == null ? null : item.getStateForItem(held.getItemId());
+        boolean none = state != null && state.endsWith("_None");
+        String id = id(all[(mode(held).ordinal() + 1) % all.length], !none && (state == null || !state.endsWith("_Red")), !none && (state == null || !state.endsWith("_Black")));
         return id == null ? held : new ItemStack(id, 1, held.getMetadata());
     }
 
@@ -126,10 +151,20 @@ final class Multimeters {
         if (mode(held) != null) bar.getInventory().setItemStackForSlot(bar.getActiveSlot(), how.apply(held));
     }
 
+    /** A meter that was put away has its pins again. */
+    private static void pinsBack(ComponentAccessor<EntityStore> entities, Ref<EntityStore> who) {
+        InventoryComponent.Hotbar bar = entities.getComponent(who, InventoryComponent.Hotbar.getComponentType());
+        if (bar == null) return;
+        for (short i = 0; i < bar.getInventory().getCapacity(); i++) {
+            ItemStack held = bar.getInventory().getItemStack(i);
+            if (mode(held) != null && holding(held, true, true) != held) bar.getInventory().setItemStackForSlot(i, holding(held, true, true));
+        }
+    }
+
     /** Where the value is shown: on the held model, or in an overlay. */
     static void onModel(UUID player, boolean model) {
-        if (model) ON_MODEL.add(player);
-        else ON_MODEL.remove(player);
+        if (model) OVERLAY.remove(player);
+        else OVERLAY.add(player);
     }
 
     // ------------------------------------------------------------------ what the player does
@@ -201,12 +236,17 @@ final class Multimeters {
             MeterMode mode = mode(held);
             if (mode == null) {
                 end(sessions.remove(id), store);
-                if (cleared.add(id)) clear(player, who, store);
+                if (cleared.add(id)) {
+                    clear(player, who, store);
+                    pinsBack(store, who);
+                }
                 continue;
             }
             Session s = session(player);
             s.mode = mode;
             measure(s, who, held, store);
+            // a pin that stands somewhere is not on the meter
+            if (holding(held, s.pins[0] == null, s.pins[1] == null) != held) change(store, who, m -> holding(m, s.pins[0] == null, s.pins[1] == null));
             display(s, who, store);
         }
         for (UUID id : new ArrayList<>(sessions.keySet())) if (!here.contains(id)) end(sessions.remove(id), store);
@@ -284,7 +324,7 @@ final class Multimeters {
 
     private void display(Session s, Ref<EntityStore> who, Store<EntityStore> store) {
         MeterFace face = s.face == null || s.face.mode() != s.mode ? MeterFace.open(s.mode) : s.face;
-        boolean model = ON_MODEL.contains(s.player.getUuid());
+        boolean model = !OVERLAY.contains(s.player.getUuid());
         signs(who, store, model ? face.signs() : List.of());
         Player p = store.getComponent(who, Player.getComponentType());
         if (p == null) return;
