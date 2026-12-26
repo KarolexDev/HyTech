@@ -52,6 +52,15 @@ class MachineTest {
         return Dispatch.use(k, false) == Dispatch.Use.WINDOW || Dispatch.use(k, true) == Dispatch.Use.WINDOW;
     }
 
+    @Test
+    void anyTransformerRatioStaysWithinItsRange() {
+        Dispatch.Range r = Dispatch.range(ElementKind.TRANSFORMER);
+        assertEquals(7.35, r.moved(7.25, 0.1), 0);
+        assertEquals(0.01, r.moved(0.05, -1), 0);
+        assertEquals(1000, r.moved(995, 10), 0);
+        assertEquals(3.142, r.moved(3.14159, 0), 0);
+    }
+
     // ------------------------------------------------------------------ which use does what
 
     @Test

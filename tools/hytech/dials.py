@@ -83,11 +83,8 @@ def lamp(block, at, side, colour, size, key, lo=0.5, hi=None, shape=None):
         if shape:
             m.box('Bar', (-w, -h, -0.6), (w, h, 0.5), paint, shade='fullbright', ao=False)
         else:
-            for i in range(2):
-                a = w * (0.72 if i else 1)
-                b = w * (1 if i else 0.72)
-                m.box('Lens', (-a, -b, -0.6), (a, b, 0.5 - 0.05 * i), paint, shade='fullbright', ao=False, key='Lens')
-            m.box('Glint', (-w * 0.6, -w * 0.6, 0), (w * 0.6, w * 0.6, 1.1), paint, shade='fullbright', ao=False)
+            a = 1.8 * w
+            m.box('Lens', (-a, -a, -0.6), (a, a, 0.7), paint, shade='fullbright', ao=False)
     name = _model(f'Lamp_{colour}_{w:g}x{h:g}'.replace('.', 'p') + ('_Bar' if shape else ''), draw)
     _, look, yaw = facing(side)
     _add(block, type='LAMP', model=name, at=_r(at), side=look, yaw=yaw, key=key, lo=lo, hi=hi)
@@ -112,6 +109,21 @@ def fitting(block, side, at, model, draw):
 
 
 # ==================================================================== an instrument with its dial
+def clean(c):
+    """No wear: rings and hubs repeat, and so would the spots."""
+    c.worn = None
+
+
+def _round(paint, reach, r, n):
+    """The painter of a dial without the corners that would look out behind its ring."""
+    def f(c):
+        paint(c)
+        yy, xx = np.mgrid[0:c.h, 0:c.w] + 0.5
+        d = np.hypot(xx - c.w / 2, yy - c.h / 2) * 2 * reach / c.w
+        c.a[d > r - 0.2] = 0
+    return f
+
+
 def _marks(top):
     """Round numbers for about five marks up to `top`."""
     raw = top / 4
@@ -124,51 +136,58 @@ def instrument(m, block, at, side, r, key, top, label='', zone=None, sweep=(-120
                face='ceramic', shown=1.0, numbers=True):
     """A round instrument on a wall that looks to `side` (see facing): case, cream dial with its scale, needle. at: the middle of the back of
     its case; r: its radius; zone: (from, to) in parts of the scale, painted red; shown: what a value of 1 is on the scale (0.001: kilo)."""
-    from .parts import cylinder
     rot, _, _ = facing(side)
-    g = m.group(f'Dial{r:g}', at, rot=rot)
-    name = f'Dial{r:g}'
-    cylinder(m, name + 'Case', 'z', (0, 0, 0), r, 0, deep, paint=shell(rim, 0.4), cap=smooth(rim, 0.34), n=12 if r >= 5 else 8, parent=g)
-    q = r - (1.1 if r >= 5 else 0.7)
+    g, name = m.group(f'Dial{r:g}', at, rot=rot), f'Dial{r:g}'
+    n = 12 if r >= 9 else 8
+    wide = max(1.2, 0.13 * r)                             # the ring of voxels around the dial; it stands in front of it and hides the edge
+    q, high = r - wide, deep + max(0.8, 0.07 * r)
+    for i in range(n):                                   # neighbours overlap at the corners, so every other one is a little lower
+        a = 360 / n * i
+        w, mid = r * math.tan(math.pi / n), r - wide / 2
+        c = mid * math.sin(math.radians(a)), mid * math.cos(math.radians(a))
+        m.box(name + 'Rim', (c[0] - w, c[1] - wide / 2, 0.03 * (i % 2)), (c[0] + w, c[1] + wide / 2, high - 0.05 * (i % 2)),
+              {'back': None, 'ends': None, 'all': over(smooth(rim, 0.38), clean)}, rot=('z', -a), parent=g, key=f'{name}Rim{rim}{i % 2}', ao=False).double = True
     end = sweep[1] - sweep[0]
     marks = _marks(top * shown) if marks is None else marks
+    reach = q / math.cos(math.pi / n) + 0.15             # the dial fills the ring's corners
 
     def paint(c):
-        px = c.w / (2 * q)
-        c.fill(face, 0.80).glaze(0.05)
+        px = c.w / (2 * reach)
+        c.fill(face, 0.82).glaze(0.04)
         cx, cy = c.w / 2, c.h / 2
         yy, xx = np.mgrid[0:c.h, 0:c.w] + 0.5
         d, ang = np.hypot(xx - cx, yy - cy), np.degrees(np.arctan2(xx - cx, cy - yy))
-        R = c.w / 2
-        c.v[d > R - 1.4] -= 0.16                         # the shadow of the rim
-        c.v[(d > R - 2.6) & (yy < cy)] -= 0.07
+        R = q * px                                       # what one sees of it
+        c.v[(d > R - 1.6) & (yy < cy)] -= 0.09           # the ring's shadow
+        long, thick = max(2.6, 0.24 * R), 1.0 if r >= 5 else 0.55
         if zone:
             lo, hi = (sweep[0] + end * z for z in zone)
-            z = (ang >= lo) & (ang <= hi) & (d > R - 3.4) & (d < R - 1)
+            z = (ang >= lo) & (ang <= hi) & (d > R - long * 0.8)
             c.r[z], c.v[z] = RAMP_IDS['valve'], 0.55
-        for i, v in enumerate(marks):
-            for t in ([v, v + (marks[1] - marks[0]) / 2] if len(marks) > 1 and r >= 6.5 else [v]):
-                part = (t / (top * shown)) ** curve
-                if part > 1.001:
-                    continue
-                w = math.radians(sweep[0] + end * part)
-                for u in np.arange(R - (4.4 if t == v else 3), R - 1.2, 0.5):
-                    c.px(cx + u * math.sin(w), cy - u * math.cos(w), v=0.16, ramp='char')
-            text = f'{v:g}'
-            if numbers and r >= 6 and (i % 2 == 0 or len(marks) < 6) and (width(text) < 9 or i in (0, len(marks) - 1)):
-                w = math.radians(sweep[0] + end * (v / (top * shown)) ** curve)
-                u = R - 5.6 - 0.36 * width(text)
-                write(c, text, round(cx + u * math.sin(w) - width(text) / 2), round(cy - u * math.cos(w) - 2.5), 'char', 0.2)
-        if label:
-            centred(c, label, cy + R * (0.42 if r >= 5 else 0.3), 'char', 0.2)
-        c.disc(cx, cy, 1.1 * px / 2 + 1, 'char', 0.25)
-        c.a[d > R - 0.1] = 0
+        few = [v for i, v in enumerate(marks) if len(marks) <= 6 or i % 2 == 0 or len(marks) == 10]
+        for v in few:
+            part = (v / (top * shown)) ** curve
+            if part > 1.001:
+                continue
+            w = math.radians(sweep[0] + end * part)
+            u, side_ = (xx - cx) * math.sin(w) - (yy - cy) * math.cos(w), (xx - cx) * math.cos(w) + (yy - cy) * math.sin(w)
+            k = (np.abs(side_) <= thick) & (u > R - long) & (u < R + 1)
+            c.r[k], c.v[k] = RAMP_IDS['char'], 0.16
+        if numbers and r >= 9:                           # the first and the last, inside their marks
+            for v in (few[0], few[-1]):
+                text, w = f'{v:g}', math.radians(sweep[0] + end * (v / (top * shown)) ** curve)
+                u = R - long - 2.5 - 0.5 * width(text)
+                write(c, text, round(cx + u * math.sin(w) - width(text) / 2), round(cy - u * math.cos(w) - 4.5), 'char', 0.2)
+        if label and r >= 4:
+            centred(c, label, cy + R * (0.5 if r >= 9 else 0.34), 'char', 0.2)
         c.worn = None
-    m.box(name + 'Face', (-q, -q, deep - 0.3), (q, q, deep + 0.12), {'front': paint, 'all': None}, dense=2, ao=False, parent=g,
+    m.box(name + 'Face', (-reach, -reach, deep - 0.4), (reach, reach, deep + 0.1), {'front': _round(paint, reach, r, n), 'all': None}, dense=2, ao=False, parent=g,
           key=f'{name}{key}{top:g}{label}{param or ""}{zone or ""}{shown:g}')
+    cap = 0.2 * r
+    m.box(name + 'Hub', (-cap / 2, -cap / 2, deep), (cap / 2, cap / 2, high + 0.5), over(smooth(rim, 0.3), clean), parent=g, ao=False, key=f'{name}Hub{rim}') if cap >= 0.9 else None
     d = deep + 0.7
     at = (at[0], at[1] + d, at[2]) if side == 'U' else (at[0] + d * math.sin(math.radians(rot[1] if rot else 0)), at[1], at[2] + d * math.cos(math.radians(rot[1] if rot else 0)))
-    needle(block, at, side, round((q - 1.6) * 2) / 2, key, top, sweep, param, curve if curve != 1 else None)
+    needle(block, at, side, round((q - 1.0) * 2) / 2, key, top, sweep, param, curve if curve != 1 else None)
 
 
 # ==================================================================== pictures and files

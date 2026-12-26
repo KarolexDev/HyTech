@@ -245,8 +245,9 @@ class Model:
                         c.low = max(0.0, float((T + R @ (out * np.array(n.size) / 2 + down / 2))[1]))
                     p(c)
                     up = float((R @ _frame(n.size, f)[3])[1])
+                    c.sky = up
                     c.v += (DAY[0] if up > 0 else DAY[1]) * up * (c.r == RAMP_IDS['iron'])
-                    c.scuff()
+                    c.scuff().chip()
                     regions[key] = Region(w, h, c, np.ones((h, w)))
                     if c.raw is None and n.ao and n.shade != 'fullbright':
                         todo.append((regions[key], n, R, T, f))

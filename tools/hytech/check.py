@@ -2,6 +2,7 @@
 its block, and lists our files that nothing uses. python tools/hytech/check.py [Assets.zip list as text file]"""
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -101,7 +102,16 @@ def climbable(bid, boxes):
         bad.append(f'{bid}: hitbox has ledges: {len(b)} boxes')
 
 
-kinds = set()
+def voxels(path):
+    """Boxes of a block's model without its gauges, which players read from near."""
+    def walk(n, dial=False):
+        dial = dial or n['name'].startswith('Dial')
+        return (n['shape']['type'] != 'none' and not dial) + sum(walk(c, dial) for c in n.get('children', []))
+    return sum(walk(n) for n in load(os.path.join(COMMON, path))['nodes'])
+
+
+LIMITS = ((1, 24), (2, 40), (8, 60), (27, 90), (10 ** 9, 130))     # cells of a block, boxes of its model: about what Hytale's largest have
+kinds, much, total = set(), [], 0
 for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.json'))):
     j = load(path)
     bid = os.path.basename(path)[:-5]
@@ -131,6 +141,14 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
     mine = os.path.join(SERVER, 'Item', 'Block', 'Hitboxes', bt['HitboxType'] + '.json')
     if bt['HitboxType'] == bid and os.path.exists(mine) and kind not in ('Valve', 'CheckValve', 'Gauge'):
         climbable(bid, load(mine)['Boxes'])
+    if kind not in ('Pipe', 'Wire', 'Cable', 'Tank') and 'CustomModel' in bt:
+        b = [(x['Min'], x['Max']) for x in load(mine)['Boxes']] if os.path.exists(mine) else []
+        span = [max(1, math.ceil(max(q[1][k] for q in b) - 0.02) - math.floor(min(q[0][k] for q in b) + 0.02)) if b else 1 for k in 'XYZ']
+        cells = span[0] * span[1] * span[2]
+        boxes, most = max(voxels(p) for p in {bt['CustomModel'], *(s['CustomModel'] for s in bt.get('State', {}).get('Definitions', {}).values() if 'CustomModel' in s)}), next(v for c, v in LIMITS if cells <= c)
+        total += boxes
+        if boxes > most:
+            much.append(f'{bid}: {boxes} boxes, {most} for {cells} cells')
     if bool(params.get('bigPort')) != (bid in ('HyTech_Generator_Large', 'HyTech_Pump_Large', 'HyTech_Electric_Pump_Large', 'HyTech_Vat_Large')) or params.get('bigPort') and params.get('size') != 2:
         bad.append(f'{bid}: large water port (bigPort, size) wrong')
     if bt['Material'] == 'Empty' and 'Support' not in bt:
@@ -205,5 +223,7 @@ have = {t for p in glob.glob(os.path.join(SERVER, 'Item', 'Items', '*.json')) fo
 unused += ['template ' + t for t in templates if t.startswith('HyTech_') and t not in have]
 print('\n'.join(bad))
 print('\n'.join('unused ' + u for u in unused))
+print('\n'.join('too many boxes ' + m for m in much))
+print(f'{total} boxes in all machines, {len(much)} machines over their limit')
 print(f'{len(models)} models, {len(sizes)} textures, {len(kinds)} kinds, {len(bad)} problems, {len(unused)} unused files')
 sys.exit(bool(bad))

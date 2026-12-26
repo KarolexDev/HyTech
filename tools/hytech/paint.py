@@ -58,6 +58,8 @@ RAMPS = {
 RAMP_RGB = {k: np.array([hexc(c) for c in v], float) for k, v in RAMPS.items()}
 RAMP_IDS = {k: i for i, k in enumerate(RAMPS)}
 RAMP_TABLE = np.stack([RAMP_RGB[k] for k in RAMPS])
+# what paint comes off: how readily each colour chips down to the bare metal (yellow parts are the ones people and tools hit)
+CHIPS = {RAMP_IDS[k]: v for k, v in {'safety': 1.7, 'valve': 1.5, 'beige': 1.0, 'blue': 1.2, 'green': 1.2, 'yellow': 1.7, 'iron': 0.45, 'char': 0.4}.items()}
 WORN = [RAMP_IDS[k] for k in ('iron', 'char', 'safety', 'valve', 'steel', 'beige')]  # painted or bare metal: these show wear
 
 GLYPHS = {
@@ -115,6 +117,7 @@ class Canvas:
         self.low = None                # a wall's lower edge above the floor in units (kit sets it); None: no wall
         self.weeps = []                # (x, y) below which rust water has run: bolts, vents, rims
         self.hot = []                  # (x, y, r): what hands and tools touch often
+        self.sky = None                # how much the face looks up (1: a top, 0: a wall, -1: an underside); kit sets it
         self.raw = None                # colours that are drawn as they are, without ramps and shadows (the friend's texels)
 
     # ------------------------------------------------------------ basics
@@ -520,14 +523,16 @@ class Canvas:
                 u, q = (xx - x0) * math.cos(t) + (yy - y0) * math.sin(t), (yy - y0) * math.cos(t) - (xx - x0) * math.sin(t)
                 d += rng.uniform(0.05, 0.11) * np.clip(1 - np.abs(q) / 1.45, 0, 1) * np.clip((n / 2 + 0.5 - np.abs(u)) / 1.5, 0, 1)
         if small >= 12:                                                      # dents: a shallow bowl, its upper side in shadow
-            for _ in range(min(5, rng.poisson(0.35 + w * h / (small * small) * 0.55 + small / 70))):
-                rx, ry = small * rng.uniform(0.09, 0.2), small * rng.uniform(0.07, 0.14)
+            big = np.clip((small - 14) / 18, 0, 1)                           # on a large sheet a few, up to a third of it wide
+            for _ in range(min(4, rng.poisson(0.45 + w * h / (small * small) * 0.4))):
+                rx, ry = small * rng.uniform(0.1, 0.15 + 0.07 * big), small * rng.uniform(0.08, 0.12 + 0.05 * big)
                 x, y = rng.uniform(rx, w - rx), rng.uniform(ry, h - ry)
                 if wall and rng.random() < 0.6:                              # most stand where something can hit
                     y = max(y, rng.uniform(ry, h - ry))
-                p, q = (xx - x) / rx, (yy - y) / ry
-                g = np.exp(-(p * p + q * q) * 1.1)
-                d += (0.115 - min(0.05, small / 1600)) * 1.9 * (0.75 * q + 0.25 * p) * g
+                t = rng.uniform(-0.5, 0.5)
+                p, q = ((xx - x) * math.cos(t) + (yy - y) * math.sin(t)) / rx, ((yy - y) * math.cos(t) - (xx - x) * math.sin(t)) / ry
+                g = np.exp(-(p * p + q * q) ** 1.3 * 0.9)                    # a flat ground with a clear rim
+                d += 0.17 * (0.75 * q + 0.25 * p) * g - 0.02 * g
         for x, y in self.weeps:                                              # runs below bolts
             if wall and rng.random() < 0.55:
                 n = rng.uniform(4, 5 + h * 0.3)
@@ -543,6 +548,50 @@ class Canvas:
         self.v += (d + rim) * (np.isin(self.r, WORN) & (self.lit == 0) & (self.v > 0.24))
         return self
 
+    def chip(self):
+        """Worn paint: faded patches, and at edges, corners and where hands and boots touch it the coat is gone down to the bare
+        metal, with the thin dark step of the coat above each spot. Also on narrow parts. Same faces as scuff()."""
+        if self.worn is None or self.raw is not None or min(self.w, self.h) < 2 or self.w * self.h < 14:
+            return self
+        rng, (h, w) = np.random.default_rng(self.rng.integers(1 << 32)), self.v.shape
+        coat = np.zeros((h, w))
+        for k, much in CHIPS.items():
+            coat[self.r == k] = much
+        coat[(self.lit > 0) | (self.v < 0.24) | (self.a == 0)] = 0
+        if not coat.any():
+            return self
+        self.v += 0.045 * np.minimum(coat, 1.5) * _soft(rng, h, w, 9, 7)             # the sun and cleaning rags
+        yy, xx = np.mgrid[0:h, 0:w] + 0.5
+        side = np.minimum(np.minimum(xx, w - xx) if 'x' in self.worn else 99, np.minimum(yy, h - yy) if 'y' in self.worn else 99)
+        up = (h - yy) + self.low if self.low is not None else np.full((h, w), 40.0)
+        risk = 0.05 + 1.4 * np.exp(-(side - 0.5) / 1.1) + 0.7 * np.exp(-up / 5)
+        for x, y, r in self.hot:
+            risk += 0.7 * np.exp(-((xx - x) ** 2 + (yy - y) ** 2) / (2 * r * r))
+        if self.face == 'bottom':
+            risk *= 0.1
+        risk *= coat
+        flat, gone = np.cumsum(risk.ravel()), np.zeros((h, w), bool)
+        if flat[-1] <= 0:
+            return self
+        for _ in range(rng.poisson(min(flat[-1] / 130, 14))):
+            k = int(np.searchsorted(flat, rng.uniform(0, flat[-1])))
+            y, x = divmod(min(k, w * h - 1), w)
+            n = int(rng.choice([3, 5, 8, 13, 20], p=[0.3, 0.28, 0.22, 0.14, 0.06]))
+            along = side[y, x] < 1 and (min(x, w - 1 - x) < min(y, h - 1 - y))        # a chip at an edge runs along it
+            for _ in range(n):
+                if coat[y, x] > 0:
+                    gone[y, x] = True
+                dx, dy = (rng.integers(-1, 2) * (rng.random() < 0.35), rng.integers(-1, 2)) if along else (rng.integers(-1, 2), rng.integers(-1, 2) * (rng.random() < 0.35))
+                x, y = int(np.clip(x + dx, 0, w - 1)), int(np.clip(y + dy, 0, h - 1))
+        if not gone.any():
+            return self
+        above = np.zeros_like(gone)
+        above[:-1] = gone[1:]
+        self.v[above & ~gone & (coat > 0)] -= 0.09
+        self.r[gone] = RAMP_IDS['steel']
+        self.v[gone] = 0.5 + 0.05 * rng.standard_normal(int(gone.sum())) + 0.4 * np.clip(self.v[gone] - 0.55, -0.3, 0.2)
+        return self
+
     # ------------------------------------------------------------ output
     def rgba(self, ao):
         if self.raw is not None:
@@ -555,6 +604,10 @@ class Canvas:
         i = np.minimum(t.astype(int), RAMP_TABLE.shape[1] - 2)
         f = (t - i)[..., None]
         rgb = RAMP_TABLE[self.r, i] * (1 - f) + RAMP_TABLE[self.r, i + 1] * f
+        blue = self.r == RAMP_IDS['iron']
+        if blue.sum() > 6:                                                   # the pipes' steel: the friend's own texels, as bright as painted here
+            from .pipes import steel
+            rgb = np.where(blue[..., None], steel(self, rgb), rgb)
         return np.concatenate([rgb, np.where(self.a > 0, 255, 0)[..., None]], 2)
 
 
@@ -735,7 +788,7 @@ def plate(ramp='iron', v=0.5, frame=True, bolts=False, margin=2, brush=0.05):
 def smooth(ramp='iron', v=0.5, brush=0.035):
     """A plain part: no lines at all, only soft strokes and an edge."""
     def f(c):
-        c.fill(ramp, v).brush(brush).glaze(0.04).edge(0.06, 0.05)
+        c.fill(ramp, v).brush(brush).glaze(0.04).edge(0.1, 0.06)
         c.worn = 'xy'
     return f
 

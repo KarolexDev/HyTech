@@ -246,6 +246,38 @@ SECOND['bottom'] = cut(58, 28, 8, 14), cut(58, 28, 8, 14).transpose(1, 0, 2)
 CAPS = {'side': cut(67, 57, 14, 14), 'top': cut(143, 2, 14, 14, True), 'bottom': cut(143, 38, 14, 14)}
 
 
+
+def _grain(kind):
+    """(his mean colour, its brightness, the texels against their soft average) of his tube on one side."""
+    a = STRIPS[kind][0][2:-2, 2:-2]
+    low = blur(blur(a, 3).transpose(1, 0, 2), 3).transpose(1, 0, 2)
+    mean = np.median(a, (0, 1))
+    return mean, float(mean @ LUMA), (a / low) ** (0.55 if kind == 'top' else 0.8)   # calmer: a machine has larger faces than a tube
+
+
+GRAIN = {k: _grain(k) for k in STRIPS}
+
+
+def steel(c, rgb):
+    """Every blue surface of the machines: `rgb` is what the painter made of the canvas c. Its light and shade stay, the colour and
+    the strokes are his: at the brightness of his tube one gets his tube."""
+    up = c.sky or 0.0
+    share = {'top': max(0.0, up), 'bottom': max(0.0, -up)}
+    share['side'] = 1 - share['top'] - share['bottom']
+    out = 0
+    for kind, k in share.items():
+        if k > 1e-3:
+            mean, bright, grain = GRAIN[kind]
+            h, w = grain.shape[:2]
+            y, x = np.arange(c.h) + c.h * 7 % (2 * h - 2), np.arange(c.w) + c.w * 5 % (2 * w - 2)   # to and fro, so that no seam shows
+            y, x = np.abs((y + h - 1) % (2 * h - 2) - h + 1), np.abs((x + w - 1) % (2 * w - 2) - w + 1)
+            out = out + k * (mean / bright)[None, None] * grain[y][:, x]
+    light = rgb @ LUMA * (1 + 0.24 * share['top'])                   # his tops catch more light than the ramp gives
+    tint = rgb / np.maximum(rgb @ LUMA, 1)[..., None]                     # deep shadows and glints keep the ramp's own hue
+    k = np.clip(1.6 - np.abs(light - 100) / 60, 0, 1)[..., None]
+    return np.clip(light[..., None] * (out * k + tint * (1 - k)), 0, 255)
+
+
 def his(shape, points, normal):
     """The texels of his model of a shape at points of its surface: colours, and where he has a surface at all."""
     out, top = np.zeros((len(points), 3)), np.full(len(points), -0.4)
@@ -856,29 +888,32 @@ def ring(m, name, at, r, width, d0, d1, paint, parent, n=12):
         m.box(name, (-w, r - width / 2, d0 + d), (w, r + width / 2, d1 - d), paint, parent=g, key=name)
 
 
-# -------------------------------------------------------------------- medium: his hand wheel
+# -------------------------------------------------------------------- medium: a square hand wheel
 def housing(m):
     """The friend's valve block, 18 x 18 x 18."""
     m.box('Housing', (-9, 7, -9), (9, 25, 9), STEEL)
 
 
 def wheel_valve(dirs):
+    """The valve block with a square hand wheel in front; on the back a small line turns with it."""
     def build(m, angle):
         inline(m, MEDIUM, dirs)
         housing(m)
         m.box('Seat', (-5, 11, 9), (5, 21, 11), STEEL, key='Seat')
-        m.box('SeatBack', (-5, 11, -10.5), (5, 21, -9), STEEL, key='SeatBack')
         g = m.group('Turn', (0, 16, 0), rot=('z', angle + (90 if 'U' in dirs else 0)))
-        m.box('Spindle', (-1.9, -1.9, 11), (1.9, 1.9, 12.9), DARK, parent=g)
-        r = m.group('Rim', (0, 0, 0), rot=('z', 45), parent=g)
-        for name, lo, hi in (('RimUp', (-8, 5, 12.6), (8, 8, 15.4)), ('RimLow', (-8, -8, 12.6), (8, -5, 15.4)),
-                             ('RimLeft', (-8, -5, 12.6), (-5, 5, 15.4)), ('RimRight', (5, -5, 12.6), (8, 5, 15.4))):
-            m.box(name, lo, hi, Red(), parent=r)
-        m.box('Spoke', (-1.5, -8.5, 13.1), (1.5, 8.5, 14.9), Red(0.85), parent=g)
-        pointer(m, g, 8.5, 2, 12.8, 15.6)
-        m.box('EndBack', (-4, -2, -12), (4, 2, -10.5), DARK, parent=g)
-        m.box('LineBack', (-3.5, -0.75, -12.3), (3.5, 0.75, -11.8), line(), parent=g)
+        m.box('Spindle', (-2.2, -2.2, 10.8), (2.2, 2.2, 12.9), DARK, parent=g)
+        square_rim(m, g, 8.5, 3, 12.6, 15.4)
+        pointer(m, g, 5.6, 2, 12.8, 15.6)
+        m.box('EndBack', (-5, -2, -11), (5, 2, -9), DARK, parent=g)
+        m.box('LineBack', (-4.4, -0.8, -11.4), (4.4, 0.8, -10.8), line(), parent=g)
     return build
+
+
+def square_rim(m, g, r, w, d0, d1):
+    """A square hand wheel of four bars."""
+    for name, lo, hi in (('RimUp', (-r, r - w, d0), (r, r, d1)), ('RimLow', (-r, -r, d0), (r, w - r, d1)),
+                         ('RimLeft', (-r, w - r, d0), (w - r, r - w, d1)), ('RimRight', (r - w, w - r, d0), (r, r - w, d1))):
+        m.box(name, lo, hi, Red(), parent=g)
 
 
 def pointer(m, g, r, w, d0, d1):
@@ -889,53 +924,40 @@ def pointer(m, g, r, w, d0, d1):
 
 # -------------------------------------------------------------------- thin: a lever
 def lever_valve(dirs):
-    """A ball valve: small hexagon body, stem, and a lever with a red grip. On the flat one it lies on top, on the upright one in front."""
+    """A ball valve: a square body and a strong red lever. On the flat one it lies on top, on the upright one in front."""
     def build(m, angle):
         inline(m, THIN, dirs)
         d = 'E' if 'E' in dirs else 'U'
-        m.box('Body', *along(d, -5, 5, 5), STEEL)
-        for k, a, b in (('A', -7.5, -5), ('B', 5, 7.5)):
-            m.box('Collar_' + k, *along(d, a, b, 4), DARK)
+        m.box('Body', *along(d, -6, 6, 5), STEEL)
         g = m.group('Turn', (0, 16, 0), rot=('y' if d == 'E' else 'z', angle + (0 if d == 'E' else 90)))
         f = m.group('Lever', (0, 0, 0), rot=('x', -90) if d == 'E' else None, parent=g)      # drawn in front, laid on top
-        m.box('Gland', (-2.5, -2.5, 5), (2.5, 2.5, 6.5), DARK, parent=f)
-        m.box('Stem', (-1.8, -1.8, 6.5), (1.8, 1.8, 9), STEEL, parent=f)
-        m.box('Bar', (-2.5, -1.5, 7.2), (5, 1.5, 8.4), DARK, parent=f)
-        m.box('Grip', (4, -2, 7), (14, 2, 8.8), Red(), parent=f)
-        m.box('Line', (5, -0.6, 8.5), (13, 0.6, 9.1), line(), parent=f)
+        m.box('Stem', (-2, -2, 4.8), (2, 2, 6.6), DARK, parent=f)
+        m.box('Grip', (-3, -2.5, 6.4), (14, 2.5, 8.8), Red(), parent=f)
+        m.box('Line', (1, -0.8, 8.5), (13, 0.8, 9.1), line(), parent=f)
     return build
 
 
-# -------------------------------------------------------------------- large: gate valve with bonnet, yoke and a big wheel
+# -------------------------------------------------------------------- large: gate valve with a big wheel
 def gate_valve(dirs):
-    """Wider than its pipe everywhere: a cast body between the flanges, bonnet, yoke and wheel in front of the block."""
+    """Wider than its pipe everywhere: a cast body between the flanges, in front of it a square bonnet and a big wheel with eight sides."""
     def build(m, angle):
-        from .parts import cylinder
         d = 'E' if 'E' in dirs else 'U'
         p = Pipe(m, LARGE, dirs)
         for k in dirs:
             p.flange(k)
-            m.box('Shoulder_' + k, *along(k, 8, 12.2, 14.6), STEEL)
+        m.box('Shoulder', *along(d, -12.2, 12.2, 14.6), STEEL)
         m.box('Body', *along(d, -8, 8, 16.2), STEEL)
         across = 'U' if d == 'E' else 'E'
         m.box('Gate', *along(across, -17.4, 17.4, 5), DARK)            # the ribs of the slot the gate slides in
         m.box('Seat', (-11.5, 4.5, 16), (11.5, 27.5, 18.4), STEEL)
-        m.box('SeatBack', (-11.5, 4.5, -18), (11.5, 27.5, -16), STEEL)
-        for i, (x, y) in enumerate(((-9.6, 6.4), (7.6, 6.4), (-9.6, 23.6), (7.6, 23.6))):
-            m.box('Stud', (x, y, 18.2), (x + 2, y + 2, 19.4), DARK, key='Stud')
-        cylinder(m, 'Bonnet', 'z', (0, 16, 0), 8, 18.2, 22, paint=flat('iron', 0.46), cap=flat('iron', 0.5), n=8)
-        for k, x in (('A', -6.5), ('B', 4)):
-            lo, hi = ((x, 14, 21.8), (x + 2.5, 18, 25)) if d == 'U' else ((-2, x + 16, 21.8), (2, x + 18.5, 25))
-            m.box('Yoke_' + k, lo, hi, STEEL)
-        m.box('Bridge', *(((-6.7, 14.2, 24), (6.7, 17.8, 25.4)) if d == 'U' else ((-1.8, 9.3, 24), (1.8, 22.7, 25.4))), DARK)
+        m.box('Bonnet', (-6.5, 9.5, 18.2), (6.5, 22.5, 22), STEEL)
         g = m.group('Turn', (0, 16, 0), rot=('z', angle + (90 if d == 'U' else 0)))
-        m.box('Spindle', (-1.7, -1.7, 21), (1.7, 1.7, 29.4), STEEL, parent=g)
-        ring(m, 'Rim', (0, 0, 0), 13, 3, 25.6, 28.4, Red(), g)
-        m.box('Spoke', (-1.6, -12.4, 26), (1.6, 12.4, 27.8), Red(0.85), parent=g)
-        pointer(m, g, 13.6, 2, 25.8, 28.45)
-        m.box('Hub', (-3, -3, 25.5), (3, 3, 28.9), DARK, parent=g)
-        m.box('EndBack', (-5, -2.8, -20), (5, 2.8, -18), DARK, parent=g)
-        m.box('LineBack', (-4.4, -0.8, -20.4), (4.4, 0.8, -19.8), line(), parent=g)
+        m.box('Spindle', (-2, -2, 21.8), (2, 2, 25.8), DARK, parent=g)
+        ring(m, 'Rim', (0, 0, 0), 13, 3.4, 25.4, 28.4, Red(), g, 8)
+        m.box('Spoke', (-1.8, -12, 26), (1.8, 12, 27.8), Red(0.85), parent=g)
+        pointer(m, g, 12.4, 2.2, 25.8, 28.45)
+        m.box('EndBack', (-7, -3, -18.4), (7, 3, -16), DARK, parent=g)
+        m.box('LineBack', (-6, -1, -18.8), (6, 1, -18.2), line(), parent=g)
     return build
 
 

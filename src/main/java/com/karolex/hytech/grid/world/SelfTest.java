@@ -960,7 +960,7 @@ final class SelfTest {
             first[1] = grid.dials.shown(gauge);
             Map<DialFace.Type, Integer> parts = grid.dials.count(source);
             String text = "source " + first[0] + ", gauge " + first[1] + ", parts " + parts + ", " + grid.dials.count(gauge);
-            return first[0] > 0 && first[1] > 0 && parts.getOrDefault(DialFace.Type.NEEDLE, 0) == 2 && parts.getOrDefault(DialFace.Type.FITTING, 0) == 1
+            return first[0] > 0 && first[1] > 0 && parts.getOrDefault(DialFace.Type.NEEDLE, 0) == 1 && parts.getOrDefault(DialFace.Type.FITTING, 0) == 1
                     ? Outcome.note(text) : Outcome.fail(text);
         }));
         step("they follow when it changes, and a new pipe gets its flange", () -> {

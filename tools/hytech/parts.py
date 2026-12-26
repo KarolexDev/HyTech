@@ -233,9 +233,10 @@ class Panel:
 
     def lamp(self, x, y, colour, key='running', lo=0.5, hi=None, r=1.4, z=0):
         """A signal lamp in a chrome ring; it lights while the value is at least `lo` and below `hi`."""
-        self.round(f'Ring{r}', x, y, r + 0.7, z - 0.4, z + 0.8, 'steel', 0.5)
         dark = {'green': ('green', 0.24), 'amber': ('orange', 0.2), 'red': ('valve', 0.2), 'blue': ('blue', 0.24), 'white': ('white', 0.4)}[colour]
-        self.round(f'Lens{colour}', x, y, r, z, z + 1.5, *dark)
+        k = r + (0.7 if r < 3 else 1.6)
+        self.box('LampRing', (x - k, y - k, z - 0.4), (x + k, y + k, z + 0.7), smooth('steel', 0.46), key=f'LampRing{r}', ao=False)
+        self.box('LampLens', (x - r, y - r, z), (x + r, y + r, z + 1.4), smooth(*dark), key=f'LampLens{r}{colour}', ao=False)
         dials.lamp(self.block, self.world(x, y, z + 1.4), self.side, colour, r, key, lo, hi)
 
     def bar(self, x, y, w, h, colour, key, lo, z=0):
@@ -245,16 +246,20 @@ class Panel:
 
     def toggle(self, x, y, up=True, z=0, ramp='steel'):
         """A tumbler switch."""
-        self.round('Nut', x, y, 1.5, z - 0.3, z + 0.7, 'steel', 0.48, n=8)
+        self.box('Nut', (x - 1.4, y - 1.4, z - 0.3), (x + 1.4, y + 1.4, z + 0.7), smooth('steel', 0.48))
         self.box('Toggle', (x - 0.55, y + (0 if up else -2.6), z + 0.6), (x + 0.55, y + (2.6 if up else 0), z + 1.8), smooth(ramp, 0.62), rot=('x', -28 if up else 28))
 
     def knob(self, x, y, r=2.2, angle=-40, z=0):
         """A rotary switch: skirt, knob with a white line."""
-        self.round(f'Skirt{r}', x, y, r, z - 0.3, z + 0.8, 'char', 0.3)
-        self.round(f'Knob{r}', x, y, r * 0.72, z, z + 2.4, 'bakelite', 0.4)
         a = math.radians(angle)
-        self.box('Mark', (x + r * 0.4 * math.sin(a) - 0.3, y + r * 0.4 * math.cos(a) - r * 0.3, z + 2), (x + r * 0.4 * math.sin(a) + 0.3, y + r * 0.4 * math.cos(a) + r * 0.3, z + 2.65),
-                 smooth('white', 0.85), rot=('z', -angle))
+
+        def top(c):
+            smooth('bakelite', 0.42)(c)
+            c.worn = None
+            for t in np.arange(0, c.w * 0.62, 0.5):                 # the white line
+                c.px(c.w / 2 + t * math.sin(a), c.h / 2 - t * math.cos(a), v=0.85, ramp='white')
+        self.box('Skirt', (x - r, y - r, z - 0.3), (x + r, y + r, z + 0.8), smooth('char', 0.3), key=f'Skirt{r}')
+        self.box('Knob', (x - r * 0.7, y - r * 0.7, z), (x + r * 0.7, y + r * 0.7, z + 2.4), {'front': top, 'all': smooth('bakelite', 0.4)}, key=f'Knob{r}{angle}', dense=2)
 
     def text(self, x, y, words, z=0, ramp='char', v=0.16, plate_ramp='brass', w=None):
         """A name plate with raised letters (letters.py): 2 units per letter, 4.5 high."""

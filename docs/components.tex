@@ -537,8 +537,12 @@ networks in which a machine feeds L2 or L3; one-phase and DC networks cost what 
 \begin{itemize}
 \item \textbf{Distributor:} splits a three-phase cable into one-phase cables: L1 north, L2 on top, L3 south,
   each with N.
-\item \textbf{Oscilloscope:} sits in the cable (\SI{0.1}{m\ohm} per conductor) and shows each phase voltage
-  against N, and each current. AC is drawn from the complex values, DC as a running record.
+\item \textbf{Instruments of the measuring wall and oscilloscope:} plugged onto a cable or pipe with their back. They carry no
+  current: voltage and pressure are those at the plug; current, power and flow are those of the element behind it,
+  as with a clamp meter. The power factor is $\cos\varphi = |P| / \sum_k U_k I_k$ over all phases. The energy meter adds
+  $P\,\Delta t$ once a second.
+\item \textbf{Oscilloscope:} shows each phase voltage against N, and each current. AC is drawn from the complex values, DC as
+  a running record.
 \item \textbf{Pole:} each conductor is one terminal, joined to the cables at its foot and to its lines.
 \item \textbf{Line} between two poles of at most \SI{32}{} blocks distance: $\ell\,r$ per conductor with $r =
   \SI{0.5}{m\ohm}$ per metre; burns out above \SI{800}{A}.
@@ -661,7 +665,7 @@ heat generator & \SI{24}{V} & \SI{0.5}{\ohm} & lava and fire touching it; water 
 wind turbine & \SI{60}{V} AC & \SI{0.4}{\ohm} & wind: height, open sky, weather, gusts; also sets the frequency\\
 small wind turbine & \SI{24}{V} AC & \SI{0.5}{\ohm} & same\\
 water wheel & \SI{30}{V} AC & \SI{0.4}{\ohm} & water around its lower half; flowing water counts four times as much\\
-hand crank & \SI{12}{V} & \SI{1}{\ohm} & 1 while it runs, \SI{5}{s} per turn, up to \SI{20}{s}\\
+hand crank & \SI{12}{V} & \SI{1}{\ohm} & 1 while it runs, \SI{1.5}{s} after the last turn\\
 generator set & \SI{120}{V} AC & \SI{0.3}{\ohm} & 1 while it is on and has fuel, up to \SI{1200}{s}\\
 \bottomrule
 \end{tabularx}
@@ -671,7 +675,7 @@ Panels in a row add their voltages. A dark panel still lets the current of the o
 
 \subsection{Transformer and inverter}
 Both convert $U_2 = n\,U_1 - r\,I_2$ and $I_1 = n\,I_2$, so the power that goes in comes out, less
-$r I_2^2$. The transformer passes AC only, either way, with $n = 1/10, 1/5, 1/2$ from west to east;
+$r I_2^2$. The transformer passes AC only, either way, with $n = 1/k$ from west to east, where the ratio $k$ is any value from 0.01 to 1000;
 without AC it is open. The inverter makes \SI{50}{Hz} AC of $n = 10$ times the DC voltage, and passes
 power from DC to AC only.
 \begin{center}

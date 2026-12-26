@@ -117,8 +117,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 4,
-                  "y": 102
+                  "x": 22,
+                  "y": 158
                 },
                 "mirror": {
                   "x": false,
@@ -128,8 +128,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 36,
-                  "y": 102
+                  "x": 54,
+                  "y": 158
                 },
                 "mirror": {
                   "x": false,
@@ -181,8 +181,8 @@
             "textureLayout": {
               "back": {
                 "offset": {
-                  "x": 0,
-                  "y": 80
+                  "x": 74,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -193,7 +193,7 @@
               "right": {
                 "offset": {
                   "x": 22,
-                  "y": 80
+                  "y": 136
                 },
                 "mirror": {
                   "x": false,
@@ -204,7 +204,7 @@
               "left": {
                 "offset": {
                   "x": 41,
-                  "y": 80
+                  "y": 136
                 },
                 "mirror": {
                   "x": false,
@@ -215,7 +215,7 @@
               "top": {
                 "offset": {
                   "x": 60,
-                  "y": 80
+                  "y": 136
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +225,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 82,
-                  "y": 80
+                  "x": 0,
+                  "y": 158
                 },
                 "mirror": {
                   "x": false,
@@ -243,6 +243,103 @@
         },
         {
           "id": "4",
+          "name": "Cover_N",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": -8.85
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.50909,
+              "y": 0.50909,
+              "z": 0.56667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 22,
+                "y": 22,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 136
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 78,
+                  "y": 32
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 81,
+                  "y": 32
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 177
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 22,
+                  "y": 177
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
           "name": "Panel_S",
           "position": {
             "x": 0,
@@ -275,336 +372,10 @@
             "visible": true,
             "doubleSided": false,
             "shadingMode": "flat"
-          },
-          "children": [
-            {
-              "id": "5",
-              "name": "Panel_S_Mark",
-              "position": {
-                "x": -7.7,
-                "y": 14.75,
-                "z": 0.2
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0,
-                "w": 1
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 1.06667,
-                  "y": 0.85,
-                  "z": 0.8
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 3,
-                    "y": 2,
-                    "z": 1
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 116,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 119,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "right": {
-                    "offset": {
-                      "x": 126,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "left": {
-                    "offset": {
-                      "x": 127,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 10,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 13,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": false,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "6",
-              "name": "Panel_S_Mark_2",
-              "position": {
-                "x": 7.7,
-                "y": 14.75,
-                "z": 0.2
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0,
-                "w": 1
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 1.06667,
-                  "y": 0.85,
-                  "z": 0.8
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 3,
-                    "y": 2,
-                    "z": 1
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 122,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 125,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "right": {
-                    "offset": {
-                      "x": 6,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "left": {
-                    "offset": {
-                      "x": 7,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 16,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 19,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": false,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "7",
-              "name": "Panel_S_Mark_3",
-              "position": {
-                "x": 0,
-                "y": 0.55,
-                "z": 0.2
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0,
-                "w": 1
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 1.06667,
-                  "y": 0.85,
-                  "z": 0.8
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 3,
-                    "y": 2,
-                    "z": 1
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 0,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 3,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "right": {
-                    "offset": {
-                      "x": 8,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "left": {
-                    "offset": {
-                      "x": 9,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 22,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 25,
-                      "y": 116
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": false,
-                "shadingMode": "flat"
-              }
-            }
-          ]
+          }
         },
         {
-          "id": "8",
+          "id": "6",
           "name": "Dial7",
           "position": {
             "x": -7.7,
@@ -640,12 +411,12 @@
           },
           "children": [
             {
-              "id": "9",
-              "name": "Dial7Case",
+              "id": "7",
+              "name": "Dial7Rim",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 6.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -661,34 +432,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.25
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 122,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 32
+                      "x": 88,
+                      "y": 136
                     },
                     "mirror": {
                       "x": false,
@@ -698,8 +458,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 68,
-                      "y": 102
+                      "x": 84,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -709,8 +469,158 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 72,
-                      "y": 102
+                      "x": 90,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "8",
+              "name": "Dial7Rim_2",
+              "position": {
+                "x": 4.52548,
+                "y": 4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 86,
+                      "y": 158
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 78,
+                      "y": 58
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 84,
+                      "y": 58
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "9",
+              "name": "Dial7Rim_3",
+              "position": {
+                "x": 6.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 88,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 84,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 90,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -727,17 +637,17 @@
             },
             {
               "id": "10",
-              "name": "Dial7Case_2",
+              "name": "Dial7Rim_4",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 4.52548,
+                "y": -4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.25882,
-                "w": 0.96593
+                "z": -0.92388,
+                "w": 0.38268
               },
               "shape": {
                 "type": "box",
@@ -747,34 +657,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.21
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 56
+                      "x": 86,
+                      "y": 158
                     },
                     "mirror": {
                       "x": false,
@@ -784,8 +683,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 76,
-                      "y": 102
+                      "x": 78,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -795,8 +694,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 80,
-                      "y": 102
+                      "x": 84,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -813,17 +712,17 @@
             },
             {
               "id": "11",
-              "name": "Dial7Case_3",
+              "name": "Dial7Rim_5",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": -6.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.5,
-                "w": 0.86603
+                "z": -1,
+                "w": 0
               },
               "shape": {
                 "type": "box",
@@ -833,34 +732,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.17
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 56
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 104,
-                      "y": 80
+                      "x": 88,
+                      "y": 136
                     },
                     "mirror": {
                       "x": false,
@@ -871,7 +759,7 @@
                   "top": {
                     "offset": {
                       "x": 84,
-                      "y": 102
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -881,8 +769,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 88,
-                      "y": 102
+                      "x": 90,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -899,17 +787,17 @@
             },
             {
               "id": "12",
-              "name": "Dial7Case_4",
+              "name": "Dial7Rim_6",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": -4.52548,
+                "y": -4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
+                "z": -0.92388,
+                "w": -0.38268
               },
               "shape": {
                 "type": "box",
@@ -919,34 +807,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.13
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 108,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 112,
-                      "y": 80
+                      "x": 86,
+                      "y": 158
                     },
                     "mirror": {
                       "x": false,
@@ -956,8 +833,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 92,
-                      "y": 102
+                      "x": 78,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -967,8 +844,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 96,
-                      "y": 102
+                      "x": 84,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -985,17 +862,17 @@
             },
             {
               "id": "13",
-              "name": "Dial7Case_5",
+              "name": "Dial7Rim_7",
               "position": {
-                "x": 0,
+                "x": -6.4,
                 "y": 0,
-                "z": 1.25
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.86603,
-                "w": 0.5
+                "z": -0.70711,
+                "w": -0.70711
               },
               "shape": {
                 "type": "box",
@@ -1005,34 +882,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.09
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 116,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 80
+                      "x": 88,
+                      "y": 136
                     },
                     "mirror": {
                       "x": false,
@@ -1042,8 +908,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 100,
-                      "y": 102
+                      "x": 84,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -1053,8 +919,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 104,
-                      "y": 102
+                      "x": 90,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -1071,17 +937,17 @@
             },
             {
               "id": "14",
-              "name": "Dial7Case_6",
+              "name": "Dial7Rim_8",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": -4.52548,
+                "y": 4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.96593,
-                "w": 0.25882
+                "z": -0.38268,
+                "w": -0.92388
               },
               "shape": {
                 "type": "box",
@@ -1091,34 +957,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.05
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 0,
-                      "y": 102
+                      "x": 86,
+                      "y": 158
                     },
                     "mirror": {
                       "x": false,
@@ -1128,8 +983,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 108,
-                      "y": 102
+                      "x": 78,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -1139,8 +994,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 112,
-                      "y": 102
+                      "x": 84,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -1161,7 +1016,7 @@
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -1177,23 +1032,131 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.49167,
-                  "y": 0.49167,
-                  "z": 0.42
+                  "x": 0.49445,
+                  "y": 0.49445,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 24,
-                    "y": 24,
+                    "x": 26,
+                    "y": 26,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 74,
-                      "y": 0
+                      "x": 0,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "16",
+              "name": "Dial7Hub",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.4,
+                  "y": 1.4,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 94,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 95,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 92,
+                      "y": 158
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 93,
+                      "y": 158
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 94,
+                      "y": 158
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 95,
+                      "y": 158
                     },
                     "mirror": {
                       "x": false,
@@ -1211,7 +1174,7 @@
           ]
         },
         {
-          "id": "16",
+          "id": "17",
           "name": "Dial7_2",
           "position": {
             "x": 7.7,
@@ -1247,12 +1210,12 @@
           },
           "children": [
             {
-              "id": "17",
-              "name": "Dial7Case_7",
+              "id": "18",
+              "name": "Dial7Rim_9",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 6.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -1268,34 +1231,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.25
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 122,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 32
+                      "x": 44,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1305,8 +1257,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 68,
-                      "y": 102
+                      "x": 90,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -1316,94 +1268,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 72,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "18",
-              "name": "Dial7Case_8",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.25882,
-                "w": 0.96593
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.21
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 124,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 56
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 76,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 80,
-                      "y": 102
+                      "x": 78,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1420,17 +1286,17 @@
             },
             {
               "id": "19",
-              "name": "Dial7Case_9",
+              "name": "Dial7Rim_10",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 4.52548,
+                "y": 4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.5,
-                "w": 0.86603
+                "z": -0.38268,
+                "w": 0.92388
               },
               "shape": {
                 "type": "box",
@@ -1440,34 +1306,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.17
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 56
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 104,
-                      "y": 80
+                      "x": 50,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1478,7 +1333,7 @@
                   "top": {
                     "offset": {
                       "x": 84,
-                      "y": 102
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1488,8 +1343,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 88,
-                      "y": 102
+                      "x": 90,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1506,16 +1361,16 @@
             },
             {
               "id": "20",
-              "name": "Dial7Case_10",
+              "name": "Dial7Rim_11",
               "position": {
-                "x": 0,
+                "x": 6.4,
                 "y": 0,
-                "z": 1.25
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
+                "z": -0.70711,
                 "w": 0.70711
               },
               "shape": {
@@ -1526,34 +1381,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.13
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 108,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 112,
-                      "y": 80
+                      "x": 44,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1563,8 +1407,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 92,
-                      "y": 102
+                      "x": 90,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -1574,8 +1418,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 96,
-                      "y": 102
+                      "x": 78,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1592,17 +1436,17 @@
             },
             {
               "id": "21",
-              "name": "Dial7Case_11",
+              "name": "Dial7Rim_12",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 4.52548,
+                "y": -4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.86603,
-                "w": 0.5
+                "z": -0.92388,
+                "w": 0.38268
               },
               "shape": {
                 "type": "box",
@@ -1612,34 +1456,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.09
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 116,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 80
+                      "x": 50,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1649,8 +1482,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 100,
-                      "y": 102
+                      "x": 84,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1660,8 +1493,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 104,
-                      "y": 102
+                      "x": 90,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1678,17 +1511,17 @@
             },
             {
               "id": "22",
-              "name": "Dial7Case_12",
+              "name": "Dial7Rim_13",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": -6.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.96593,
-                "w": 0.25882
+                "z": -1,
+                "w": 0
               },
               "shape": {
                 "type": "box",
@@ -1698,34 +1531,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.05
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 0,
-                      "y": 102
+                      "x": 44,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1735,8 +1557,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 108,
-                      "y": 102
+                      "x": 90,
+                      "y": 58
                     },
                     "mirror": {
                       "x": false,
@@ -1746,8 +1568,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 112,
-                      "y": 102
+                      "x": 78,
+                      "y": 84
                     },
                     "mirror": {
                       "x": false,
@@ -1764,11 +1586,236 @@
             },
             {
               "id": "23",
+              "name": "Dial7Rim_14",
+              "position": {
+                "x": -4.52548,
+                "y": -4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": -0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 50,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 84,
+                      "y": 84
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 90,
+                      "y": 84
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "24",
+              "name": "Dial7Rim_15",
+              "position": {
+                "x": -6.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 44,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 90,
+                      "y": 58
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 78,
+                      "y": 84
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "25",
+              "name": "Dial7Rim_16",
+              "position": {
+                "x": -4.52548,
+                "y": 4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 50,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 84,
+                      "y": 84
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 90,
+                      "y": 84
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "26",
               "name": "Dial7Face_2",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -1784,23 +1831,131 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.49167,
-                  "y": 0.49167,
-                  "z": 0.42
+                  "x": 0.49445,
+                  "y": 0.49445,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 24,
-                    "y": 24,
+                    "x": 26,
+                    "y": 26,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 98,
-                      "y": 0
+                      "x": 26,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "27",
+              "name": "Dial7Hub_2",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.4,
+                  "y": 1.4,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 68,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 69,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 70,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 71,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 72,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 73,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1818,11 +1973,11 @@
           ]
         },
         {
-          "id": "24",
+          "id": "28",
           "name": "Dial7_3",
           "position": {
             "x": 0,
-            "y": 9,
+            "y": 8.8,
             "z": 15.4
           },
           "orientation": {
@@ -1854,12 +2009,12 @@
           },
           "children": [
             {
-              "id": "25",
-              "name": "Dial7Case_13",
+              "id": "29",
+              "name": "Dial7Rim_17",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 6.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -1875,34 +2030,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.25
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 122,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 32
+                      "x": 56,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -1912,8 +2056,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 68,
-                      "y": 102
+                      "x": 78,
+                      "y": 110
                     },
                     "mirror": {
                       "x": false,
@@ -1922,353 +2066,9 @@
                     "angle": 0
                   },
                   "bottom": {
-                    "offset": {
-                      "x": 72,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "26",
-              "name": "Dial7Case_14",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.25882,
-                "w": 0.96593
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.21
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 124,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 56
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 76,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 80,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "27",
-              "name": "Dial7Case_15",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.5,
-                "w": 0.86603
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.17
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 124,
-                      "y": 56
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 104,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
                     "offset": {
                       "x": 84,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 88,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "28",
-              "name": "Dial7Case_16",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.13
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 108,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 112,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 92,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 96,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "29",
-              "name": "Dial7Case_17",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.86603,
-                "w": 0.5
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.09
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 116,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 120,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 100,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 104,
-                      "y": 102
+                      "y": 110
                     },
                     "mirror": {
                       "x": false,
@@ -2285,17 +2085,17 @@
             },
             {
               "id": "30",
-              "name": "Dial7Case_18",
+              "name": "Dial7Rim_18",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 4.52548,
+                "y": 4.52548,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.96593,
-                "w": 0.25882
+                "z": -0.38268,
+                "w": 0.92388
               },
               "shape": {
                 "type": "box",
@@ -2305,34 +2105,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.93782,
-                  "y": 1,
-                  "z": 1.05
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 4,
-                    "y": 14,
-                    "z": 2
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 124,
-                      "y": 80
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 0,
-                      "y": 102
+                      "x": 62,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,
@@ -2342,8 +2131,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 108,
-                      "y": 102
+                      "x": 90,
+                      "y": 110
                     },
                     "mirror": {
                       "x": false,
@@ -2353,8 +2142,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 112,
-                      "y": 102
+                      "x": 82,
+                      "y": 136
                     },
                     "mirror": {
                       "x": false,
@@ -2371,11 +2160,461 @@
             },
             {
               "id": "31",
+              "name": "Dial7Rim_19",
+              "position": {
+                "x": 6.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 56,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 78,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 84,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "32",
+              "name": "Dial7Rim_20",
+              "position": {
+                "x": 4.52548,
+                "y": -4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": 0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 62,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 90,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 82,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "33",
+              "name": "Dial7Rim_21",
+              "position": {
+                "x": 0,
+                "y": -6.4,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -1,
+                "w": 0
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 56,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 78,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 84,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "34",
+              "name": "Dial7Rim_22",
+              "position": {
+                "x": -4.52548,
+                "y": -4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": -0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 62,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 90,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 82,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "35",
+              "name": "Dial7Rim_23",
+              "position": {
+                "x": -6.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 56,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 78,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 84,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "36",
+              "name": "Dial7Rim_24",
+              "position": {
+                "x": -4.52548,
+                "y": 4.52548,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.9665,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 6,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 62,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 90,
+                      "y": 110
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 82,
+                      "y": 136
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "37",
               "name": "Dial7Face_3",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -2391,23 +2630,131 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.49167,
-                  "y": 0.49167,
-                  "z": 0.42
+                  "x": 0.49445,
+                  "y": 0.49445,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 24,
-                    "y": 24,
+                    "x": 26,
+                    "y": 26,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 0,
+                      "x": 52,
                       "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "38",
+              "name": "Dial7Hub_3",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.4,
+                  "y": 1.4,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 74,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 75,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 76,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 77,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 78,
+                      "y": 177
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 79,
+                      "y": 177
                     },
                     "mirror": {
                       "x": false,

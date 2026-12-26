@@ -868,6 +868,7 @@ class Sfx:
     layer_volume: float | None = None         # layer Volume (dB); default -10 for loops, -4 otherwise
     design: str = ""
     steps: bool = False                       # one event per semitone, id + _00 .. _24 (see step_json)
+    tones: bool = False                       # nothing but steady tones: needs encode_tones
 
     def __post_init__(self) -> None:
         if self.layer_volume is None:
@@ -890,7 +891,7 @@ SOUNDS: list[Sfx] = [
     Sfx("SFX_HyTech_High_Voltage_Loop", ["High_Voltage_Loop"], make_high_voltage, True,
         -35.0, 3, 14, 3, layer_volume=2.0, design="thin 100 Hz buzz with a faint crackle"),
     Sfx("SFX_HyTech_Transformer_Loop", ["Transformer_Loop"], make_transformer, True,
-        -33.0, 3, 14, 3, layer_volume=0.0, design="iron core: 100 Hz with its harmonics, strongest at 100 and 300 Hz, slowly swelling"),
+        -33.0, 3, 14, 3, layer_volume=0.0, tones=True, design="iron core: 100 Hz with its harmonics, strongest at 100 and 300 Hz, slowly swelling"),
     Sfx("SFX_HyTech_Pump_Loop", ["Pump_Loop"], make_pump, True,
         -40.0, 3, 14, 6, pitch=(-1.0, 1.0), min_volume=-1.0,
         design="3.5 Hz piston thumps with valve clacks, water surges and bubbles"),
@@ -1044,6 +1045,7 @@ def main() -> int:
     ap.add_argument("--wav-dir", default=os.path.join(ROOT, "build", "sounds-wav"),
                     help="scratch folder for the WAVs (default: build/sounds-wav)")
     ap.add_argument("--json", action="store_true", help="also (over)write the SoundEvent JSON files")
+    ap.add_argument("--events", action="store_true", help="only write the SoundEvent JSON files, leave the OGGs alone (enough when only layer_volume and target moved together)")
     ap.add_argument("--only", nargs="*", help="only these OGG base names or event ids")
     args = ap.parse_args()
 
@@ -1053,7 +1055,7 @@ def main() -> int:
     for s in SOUNDS:
         if args.only and s.id not in args.only and not set(s.files) & set(args.only):
             continue
-        for name in s.files:
+        for name in () if args.events else s.files:
             rng = np.random.default_rng(seed_of(name))
             x = np.asarray(s.make(rng), dtype=np.float64)
             if s.loop and len(x) != round(s.loop_len * SR):
@@ -1071,14 +1073,14 @@ def main() -> int:
                 extra = f"  wrap jump {jump:.2f} burst {burst_ratio:.2f}"
             wav = os.path.join(args.wav_dir, name + ".wav")
             ogg = os.path.join(OGG_DIR, name + ".ogg")
-            if s.steps:
+            if s.steps or s.tones:
                 extra += f"  click {encode_tones(x, wav, ogg):.0f} dB"
             else:
                 wavfile.write(wav, SR, x.astype(np.float32))
                 encode(wav, ogg)
             print(f"{name:24s} {len(x) / SR:5.2f} s  file {loudness(x, s.loop):6.1f} LUFS"
                   f"  peak {peak_db:5.1f} dBFS  -> event {s.target:5.1f} LUFS{extra}{flag}")
-        if args.json:
+        if args.json or args.events:
             os.makedirs(JSON_DIR, exist_ok=True)
             with open(os.path.join(JSON_DIR, s.id + ".json"), "w", encoding="utf-8", newline="\n") as fh:
                 json.dump(event_json(s), fh, indent=2)

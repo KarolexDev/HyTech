@@ -117,8 +117,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 23,
-                  "y": 70
+                  "x": 17,
+                  "y": 73
                 },
                 "mirror": {
                   "x": false,
@@ -128,8 +128,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 55,
-                  "y": 70
+                  "x": 49,
+                  "y": 73
                 },
                 "mirror": {
                   "x": false,
@@ -192,7 +192,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 0,
+                  "x": 22,
                   "y": 32
                 },
                 "mirror": {
@@ -203,7 +203,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 19,
+                  "x": 41,
                   "y": 32
                 },
                 "mirror": {
@@ -214,7 +214,7 @@
               },
               "top": {
                 "offset": {
-                  "x": 38,
+                  "x": 66,
                   "y": 32
                 },
                 "mirror": {
@@ -225,8 +225,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 60,
-                  "y": 32
+                  "x": 0,
+                  "y": 54
                 },
                 "mirror": {
                   "x": false,
@@ -243,6 +243,103 @@
         },
         {
           "id": "4",
+          "name": "Cover_N",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": -8.85
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.50909,
+              "y": 0.50909,
+              "z": 0.56667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 22,
+                "y": 22,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "back": {
+                "offset": {
+                  "x": 0,
+                  "y": 32
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 60,
+                  "y": 32
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 63,
+                  "y": 32
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 0,
+                  "y": 90
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 22,
+                  "y": 90
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
           "name": "Panel_S",
           "position": {
             "x": 0,
@@ -275,113 +372,14 @@
             "visible": true,
             "doubleSided": false,
             "shadingMode": "flat"
-          },
-          "children": [
-            {
-              "id": "5",
-              "name": "Panel_S_Plate",
-              "position": {
-                "x": 0,
-                "y": 4.6,
-                "z": 0.025
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0,
-                "w": 1
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.5,
-                  "y": 0.5,
-                  "z": 0.65
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 19,
-                    "y": 9,
-                    "z": 1
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 0,
-                      "y": 70
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "right": {
-                    "offset": {
-                      "x": 94,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "left": {
-                    "offset": {
-                      "x": 95,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 24,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 43,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": false,
-                "shadingMode": "flat"
-              }
-            }
-          ]
+          }
         },
         {
           "id": "6",
-          "name": "Dial4.6",
+          "name": "Dial5",
           "position": {
-            "x": 10.6,
-            "y": 21,
+            "x": 10.4,
+            "y": 23.4,
             "z": 15.4
           },
           "orientation": {
@@ -414,11 +412,11 @@
           "children": [
             {
               "id": "7",
-              "name": "Dial4.6Case",
+              "name": "Dial5Rim",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -434,34 +432,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.25
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 82,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 86,
-                      "y": 32
+                      "x": 52,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -471,8 +458,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 87,
-                      "y": 70
+                      "x": 88,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -482,8 +469,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 91,
-                      "y": 70
+                      "x": 92,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -500,16 +487,16 @@
             },
             {
               "id": "8",
-              "name": "Dial4.6Case_2",
+              "name": "Dial5Rim_2",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 3.11127,
+                "y": 3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.38268,
+                "z": -0.38268,
                 "w": 0.92388
               },
               "shape": {
@@ -520,34 +507,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.21
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 90,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 80,
-                      "y": 54
+                      "x": 56,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -557,8 +533,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 0,
-                      "y": 79
+                      "x": 90,
+                      "y": 54
                     },
                     "mirror": {
                       "x": false,
@@ -568,8 +544,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 4,
-                      "y": 79
+                      "x": 81,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -586,16 +562,16 @@
             },
             {
               "id": "9",
-              "name": "Dial4.6Case_3",
+              "name": "Dial5Rim_3",
               "position": {
-                "x": 0,
+                "x": 4.4,
                 "y": 0,
-                "z": 1.25
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
+                "z": -0.70711,
                 "w": 0.70711
               },
               "shape": {
@@ -606,34 +582,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.17
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 84,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 88,
-                      "y": 54
+                      "x": 52,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -643,8 +608,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 8,
-                      "y": 79
+                      "x": 88,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -654,8 +619,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 12,
-                      "y": 79
+                      "x": 92,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -672,16 +637,16 @@
             },
             {
               "id": "10",
-              "name": "Dial4.6Case_4",
+              "name": "Dial5Rim_4",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.92388,
+                "z": -0.92388,
                 "w": 0.38268
               },
               "shape": {
@@ -692,34 +657,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.13
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 92,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 19,
-                      "y": 70
+                      "x": 56,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -729,8 +683,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 16,
-                      "y": 79
+                      "x": 90,
+                      "y": 54
                     },
                     "mirror": {
                       "x": false,
@@ -740,8 +694,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 20,
-                      "y": 79
+                      "x": 81,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -758,17 +712,17 @@
             },
             {
               "id": "11",
-              "name": "Dial4.6Face",
+              "name": "Dial5Rim_5",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 2.41
+                "y": -4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0,
-                "w": 1
+                "z": -1,
+                "w": 0
               },
               "shape": {
                 "type": "box",
@@ -778,23 +732,45 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.4875,
-                  "y": 0.4875,
-                  "z": 0.42
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 16,
-                    "y": 16,
-                    "z": 1
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 0,
-                      "y": 54
+                      "x": 52,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 88,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 92,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -805,61 +781,23 @@
                 },
                 "unwrapMode": "custom",
                 "visible": true,
-                "doubleSided": false,
+                "doubleSided": true,
                 "shadingMode": "flat"
               }
-            }
-          ]
-        },
-        {
-          "id": "12",
-          "name": "Dial4.6_2",
-          "position": {
-            "x": 5.3,
-            "y": 12.4,
-            "z": 15.4
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
             },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false
-            },
-            "textureLayout": {},
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          },
-          "children": [
             {
-              "id": "13",
-              "name": "Dial4.6Case_5",
+              "id": "12",
+              "name": "Dial5Rim_6",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": -3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0,
-                "w": 1
+                "z": -0.92388,
+                "w": -0.38268
               },
               "shape": {
                 "type": "box",
@@ -869,34 +807,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.25
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 82,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 86,
-                      "y": 32
+                      "x": 56,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -906,8 +833,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 87,
-                      "y": 70
+                      "x": 90,
+                      "y": 54
                     },
                     "mirror": {
                       "x": false,
@@ -917,8 +844,83 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 91,
-                      "y": 70
+                      "x": 81,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "13",
+              "name": "Dial5Rim_7",
+              "position": {
+                "x": -4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 52,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 88,
+                      "y": 32
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 92,
+                      "y": 32
                     },
                     "mirror": {
                       "x": false,
@@ -935,17 +937,17 @@
             },
             {
               "id": "14",
-              "name": "Dial4.6Case_6",
+              "name": "Dial5Rim_8",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": -3.11127,
+                "y": 3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.38268,
-                "w": 0.92388
+                "z": -0.38268,
+                "w": -0.92388
               },
               "shape": {
                 "type": "box",
@@ -955,34 +957,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.21
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 90,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 80,
-                      "y": 54
+                      "x": 56,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -992,8 +983,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 0,
-                      "y": 79
+                      "x": 90,
+                      "y": 54
                     },
                     "mirror": {
                       "x": false,
@@ -1003,8 +994,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 4,
-                      "y": 79
+                      "x": 81,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1021,183 +1012,11 @@
             },
             {
               "id": "15",
-              "name": "Dial4.6Case_7",
+              "name": "Dial5Face",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.17
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 9,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 84,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 88,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 8,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 12,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "16",
-              "name": "Dial4.6Case_8",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.92388,
-                "w": 0.38268
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.13
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 9,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 92,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 19,
-                      "y": 70
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 16,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 20,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "17",
-              "name": "Dial4.6Face_2",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -1213,23 +1032,131 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.4875,
-                  "y": 0.4875,
-                  "z": 0.42
+                  "x": 0.50154,
+                  "y": 0.50154,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 16,
-                    "y": 16,
+                    "x": 17,
+                    "y": 17,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 16,
+                      "x": 22,
                       "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "16",
+              "name": "Dial5Hub",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 94,
+                      "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 95,
+                      "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 93,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 94,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 95,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 68,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1247,11 +1174,11 @@
           ]
         },
         {
-          "id": "18",
-          "name": "Dial4.6_3",
+          "id": "17",
+          "name": "Dial5_2",
           "position": {
-            "x": 0,
-            "y": 21,
+            "x": 5.4,
+            "y": 14,
             "z": 15.4
           },
           "orientation": {
@@ -1283,12 +1210,12 @@
           },
           "children": [
             {
-              "id": "19",
-              "name": "Dial4.6Case_9",
+              "id": "18",
+              "name": "Dial5Rim_9",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -1304,34 +1231,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.25
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 82,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 86,
-                      "y": 32
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1341,8 +1257,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 87,
-                      "y": 70
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1352,8 +1268,83 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 91,
-                      "y": 70
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "19",
+              "name": "Dial5Rim_10",
+              "position": {
+                "x": 3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1370,17 +1361,17 @@
             },
             {
               "id": "20",
-              "name": "Dial4.6Case_10",
+              "name": "Dial5Rim_11",
               "position": {
-                "x": 0,
+                "x": 4.4,
                 "y": 0,
-                "z": 1.25
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.38268,
-                "w": 0.92388
+                "z": -0.70711,
+                "w": 0.70711
               },
               "shape": {
                 "type": "box",
@@ -1390,34 +1381,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.21
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 90,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 80,
-                      "y": 54
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1427,8 +1407,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 0,
-                      "y": 79
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1438,8 +1418,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 4,
-                      "y": 79
+                      "x": 89,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1456,17 +1436,17 @@
             },
             {
               "id": "21",
-              "name": "Dial4.6Case_11",
+              "name": "Dial5Rim_12",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
+                "z": -0.92388,
+                "w": 0.38268
               },
               "shape": {
                 "type": "box",
@@ -1476,34 +1456,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.17
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 84,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 88,
-                      "y": 54
+                      "x": 64,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1513,8 +1482,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 8,
-                      "y": 79
+                      "x": 44,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1524,8 +1493,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 12,
-                      "y": 79
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1542,17 +1511,17 @@
             },
             {
               "id": "22",
-              "name": "Dial4.6Case_12",
+              "name": "Dial5Rim_13",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": -4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.92388,
-                "w": 0.38268
+                "z": -1,
+                "w": 0
               },
               "shape": {
                 "type": "box",
@@ -1562,34 +1531,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.13
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 92,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 19,
-                      "y": 70
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1599,8 +1557,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 16,
-                      "y": 79
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1610,8 +1568,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 20,
-                      "y": 79
+                      "x": 89,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1628,17 +1586,17 @@
             },
             {
               "id": "23",
-              "name": "Dial4.6Face_3",
+              "name": "Dial5Rim_14",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 2.41
+                "x": -3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0,
-                "w": 1
+                "z": -0.92388,
+                "w": -0.38268
               },
               "shape": {
                 "type": "box",
@@ -1648,23 +1606,45 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.4875,
-                  "y": 0.4875,
-                  "z": 0.42
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 16,
-                    "y": 16,
-                    "z": 1
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 32,
-                      "y": 54
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1675,61 +1655,23 @@
                 },
                 "unwrapMode": "custom",
                 "visible": true,
-                "doubleSided": false,
+                "doubleSided": true,
                 "shadingMode": "flat"
               }
-            }
-          ]
-        },
-        {
-          "id": "24",
-          "name": "Dial4.6_4",
-          "position": {
-            "x": -5.3,
-            "y": 12.4,
-            "z": 15.4
-          },
-          "orientation": {
-            "x": 0,
-            "y": 0,
-            "z": 0,
-            "w": 1
-          },
-          "shape": {
-            "type": "none",
-            "offset": {
-              "x": 0,
-              "y": 0,
-              "z": 0
             },
-            "stretch": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "settings": {
-              "isPiece": false
-            },
-            "textureLayout": {},
-            "unwrapMode": "custom",
-            "visible": true,
-            "doubleSided": false,
-            "shadingMode": "flat"
-          },
-          "children": [
             {
-              "id": "25",
-              "name": "Dial4.6Case_13",
+              "id": "24",
+              "name": "Dial5Rim_15",
               "position": {
-                "x": 0,
+                "x": -4.4,
                 "y": 0,
-                "z": 1.25
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0,
-                "w": 1
+                "z": -0.70711,
+                "w": -0.70711
               },
               "shape": {
                 "type": "box",
@@ -1739,34 +1681,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.25
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 82,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 86,
-                      "y": 32
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1776,8 +1707,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 87,
-                      "y": 70
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -1787,8 +1718,83 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 91,
-                      "y": 70
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "25",
+              "name": "Dial5Rim_16",
+              "position": {
+                "x": -3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -1805,269 +1811,11 @@
             },
             {
               "id": "26",
-              "name": "Dial4.6Case_14",
+              "name": "Dial5Face_2",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.38268,
-                "w": 0.92388
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.21
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 9,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 90,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 80,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 0,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 4,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "27",
-              "name": "Dial4.6Case_15",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.17
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 9,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 84,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 88,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 8,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 12,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "28",
-              "name": "Dial4.6Case_16",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.92388,
-                "w": 0.38268
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.13
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 4,
-                    "y": 9,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 92,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 19,
-                      "y": 70
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 16,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 20,
-                      "y": 79
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "29",
-              "name": "Dial4.6Face_4",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -2083,23 +1831,131 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.4875,
-                  "y": 0.4875,
-                  "z": 0.42
+                  "x": 0.50154,
+                  "y": 0.50154,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 16,
-                    "y": 16,
+                    "x": 17,
+                    "y": 17,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 48,
+                      "x": 39,
                       "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "27",
+              "name": "Dial5Hub_2",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 69,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 70,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 71,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 72,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 73,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 74,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2117,11 +1973,11 @@
           ]
         },
         {
-          "id": "30",
-          "name": "Dial4.6_5",
+          "id": "28",
+          "name": "Dial5_3",
           "position": {
-            "x": -10.6,
-            "y": 21,
+            "x": 0,
+            "y": 23.4,
             "z": 15.4
           },
           "orientation": {
@@ -2153,12 +2009,12 @@
           },
           "children": [
             {
-              "id": "31",
-              "name": "Dial4.6Case_17",
+              "id": "29",
+              "name": "Dial5Rim_17",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
@@ -2174,34 +2030,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.25
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 82,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 86,
-                      "y": 32
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2211,8 +2056,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 87,
-                      "y": 70
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -2222,8 +2067,158 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 91,
-                      "y": 70
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "30",
+              "name": "Dial5Rim_18",
+              "position": {
+                "x": 3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "31",
+              "name": "Dial5Rim_19",
+              "position": {
+                "x": 4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -2240,17 +2235,17 @@
             },
             {
               "id": "32",
-              "name": "Dial4.6Case_18",
+              "name": "Dial5Rim_20",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.38268,
-                "w": 0.92388
+                "z": -0.92388,
+                "w": 0.38268
               },
               "shape": {
                 "type": "box",
@@ -2260,34 +2255,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.21
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 90,
-                      "y": 32
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 80,
-                      "y": 54
+                      "x": 64,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2297,8 +2281,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 0,
-                      "y": 79
+                      "x": 44,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2308,8 +2292,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 4,
-                      "y": 79
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2326,17 +2310,17 @@
             },
             {
               "id": "33",
-              "name": "Dial4.6Case_19",
+              "name": "Dial5Rim_21",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": -4.4,
+                "z": 1.65
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
+                "z": -1,
+                "w": 0
               },
               "shape": {
                 "type": "box",
@@ -2346,34 +2330,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.17
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 84,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 88,
-                      "y": 54
+                      "x": 60,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2383,8 +2356,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 8,
-                      "y": 79
+                      "x": 85,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -2394,8 +2367,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 12,
-                      "y": 79
+                      "x": 89,
+                      "y": 73
                     },
                     "mirror": {
                       "x": false,
@@ -2412,17 +2385,17 @@
             },
             {
               "id": "34",
-              "name": "Dial4.6Case_20",
+              "name": "Dial5Rim_22",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": -3.11127,
+                "y": -3.11127,
+                "z": 1.64
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.92388,
-                "w": 0.38268
+                "z": -0.92388,
+                "w": -0.38268
               },
               "shape": {
                 "type": "box",
@@ -2432,34 +2405,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.95269,
-                  "y": 1.02222,
-                  "z": 1.13
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 4,
-                    "y": 9,
-                    "z": 2
+                    "y": 1,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 92,
-                      "y": 54
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 19,
-                      "y": 70
+                      "x": 64,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2469,8 +2431,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 16,
-                      "y": 79
+                      "x": 44,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2480,8 +2442,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 20,
-                      "y": 79
+                      "x": 48,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,
@@ -2498,11 +2460,161 @@
             },
             {
               "id": "35",
-              "name": "Dial4.6Face_5",
+              "name": "Dial5Rim_23",
+              "position": {
+                "x": -4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "36",
+              "name": "Dial5Rim_24",
+              "position": {
+                "x": -3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "37",
+              "name": "Dial5Face_3",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -2518,23 +2630,1729 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.4875,
-                  "y": 0.4875,
-                  "z": 0.42
+                  "x": 0.50154,
+                  "y": 0.50154,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 16,
-                    "y": 16,
+                    "x": 17,
+                    "y": 17,
                     "z": 1
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 64,
+                      "x": 56,
                       "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "38",
+              "name": "Dial5Hub_3",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 69,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 70,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 71,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 72,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 73,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 74,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            }
+          ]
+        },
+        {
+          "id": "39",
+          "name": "Dial5_4",
+          "position": {
+            "x": -5.4,
+            "y": 14,
+            "z": 15.4
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          },
+          "children": [
+            {
+              "id": "40",
+              "name": "Dial5Rim_25",
+              "position": {
+                "x": 0,
+                "y": 4.4,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "41",
+              "name": "Dial5Rim_26",
+              "position": {
+                "x": 3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "42",
+              "name": "Dial5Rim_27",
+              "position": {
+                "x": 4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "43",
+              "name": "Dial5Rim_28",
+              "position": {
+                "x": 3.11127,
+                "y": -3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": 0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "44",
+              "name": "Dial5Rim_29",
+              "position": {
+                "x": 0,
+                "y": -4.4,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -1,
+                "w": 0
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "45",
+              "name": "Dial5Rim_30",
+              "position": {
+                "x": -3.11127,
+                "y": -3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": -0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "46",
+              "name": "Dial5Rim_31",
+              "position": {
+                "x": -4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "47",
+              "name": "Dial5Rim_32",
+              "position": {
+                "x": -3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "48",
+              "name": "Dial5Face_4",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 2.35
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.50154,
+                  "y": 0.50154,
+                  "z": 0.5
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 17,
+                    "y": 17,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 73,
+                      "y": 54
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "49",
+              "name": "Dial5Hub_4",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 69,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 70,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 71,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 72,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 73,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 74,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            }
+          ]
+        },
+        {
+          "id": "50",
+          "name": "Dial5_5",
+          "position": {
+            "x": -10.4,
+            "y": 23.4,
+            "z": 15.4
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "none",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false
+            },
+            "textureLayout": {},
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          },
+          "children": [
+            {
+              "id": "51",
+              "name": "Dial5Rim_33",
+              "position": {
+                "x": 0,
+                "y": 4.4,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "52",
+              "name": "Dial5Rim_34",
+              "position": {
+                "x": 3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": 0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "53",
+              "name": "Dial5Rim_35",
+              "position": {
+                "x": 4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": 0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "54",
+              "name": "Dial5Rim_36",
+              "position": {
+                "x": 3.11127,
+                "y": -3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": 0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "55",
+              "name": "Dial5Rim_37",
+              "position": {
+                "x": 0,
+                "y": -4.4,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -1,
+                "w": 0
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "56",
+              "name": "Dial5Rim_38",
+              "position": {
+                "x": -3.11127,
+                "y": -3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.92388,
+                "w": -0.38268
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "57",
+              "name": "Dial5Rim_39",
+              "position": {
+                "x": -4.4,
+                "y": 0,
+                "z": 1.65
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.1
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 60,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 85,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 89,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "58",
+              "name": "Dial5Rim_40",
+              "position": {
+                "x": -3.11127,
+                "y": 3.11127,
+                "z": 1.64
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.38268,
+                "w": -0.92388
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.03553,
+                  "y": 1.2,
+                  "z": 1.07333
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 4,
+                    "y": 1,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 64,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 44,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 48,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "59",
+              "name": "Dial5Face_5",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 2.35
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.50154,
+                  "y": 0.50154,
+                  "z": 0.5
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 17,
+                    "y": 17,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 0,
+                      "y": 73
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "60",
+              "name": "Dial5Hub_5",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.15
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1,
+                  "y": 1,
+                  "z": 1.3
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 1,
+                    "y": 1,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 69,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 70,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 71,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 72,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 73,
+                      "y": 90
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 74,
+                      "y": 90
                     },
                     "mirror": {
                       "x": false,

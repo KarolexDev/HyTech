@@ -74,7 +74,7 @@
               "front": {
                 "offset": {
                   "x": 0,
-                  "y": 45
+                  "y": 98
                 },
                 "mirror": {
                   "x": false,
@@ -85,7 +85,7 @@
               "back": {
                 "offset": {
                   "x": 32,
-                  "y": 45
+                  "y": 98
                 },
                 "mirror": {
                   "x": false,
@@ -95,7 +95,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 45,
+                  "x": 98,
                   "y": 0
                 },
                 "mirror": {
@@ -106,7 +106,7 @@
               },
               "left": {
                 "offset": {
-                  "x": 50,
+                  "x": 103,
                   "y": 0
                 },
                 "mirror": {
@@ -117,8 +117,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 0,
-                  "y": 149
+                  "x": 22,
+                  "y": 130
                 },
                 "mirror": {
                   "x": false,
@@ -128,8 +128,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 32,
-                  "y": 149
+                  "x": 54,
+                  "y": 130
                 },
                 "mirror": {
                   "x": false,
@@ -181,8 +181,8 @@
             "textureLayout": {
               "back": {
                 "offset": {
-                  "x": 14,
-                  "y": 102
+                  "x": 98,
+                  "y": 49
                 },
                 "mirror": {
                   "x": false,
@@ -192,8 +192,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 36,
-                  "y": 102
+                  "x": 108,
+                  "y": 0
                 },
                 "mirror": {
                   "x": false,
@@ -203,8 +203,8 @@
               },
               "left": {
                 "offset": {
-                  "x": 0,
-                  "y": 127
+                  "x": 86,
+                  "y": 98
                 },
                 "mirror": {
                   "x": false,
@@ -214,8 +214,8 @@
               },
               "top": {
                 "offset": {
-                  "x": 19,
-                  "y": 127
+                  "x": 105,
+                  "y": 98
                 },
                 "mirror": {
                   "x": false,
@@ -225,8 +225,8 @@
               },
               "bottom": {
                 "offset": {
-                  "x": 41,
-                  "y": 127
+                  "x": 0,
+                  "y": 130
                 },
                 "mirror": {
                   "x": false,
@@ -243,6 +243,103 @@
         },
         {
           "id": "4",
+          "name": "Cover_N",
+          "position": {
+            "x": 0,
+            "y": 16,
+            "z": -8.85
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.50909,
+              "y": 0.50909,
+              "z": 0.56667
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 22,
+                "y": 22,
+                "z": 3
+              }
+            },
+            "textureLayout": {
+              "back": {
+                "offset": {
+                  "x": 64,
+                  "y": 98
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 120,
+                  "y": 49
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 123,
+                  "y": 49
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 86,
+                  "y": 130
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 0,
+                  "y": 149
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "5",
           "name": "Panel_S",
           "position": {
             "x": 0,
@@ -278,11 +375,11 @@
           }
         },
         {
-          "id": "5",
-          "name": "Dial12.4",
+          "id": "6",
+          "name": "Dial13.4",
           "position": {
             "x": 0,
-            "y": 17.2,
+            "y": 16,
             "z": 15.4
           },
           "orientation": {
@@ -314,12 +411,12 @@
           },
           "children": [
             {
-              "id": "6",
-              "name": "Dial12.4Case",
+              "id": "7",
+              "name": "Dial13.4Rim",
               "position": {
                 "x": 0,
-                "y": 0,
-                "z": 1.25
+                "y": 12.529,
+                "z": 1.719
               },
               "orientation": {
                 "x": 0,
@@ -335,34 +432,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.25
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 7,
-                    "y": 25,
-                    "z": 2
+                    "y": 2,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 55,
-                      "y": 0
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 0,
-                      "y": 77
+                      "x": 36,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -372,8 +458,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 55,
-                      "y": 102
+                      "x": 108,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -383,94 +469,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 0,
-                      "y": 154
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  }
-                },
-                "unwrapMode": "custom",
-                "visible": true,
-                "doubleSided": true,
-                "shadingMode": "flat"
-              }
-            },
-            {
-              "id": "7",
-              "name": "Dial12.4Case_2",
-              "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
-              },
-              "orientation": {
-                "x": 0,
-                "y": 0,
-                "z": 0.25882,
-                "w": 0.96593
-              },
-              "shape": {
-                "type": "box",
-                "offset": {
-                  "x": 0,
-                  "y": 0,
-                  "z": 0
-                },
-                "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.21
-                },
-                "settings": {
-                  "isPiece": false,
-                  "size": {
-                    "x": 7,
-                    "y": 25,
-                    "z": 2
-                  }
-                },
-                "textureLayout": {
-                  "front": {
-                    "offset": {
-                      "x": 7,
-                      "y": 77
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 14,
-                      "y": 77
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "top": {
-                    "offset": {
-                      "x": 7,
-                      "y": 154
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "bottom": {
-                    "offset": {
-                      "x": 14,
-                      "y": 154
+                      "x": 115,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -487,17 +487,17 @@
             },
             {
               "id": "8",
-              "name": "Dial12.4Case_3",
+              "name": "Dial13.4Rim_2",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 6.2645,
+                "y": 10.85043,
+                "z": 1.709
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.5,
-                "w": 0.86603
+                "z": -0.25882,
+                "w": 0.96593
               },
               "shape": {
                 "type": "box",
@@ -507,34 +507,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.17
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 7,
-                    "y": 25,
-                    "z": 2
+                    "y": 2,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 21,
-                      "y": 77
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 28,
-                      "y": 77
+                      "x": 43,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -544,8 +533,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 21,
-                      "y": 154
+                      "x": 22,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -555,8 +544,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 28,
-                      "y": 154
+                      "x": 29,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -573,17 +562,17 @@
             },
             {
               "id": "9",
-              "name": "Dial12.4Case_4",
+              "name": "Dial13.4Rim_3",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 10.85043,
+                "y": 6.2645,
+                "z": 1.719
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.70711,
-                "w": 0.70711
+                "z": -0.5,
+                "w": 0.86603
               },
               "shape": {
                 "type": "box",
@@ -593,34 +582,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.13
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 7,
-                    "y": 25,
-                    "z": 2
+                    "y": 2,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 35,
-                      "y": 77
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 42,
-                      "y": 77
+                      "x": 36,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -630,8 +608,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 35,
-                      "y": 154
+                      "x": 108,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -641,8 +619,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 42,
-                      "y": 154
+                      "x": 115,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -659,17 +637,17 @@
             },
             {
               "id": "10",
-              "name": "Dial12.4Case_5",
+              "name": "Dial13.4Rim_4",
               "position": {
-                "x": 0,
+                "x": 12.529,
                 "y": 0,
-                "z": 1.25
+                "z": 1.709
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.86603,
-                "w": 0.5
+                "z": -0.70711,
+                "w": 0.70711
               },
               "shape": {
                 "type": "box",
@@ -679,34 +657,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.09
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 7,
-                    "y": 25,
-                    "z": 2
+                    "y": 2,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 49,
-                      "y": 77
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 56,
-                      "y": 77
+                      "x": 43,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -716,8 +683,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 49,
-                      "y": 154
+                      "x": 22,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -727,8 +694,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 56,
-                      "y": 154
+                      "x": 29,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -745,17 +712,17 @@
             },
             {
               "id": "11",
-              "name": "Dial12.4Case_6",
+              "name": "Dial13.4Rim_5",
               "position": {
-                "x": 0,
-                "y": 0,
-                "z": 1.25
+                "x": 10.85043,
+                "y": -6.2645,
+                "z": 1.719
               },
               "orientation": {
                 "x": 0,
                 "y": 0,
-                "z": 0.96593,
-                "w": 0.25882
+                "z": -0.86603,
+                "w": 0.5
               },
               "shape": {
                 "type": "box",
@@ -765,34 +732,23 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.94931,
-                  "y": 0.992,
-                  "z": 1.05
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
                     "x": 7,
-                    "y": 25,
-                    "z": 2
+                    "y": 2,
+                    "z": 3
                   }
                 },
                 "textureLayout": {
                   "front": {
                     "offset": {
-                      "x": 0,
-                      "y": 102
-                    },
-                    "mirror": {
-                      "x": false,
-                      "y": false
-                    },
-                    "angle": 0
-                  },
-                  "back": {
-                    "offset": {
-                      "x": 7,
-                      "y": 102
+                      "x": 36,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,
@@ -802,8 +758,8 @@
                   },
                   "top": {
                     "offset": {
-                      "x": 0,
-                      "y": 156
+                      "x": 108,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -813,8 +769,8 @@
                   },
                   "bottom": {
                     "offset": {
-                      "x": 7,
-                      "y": 156
+                      "x": 115,
+                      "y": 130
                     },
                     "mirror": {
                       "x": false,
@@ -831,11 +787,536 @@
             },
             {
               "id": "12",
-              "name": "Dial12.4Face",
+              "name": "Dial13.4Rim_6",
+              "position": {
+                "x": 6.2645,
+                "y": -10.85043,
+                "z": 1.709
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.96593,
+                "w": 0.25882
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 43,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 22,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 29,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "13",
+              "name": "Dial13.4Rim_7",
+              "position": {
+                "x": 0,
+                "y": -12.529,
+                "z": 1.719
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -1,
+                "w": 0
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 36,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 108,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 115,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "14",
+              "name": "Dial13.4Rim_8",
+              "position": {
+                "x": -6.2645,
+                "y": -10.85043,
+                "z": 1.709
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.96593,
+                "w": -0.25882
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 43,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 22,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 29,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "15",
+              "name": "Dial13.4Rim_9",
+              "position": {
+                "x": -10.85043,
+                "y": -6.2645,
+                "z": 1.719
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.86603,
+                "w": -0.5
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 36,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 108,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 115,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "16",
+              "name": "Dial13.4Rim_10",
+              "position": {
+                "x": -12.529,
+                "y": 0,
+                "z": 1.709
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.70711,
+                "w": -0.70711
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 43,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 22,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 29,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "17",
+              "name": "Dial13.4Rim_11",
+              "position": {
+                "x": -10.85043,
+                "y": 6.2645,
+                "z": 1.719
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.5,
+                "w": -0.86603
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.146
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 36,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 108,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 115,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "18",
+              "name": "Dial13.4Rim_12",
+              "position": {
+                "x": -6.2645,
+                "y": 10.85043,
+                "z": 1.709
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": -0.25882,
+                "w": -0.96593
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 1.02586,
+                  "y": 0.871,
+                  "z": 1.11933
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 7,
+                    "y": 2,
+                    "z": 3
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 43,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 22,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 29,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": true,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "19",
+              "name": "Dial13.4Face",
               "position": {
                 "x": 0,
                 "y": 0,
-                "z": 2.41
+                "z": 2.35
               },
               "orientation": {
                 "x": 0,
@@ -851,15 +1332,15 @@
                   "z": 0
                 },
                 "stretch": {
-                  "x": 0.50222,
-                  "y": 0.50222,
-                  "z": 0.42
+                  "x": 0.49874,
+                  "y": 0.49874,
+                  "z": 0.5
                 },
                 "settings": {
                   "isPiece": false,
                   "size": {
-                    "x": 45,
-                    "y": 45,
+                    "x": 49,
+                    "y": 49,
                     "z": 1
                   }
                 },
@@ -868,6 +1349,114 @@
                     "offset": {
                       "x": 0,
                       "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  }
+                },
+                "unwrapMode": "custom",
+                "visible": true,
+                "doubleSided": false,
+                "shadingMode": "flat"
+              }
+            },
+            {
+              "id": "20",
+              "name": "Dial13.4Hub",
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 3.219
+              },
+              "orientation": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "shape": {
+                "type": "box",
+                "offset": {
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                "stretch": {
+                  "x": 0.89333,
+                  "y": 0.89333,
+                  "z": 1.438
+                },
+                "settings": {
+                  "isPiece": false,
+                  "size": {
+                    "x": 3,
+                    "y": 3,
+                    "z": 1
+                  }
+                },
+                "textureLayout": {
+                  "front": {
+                    "offset": {
+                      "x": 122,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "back": {
+                    "offset": {
+                      "x": 125,
+                      "y": 130
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "right": {
+                    "offset": {
+                      "x": 127,
+                      "y": 0
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "left": {
+                    "offset": {
+                      "x": 126,
+                      "y": 49
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "top": {
+                    "offset": {
+                      "x": 50,
+                      "y": 149
+                    },
+                    "mirror": {
+                      "x": false,
+                      "y": false
+                    },
+                    "angle": 0
+                  },
+                  "bottom": {
+                    "offset": {
+                      "x": 53,
+                      "y": 149
                     },
                     "mirror": {
                       "x": false,

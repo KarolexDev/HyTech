@@ -400,6 +400,20 @@ class NewKindsTest {
     }
 
     @Test
+    void transformerTakesAnyRatio() {
+        for (double n : new double[]{0.01, 0.37, 1, 7.25, 1000}) {
+            Rig g = new Rig();
+            double u = n < 1 ? 1 : 230, ohms = n < 1 ? 1000 : Math.max(2, 23 / n);
+            long[] e = stepped(g, ElementKind.AC_VOLTAGE_SOURCE, u, ohms);
+            g.commit(0);
+            g.set(e[1], "ratio", n, 1);
+            double i = u / n / (0.052 / (n * n) + 0.05 + ohms + 0.002);
+            assertEquals(i, g.value(e[2], "current", 1), 1e-3 * i + 1e-6, "ratio " + n);
+            assertEquals(i / n, g.value(e[0], "current", 1), 2e-3 * i / n + 1e-5, "ratio " + n);
+        }
+    }
+
+    @Test
     void inverterTurnsBatteryPowerIntoAc() {
         Rig g = new Rig();
         long b = dc(g, ElementKind.BATTERY, params(), 0);

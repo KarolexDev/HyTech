@@ -51,7 +51,7 @@ Each one is easy to undo; tell me the number if you want it changed.
 47. **Wires inside blocks:** only full, solid, opaque blocks that are not ours. If the cell is changed to anything else, the wire drops.
 48. **One line reel.** A line costs one light cable per 2 m, twice that for 2 or 3 phases, and is given back when it is taken down.
 49. **Hanging lines** are thin rods now instead of beams. If they look like steps in the game, LineVisuals.LINE_STYLE = BEAMS brings the beams back.
-50. **Multimeter display:** the number stands on the held model (changed in round 4); "/hytech meter overlay" shows it as an overlay instead. The game applies only one appearance rule per item, so digits by player stats are impossible.
+50. **Multimeter display:** see 75 (changed in round 5). The game applies only one appearance rule per item, so digits by player stats are impossible.
 51. **Multimeter fuse:** blows above 10 A and costs one wire to replace (sneak + left click). The old two-point mode is gone.
 52. **Analyzer drawing** uses plain characters by default, because the game's chat fonts have no box characters prepared. "/hytech analyzer boxes" switches to Unicode lines.
 53. **Boiler:** burns until 100 degrees and starts again at 95; a full tank of fuel almost heats 800 L from 23 to 100 degrees.
@@ -61,7 +61,7 @@ Each one is easy to undo; tell me the number if you want it changed.
 57. **Large battery:** its ten charge lamps show the real charge (changed in round 4).
 58. **Large electric pump** got weaker values (0.15 m/A, 0.4 Ohm), so that the large turbine can drive it.
 59. **Hitboxes** are one simple box per machine, two where the shape needs it.
-60. **Style:** a power station of about 1960. Steel blue means water, beige enamel means electrical cabinets and boards, black bakelite the small parts, yellow only warnings and moving parts. The rules are in tools/hytech/STYLE.md.
+60. **Style:** solid industrial machines with worn paint (until round 5: a power station of about 1960). Steel blue means water, beige enamel means electrical cabinets and boards, black bakelite the small parts, yellow only warnings and moving parts. The rules are in tools/hytech/STYLE.md.
 61. **Moving gauges** are small separate entities that exist only within about 24 blocks of a player. The fallback from the plan (needles as block animations) was not built, because the entities work on the server.
 62. **Fittings on demand:** lamps, poles, water sources and other small devices show a flange, socket or terminal only on sides where something is connected. Devices with different connections (plus and minus, in and out) keep theirs.
 63. **Lamps from below:** a cable under a lamp feeds both poles; a single wire under it is the first pole and needs a second wire to the east.
@@ -73,4 +73,29 @@ Each one is easy to undo; tell me the number if you want it changed.
 69. **Large machines hide unused cable entries:** a flat cover shows where a cable may go; the socket appears with the cable. Turbines, pumps, the generator set and the water wheel work this way.
 70. **Tank:** bolted plates pressed with a cross, like an old municipal water tank. The edges now also close at inner corners; tools/hytech/tankcheck.py looks for holes in 304 shapes.
 71. **Wind turbines and the water wheel** have no overload limit. Their amber and red lamps go by the current at which more load only pulls the voltage down.
-72. **Number plates** on poles all read 1960.
+72. **Number plates** on poles are gone again (round 5).
+
+## Round 5 (2026-12-26)
+
+73. **Number of boxes:** each block size has a limit (24, 40, 60, 90, 130), taken from what the game's own blocks use. `check.py` reports every block above it. Gauges are not counted.
+74. **Gauges** stay only on voltage and current sources, the boiler, water sources, the pipe gauge, the diesel generator (2), the medium and large vat (2) and the measuring wall, always on one side only.
+75. **Multimeter display:** by default the digits are beams on the hand, so a new value no longer moves the hand. "/hytech meter display 1|2|3" switches: 1 beams, 2 a separate small entity, 3 the old digits, which change only when the value has been steady for 1 s and differs by more than 2 %. The overlay is gone.
+76. **Hand crank:** one turn lasts 1.5 s and does not add up. Use it about once a second to keep it turning; it gives the same voltage and current however often one uses it.
+77. **Placing a block around a wire** needs a new click each time, so that a held button does not place a second block.
+78. **Vats** come in 2x2x2, 3x3x3 and 5x5x5 blocks and hold 1000 litres per block. Old vats have other sizes: break them before the update and place them again.
+79. **Transformers** take any ratio from 0.01 to 1000 in their window; sneaking and using goes through 10, 5 and 2.
+80. **Measuring wall:** the instruments are plugged onto a cable or pipe with their back. Ammeters and wattmeters measure the cable behind them like a clamp meter, so nothing has to be cut open.
+81. **Energy meter:** five small pointer dials like on old meters instead of rolls of digits, because needles can move and digits would need a model for each number.
+82. **Oscilloscope:** its cable joins at the back now. Place old ones again.
+83. **Colour of steel:** all blue surfaces carry the pipe's own texture. `colours.py` compares their brightness and tint with the pipe.
+84. **Wear:** paint comes off down to the metal, mostly on edges, at the floor and on yellow and red parts.
+85. **Street lamp** is four blocks tall and needs one more free block above it.
+86. **Louder machines:** turbines and generators are 10 dB louder, transformers hum quietly.
+87. **Diesel generator:** the long base stays with two gauges, load and fuel. The closed top of round 3 is back, but beige with dark posts, because blue means water.
+88. **Breaker and RCD** have one lamp: green while closed, red when tripped. The lever of the switch covers the sign (I or O) that is not true.
+89. **Transformers** no longer show their ratio on the outside; their window does.
+90. **Water sources:** the one gauge sits in the front's upper right corner. A large pipe on the front covers it; connect large pipes at another side to keep it visible.
+91. **Small pole** is a wooden post with a cross-arm; its insulators stand a little farther apart (24 instead of 20 units). Lines end at the new places by themselves.
+92. **Wall instruments** change the unit in large ranges (MW, MPa, m3/s), because "1000" does not fit on the dial.
+93. **Tools:** multimeter and analyzer have a yellow rubber cover, a black face and white print. Wrench and cutters have the same yellow grips.
+94. **Drain:** no gauge any more; use it or measure it to read its flow.
