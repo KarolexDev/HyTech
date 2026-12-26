@@ -183,7 +183,7 @@ final class Dials {
         ElementSpec spec = grid.graph().elementAt(at);
         if (spec == null) return;
         b.asked = true;
-        grid.core.query(new GridQuery.Element(spec.id())).whenComplete((r, t) -> {
+        grid.instruments.read(spec).whenComplete((r, t) -> {
             if (!grid.run(() -> {
                 b.asked = false;
                 if (t != null) return;

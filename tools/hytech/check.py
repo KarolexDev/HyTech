@@ -124,9 +124,10 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
     bt = j.get('BlockType')
     if not bt:
         continue
-    kind = bt['BlockEntity']['Components'][IDS['COMPONENT']]['Kind']
+    comp = bt['BlockEntity']['Components'][IDS['COMPONENT']] if 'BlockEntity' in bt else {'Kind': 'Panel'}
+    kind = comp['Kind']
     kinds.add(kind)
-    params = bt['BlockEntity']['Components'][IDS['COMPONENT']].get('Params', {})
+    params = comp.get('Params', {})
     mine = os.path.join(SERVER, 'Item', 'Block', 'Hitboxes', bt['HitboxType'] + '.json')
     if bt['HitboxType'] == bid and os.path.exists(mine) and kind not in ('Valve', 'CheckValve', 'Gauge'):
         climbable(bid, load(mine)['Boxes'])
@@ -145,7 +146,7 @@ for path in sorted(glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.jso
         bad.append(f'{bid}: unknown template {t}')
     if t.startswith('HyTech_Ports_') and t in templates:
         have = load(os.path.join(SERVER, 'Item', 'CustomConnectedBlockTemplates', t + '.json'))['Shapes']['Ports']['FaceTags']
-        want = ports_of(kind, bt['BlockEntity']['Components'][IDS['COMPONENT']].get('Params'), t.endswith('_Long'))
+        want = ports_of(kind, params, t.endswith('_Long'))
         if have != {DIRS[f][0]: [TAGS[c] for c in cs] for f, cs in want.items()}:
             bad.append(f'{bid}: template {t} does not fit its ports')
     states = bt.get('State', {}).get('Definitions', {})

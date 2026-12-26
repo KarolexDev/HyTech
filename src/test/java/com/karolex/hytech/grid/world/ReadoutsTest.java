@@ -153,6 +153,8 @@ class ReadoutsTest {
         assertEquals(Dispatch.Use.TANK, Dispatch.use(ElementKind.TANK));
         assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.BULB));
         assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.CABLE));
+        assertEquals(Dispatch.Use.WINDOW, Dispatch.use(ElementKind.INSTRUMENT, false));
+        assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.WATER_INSTRUMENT, true));
         assertEquals(Dispatch.Use.SCOPE, Dispatch.use(ElementKind.OSCILLOSCOPE));
 
         assertEquals("default", Dispatch.stateName(ElementKind.VALVE, "Open"));

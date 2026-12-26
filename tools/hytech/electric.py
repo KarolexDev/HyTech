@@ -396,54 +396,6 @@ def distributor():
     return dict(models=m, boxes=[((-16, 0, -16), (16, 32, 16))])
 
 
-def oscilloscope():
-    """A laboratory oscilloscope: a round green tube with its scale in a deep black ring, beside and below it the knobs."""
-    bid = 'HyTech_Oscilloscope'
-    m = Model('Oscilloscope', sheet('Oscilloscope'))
-    for x in (-9.6, 6.6):
-        for z in (-8, 4):
-            m.box('Foot', (x, 0, z), (x + 3, 2.6, z + 3), smooth('bakelite', 0.34), key='Foot')
-    m.box('Case', (-11, 2.4, -9.6), (11, 26.4, 5.6), smooth('char', 0.46))
-    m.box('Neck', (-7.6, 9.6, -12), (1.4, 22, -9.4), fins('char', 0.4, 3, False, 0.16))
-    for s in (-1, 1):
-        q = Panel(m, bid, 'E' if s > 0 else 'W', (11 * s, 23.6, -2), 'Vent')
-        q.grille(-6, -1.8, 6, 1.4)
-        blank(m, 'E' if s > 0 else 'W', 11, 5.2)
-    m.box('Front', (-11.8, 1.8, 5.4), (11.8, 27, 7.6), enamel('beige', 0.62))
-    p = Panel(m, bid, 'S', (0, 0, 7.6))
-    p.round('Ring', -3.2, 17.6, 8, -0.4, 2.6, 'bakelite', 0.4, n=12)
-    p.round('RingIn', -3.2, 17.6, 7, 2.4, 3.4, 'bakelite', 0.46, n=12)
-
-    def tube_face(c):
-        """The lit screen: a scale of eight fields, on it one calm wave."""
-        c.fill('green', 0.1)
-        c.worn = None
-        yy, xx = np.mgrid[0:c.h, 0:c.w] + 0.5
-        cx = c.w / 2
-        d = np.hypot(xx - cx, yy - cx)
-        c.v += 0.07 * (1 - (d / cx) ** 2)
-        for k in range(-3, 4):
-            for v in (c.v[:, int(cx + k * c.w / 7.4)], c.v[int(cx + k * c.w / 7.4), :]):
-                v += 0.1 if k == 0 else 0.05
-        trace([c.h / 4 - 0.5 - 2.9 * math.sin(2 * math.pi * i / (c.w / 4)) for i in range(c.w // 2 + 1)], v=0.86)(c)
-        c.a[d > cx - 0.1] = 0
-        c.light()
-    p.box('Screen', (-9.4, 11.4, 3), (3, 23.8, 3.7), {'front': tube_face, 'all': None}, shade='fullbright', dense=DENSE, ao=False)
-    for i, (y, a) in enumerate(((22.6, -40), (17.6, 30), (12.6, -90))):
-        p.knob(8.2, y, 2, angle=a)
-    for x, a in ((-8.6, 60), (-3.9, -20)):
-        p.knob(x, 5.6, 1.7, angle=a)
-    p.lamp(8.2, 7.9, 'green', 'current', 0.001, r=0.9)
-    p.toggle(8.2, 4.4)
-    p.round('Jack', 1.4, 5.6, 1.7, -0.3, 1, 'brass', 0.5)            # the socket of the probe
-    p.round('JackHole', 1.4, 5.6, 0.8, 0.8, 1.5, 'char', 0.2)
-    t = Panel(m, bid, 'U', (0, 26.4, -1.6), 'Carry')
-    t.handle(0, 0, 14, ramp='leather', v=0.42)
-    for s in 'WE':
-        port(bid, s, 'cable', inner=11, colours=AC3)
-    return dict(models=m, boxes=[((-11.8, 0, -12), (11.8, 29.4, 11))])
-
-
 # ==================================================================== protection and switching
 def breaker():
     """A moulded breaker: a tall black case with arc louvres on top, on its beige front an ammeter whose red zone begins where it trips and
@@ -1175,10 +1127,6 @@ def define():
     device('HyTech_Distributor', 'Distributor', 'Distribution Box',
            'Splits a three-phase cable (west and east) into one cable per phase, each with neutral: L1 at the red side, L2 on top (yellow), L3 at the green side.',
            recipe=[(COPPER, 2), (IRON, 2), (SAP, 1)], **distributor())
-    device('HyTech_Oscilloscope', 'Oscilloscope', 'Oscilloscope',
-           'Put it in a cable and use it to see the voltage and current of every conductor over time.',
-           recipe=[(IRON, 2), (COPPER, 1), (CIRCUIT, 1)], **oscilloscope())
-
     device('HyTech_Breaker', 'Breaker', 'Circuit Breaker',
            'Opens the circuit when more than 16 amps flow. Its meter shows the current, the red part begins where it opens. Use it to close it again, or to open it by hand.',
            recipe=[(COPPER, 1), (IRON, 2)], **breaker())

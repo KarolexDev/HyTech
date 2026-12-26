@@ -73,14 +73,35 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
     /** The value a source is set to, with its unit; null for kinds that have only their looks. */
     static String set(ElementSpec spec) {
         ElementKind kind = spec.kind();
-        if (Dispatch.range(kind) == null) return null;
-        double v = spec.param(kind.lookParam);
+        if (MachinePage.range(spec) == null) return null;
+        double v = value(spec);
         return switch (kind) {
+            case INSTRUMENT -> v > 0 ? "light from " + number(v) + " " + Instruments.watched(spec).unit + " on" : "nothing: choose a limit";
             case PRESSURE_SOURCE -> number(v) + " m = " + Readouts.num(Readouts.KPA_PER_M * v) + " kPa";
             case FLOW_SOURCE -> number(v) + " L/s";
             case VOLTAGE_SOURCE, AC_VOLTAGE_SOURCE -> number(v) + " V";
+            case TRANSFORMER -> v >= 1 ? number(v) + " : 1 (down)" : "1 : " + Readouts.num(1 / v) + " (up)";
             default -> number(v) + " A";
         };
+    }
+
+    /** The number a player can change. */
+    static double value(ElementSpec spec) {
+        return spec.param(spec.kind() == ElementKind.INSTRUMENT ? "set" : spec.kind().lookParam);
+    }
+
+    /** What a range of an instrument is called: the end of its scale, or what a signal panel watches. */
+    private static String range(ElementSpec spec, String look) {
+        double range = spec.kind().lookValue(look);
+        Instruments.Shows s = Instruments.shows(spec);
+        if (s == Instruments.Shows.SIGNAL) return switch ((int) range) {
+            case 1 -> "Volts";
+            case 10 -> "Amps";
+            case 100 -> "Watts";
+            default -> "Hertz";
+        };
+        double full = Instruments.full(spec, range);
+        return full >= 1e6 ? plain(full / 1e6) + " M" + s.unit : full >= 1e3 ? plain(full / 1e3) + (s.unit.startsWith("k") ? " M" + s.unit.substring(1) : " k" + s.unit) : plain(full) + " " + s.unit;
     }
 
     /** All digits of a setting: "12.5", "230". */
@@ -90,6 +111,7 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
 
     /** The line at the bottom: what works without the window. */
     static String hint(ElementKind kind) {
+        if (Instruments.is(kind)) return "Plug its back onto a cable or pipe";
         if (kind == ElementKind.COMBUSTION_GENERATOR || kind == ElementKind.BOILER) return "Without the window: sneak and use it to add the fuel you hold, or to switch it";
         if (kind == ElementKind.FUSE) return "Without the window: use a wire on the blown fuse";
         if (kind.lookParam == null) return "";
@@ -176,6 +198,13 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
 
         private void water(String name) {
             bar(name, get("fill"), unit(get("volume"), "L"), BLUE);
+        }
+
+        /** A value on the scale of an instrument. */
+        private void scale(Instruments.Shows s, String name, String key) {
+            double v = Math.abs(get(key));
+            String text = s == Instruments.Shows.COSPHI ? Double.isNaN(v) ? "-" : Readouts.num(v) : unit(v, s.unit);
+            bar(name, v / (s.ranged() ? Instruments.full(spec, spec.param("range")) : spec.param("full")), text, AMBER);
         }
 
         private void phases() {
@@ -273,6 +302,23 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
                     size("Current out", "current", "A");
                     size("Power", "power", "W");
                 }
+                case INSTRUMENT, WATER_INSTRUMENT -> {
+                    Instruments.Shows s = Instruments.shows(spec);
+                    if (s == Instruments.Shows.PHASES) for (int k = 1; k <= 3; k++) scale(s, "L" + k, "uL" + k);
+                    else if (s == Instruments.Shows.ENERGY) row(s.title, s.key, s.unit);
+                    else if (s == Instruments.Shows.SIGNAL) row("Now", "watched", Instruments.watched(spec).unit);
+                    else scale(s, s.title, s.key);
+                    if (s == Instruments.Shows.ENERGY) row("Power", "power", "W");
+                    if (s.phased()) {
+                        button = "Phase L" + (int) Math.max(1, spec.param("set")) + " (next)";
+                        usable = ready;
+                    }
+                    if (s == Instruments.Shows.ENERGY) {
+                        button = "Back to zero";
+                        usable = ready;
+                    }
+                    if (s == Instruments.Shows.SIGNAL) status(on("signal") ? "Lit" : "Dark", on("signal") ? RED : GREY);
+                }
                 case SPRING -> row("Gives", "flow", "L/s");
                 case RESERVOIR -> {
                     row("Gives", "flow", "L/s");
@@ -324,7 +370,9 @@ record MachineView(String status, String tone, List<Bar> bars, List<Row> rows, L
             List<Choice> choices = new ArrayList<>();
             String now = kind.lookParam == null ? "" : Dispatch.lookName(kind, look);
             boolean preset = kind.lookParam == null || kind.lookValue(now) == spec.param(kind.lookParam);
-            for (String l : sorted(kind)) choices.add(new Choice(l, setting(kind, l), preset && l.equals(now)));
+            boolean instrument = Instruments.is(kind);
+            if (!instrument || Instruments.shows(spec).ranged() || Instruments.shows(spec) == Instruments.Shows.SIGNAL)
+                for (String l : sorted(kind)) choices.add(new Choice(l, instrument ? range(spec, l) : setting(kind, l), preset && l.equals(now)));
             return new MachineView(status, tone, List.copyOf(bars), List.copyOf(rows), List.copyOf(choices), button, usable, fuelled,
                     ready && (kind == ElementKind.COMBUSTION_GENERATOR ? on("on") && get("fuel") > 0 : on("burning")));
         }

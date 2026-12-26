@@ -51,8 +51,10 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         static final BuilderCodec<Press> CODEC = BuilderCodec.builder(Press.class, Press::new)
                 .append(new KeyedCodec<>("Button", Codec.STRING), (p, v) -> p.button = v, p -> p.button).add()
                 .append(new KeyedCodec<>("Of", Codec.STRING), (p, v) -> p.of = v, p -> p.of).add()
+                .append(new KeyedCodec<>("@Typed", Codec.DOUBLE), (p, v) -> p.typed = v, p -> p.typed).add()
                 .build();
         private String button = "", of = "";
+        private Double typed;
     }
 
     private final WorldGrid grid;
@@ -82,10 +84,16 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         ElementSpec spec = grid.graph().elementAt(pos);
         if (spec == null || spec.kind() != kind) return;
         BlockView.Info info = grid.graph().info(pos);
-        layout(MachineView.of(spec, look(), null), Dispatch.range(kind), commands, events);
+        layout(MachineView.of(spec, look(), null), range(spec), commands, events);
         if (info == null || info.block().isEmpty()) commands.set("#Title.Text", kind.id);
         else commands.set("#Title.TextSpans", Message.translation("server.items." + info.block() + ".name"));
+        if (range(spec) != null) commands.set("#Typed.Value", MachineView.value(spec));
         write(MachineView.of(spec, look(), null), commands, events);
+    }
+
+    /** What a player can set to any number: the value of a source, the limit of a signal panel. */
+    static Dispatch.Range range(ElementSpec spec) {
+        return spec.kind() == ElementKind.INSTRUMENT && Instruments.shows(spec) != Instruments.Shows.SIGNAL ? null : Dispatch.range(spec.kind());
     }
 
     /** Adds the parts this kind has; they stay the same while the window is open. */
@@ -111,7 +119,7 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
                 press(events, at + " #Pick", "Look", view.choices().get(i).look());
             }
             if (range != null) {
-                height += 74;
+                height += 118;
                 commands.append("#Sections", FOLDER + "MachineSteps.ui");
                 List<Double> steps = new ArrayList<>();
                 for (double s : range.steps().reversed()) steps.add(-s);
@@ -121,6 +129,7 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
                     commands.set("#Steps[" + i + "] #Pick.Text", (steps.get(i) > 0 ? "+" : "-") + MachineView.number(Math.abs(steps.get(i))));
                     press(events, "#Steps[" + i + "] #Pick", "Step", Double.toString(steps.get(i)));
                 }
+                events.addEventBinding(CustomUIEventBindingType.Activating, "#Enter", EventData.of("Button", "Type").append("@Typed", "#Typed.Value"), false);
             }
         }
         if (view.fuelled()) {
@@ -163,10 +172,15 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         switch (data.button == null ? "" : data.button) {
             case "Look" -> grid.run(() -> choose(of));
             case "Step" -> grid.run(() -> step(of));
+            case "Type" -> {
+                Double typed = data.typed;
+                if (typed != null && Double.isFinite(typed)) grid.run(() -> type(typed));
+            }
             case "Fuel" -> fuel(of, false);
             case "Fill" -> fuel(null, true);
             case "Main" -> {
-                if (kind == ElementKind.FUSE) desk.mend(this::pockets, () -> click(Ids.SFX_CLICK));
+                if (kind == ElementKind.INSTRUMENT) grid.run(() -> turn(spec));
+                else if (kind == ElementKind.FUSE) desk.mend(this::pockets, () -> click(Ids.SFX_CLICK));
                 else if (kind == ElementKind.COMBUSTION_GENERATOR || kind == ElementKind.BOILER) desk.toggle(on -> click(on ? Ids.SFX_SWITCH_ON : Ids.SFX_SWITCH_OFF));
             }
             default -> {
@@ -187,17 +201,24 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         BlockView.Info info = grid.view.at(pos);
         if (info == null || info.kind() != kind || kind.lookParam == null || !kind.looks.contains(look)) return;
         String now = Dispatch.lookName(kind, info.look());
-        if (Dispatch.range(kind) != null) grid.core.setSetting(pos, Double.NaN);
+        if (Dispatch.range(kind) != null && kind != ElementKind.INSTRUMENT) grid.core.setSetting(pos, Double.NaN);
         if (!look.equals(now))
             HyTechUseInteraction.set(grid, grid.world.getEntityStore().getStore(), pos, info, look, kind.lookValue(look) > kind.lookValue(now));
         soon();
     }
 
+    /** The button of an instrument: the next phase, or back to zero. */
+    private void turn(ElementSpec spec) {
+        if (Instruments.shows(spec) == Instruments.Shows.ENERGY) grid.core.setSetting(pos, 0);
+        else grid.core.setSetting(pos, Math.max(1, spec.param("set")) % 3 + 1);
+        click(Ids.SFX_CLICK);
+    }
+
     /** Moves a source's value by a step of one of the buttons. */
     private void step(String by) {
         ElementSpec spec = grid.graph().elementAt(pos);
-        Dispatch.Range range = Dispatch.range(kind);
-        if (spec == null || spec.kind() != kind || range == null) return;
+        if (spec == null || spec.kind() != kind || range(spec) == null) return;
+        Dispatch.Range range = range(spec);
         double step;
         try {
             step = Double.parseDouble(by);
@@ -205,9 +226,19 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
             return;
         }
         if (range.steps().contains(Math.abs(step))) {
-            grid.core.setSetting(pos, range.moved(spec.param(kind.lookParam), step));
+            grid.core.setSetting(pos, range.moved(MachineView.value(spec), step));
             click(Ids.SFX_CLICK);
         }
+    }
+
+    /** Sets a source to the number a player typed. */
+    private void type(double value) {
+        ElementSpec spec = grid.graph().elementAt(pos);
+        if (spec == null || spec.kind() != kind || range(spec) == null) return;
+        Dispatch.Range range = range(spec);
+        grid.core.setSetting(pos, range.moved(value, 0));
+        if (value < range.low() || value > range.high()) say("It takes " + MachineView.number(range.low()) + " to " + MachineView.number(range.high()));
+        click(Ids.SFX_CLICK);
     }
 
     private void click(String sound) {
@@ -244,7 +275,7 @@ final class MachinePage extends InteractiveCustomUIPage<MachinePage.Press> {
         skip = !skip;
         if (asked || !skip) return true;
         asked = true;
-        grid.core.query(new GridQuery.Element(spec.id())).whenComplete((r, t) -> {
+        grid.instruments.read(spec).whenComplete((r, t) -> {
             boolean runs = grid.run(() -> {
                 asked = false;
                 if (grid.machines.get(playerRef.getUuid()) == this) show(t == null ? r : null);

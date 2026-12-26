@@ -69,7 +69,7 @@ def holes(job):
 def main():
     bad, jobs, ends = [], {}, {}
     items = {os.path.basename(p)[:-5]: load(p)['BlockType'] for p in glob.glob(os.path.join(SERVER, 'Item', 'Items', 'HyTech_*.json')) if 'BlockType' in load(p)}
-    comp = lambda bt: bt['BlockEntity']['Components'][IDS['COMPONENT']]
+    comp = lambda bt: bt.get('BlockEntity', {'Components': {IDS['COMPONENT']: {'Kind': 'Panel'}}})['Components'][IDS['COMPONENT']]
     chains = {k: b for k, b in items.items() if comp(b)['Kind'] in ('Wire', 'Cable')}
     for bid, bt in sorted(chains.items()):
         for s in SHAPES:

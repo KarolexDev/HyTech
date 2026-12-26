@@ -136,7 +136,7 @@ public final class HyTechUseInteraction extends SimpleBlockInteraction {
     /** Queries the element and sends the text to the player, on the world thread. */
     static void answer(WorldGrid grid, PlayerRef player, ElementSpec spec, Function<Reading, String> text) {
         if (spec == null) return;
-        CompletableFuture<Reading> f = grid.core.query(new GridQuery.Element(spec.id()));
+        CompletableFuture<Reading> f = grid.instruments.read(spec);
         f.whenComplete((r, t) -> grid.run(() -> player.sendMessage(Message.raw(t != null ? "No reading: networks are not running" : text.apply(r)))));
     }
 

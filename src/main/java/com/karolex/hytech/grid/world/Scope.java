@@ -42,37 +42,6 @@ final class Scope {
 
     // ------------------------------------------------------------------ samples
 
-    /** The sample in an oscilloscope's reading; the side of the device with more linked conductors does not matter: both carry the same. */
-    static Sample measure(ElementSpec spec, Reading r) {
-        double[] uRe = none(), uIm = none(), iRe = none(), iIm = none();
-        for (String side : new String[]{"in", "out"}) {
-            int n = port(spec, side + "N");
-            for (int k = 0; k < 3; k++) {
-                int p = port(spec, side + "L" + (k + 1));
-                if (p < 0 || !Double.isNaN(uRe[k]) && Math.hypot(iRe[k], iIm[k]) >= Math.hypot(at(r.flow(), p), at(r.flowIm(), p))) continue;
-                uRe[k] = at(r.potential(), p) - (n < 0 ? 0 : at(r.potential(), n));
-                uIm[k] = at(r.potentialIm(), p) - (n < 0 ? 0 : at(r.potentialIm(), n));
-                double sign = side.equals("in") ? 1 : -1;
-                iRe[k] = sign * at(r.flow(), p);
-                iIm[k] = sign * at(r.flowIm(), p);
-            }
-        }
-        return new Sample(r.time(), Readouts.ac(r), r.values().getOrDefault("frequency", 0.0), uRe, uIm, iRe, iIm);
-    }
-
-    private static double[] none() {
-        return new double[]{Double.NaN, Double.NaN, Double.NaN};
-    }
-
-    private static double at(double[] a, int i) {
-        return a == null || i >= a.length ? 0 : a[i];
-    }
-
-    private static int port(ElementSpec spec, String role) {
-        for (PortSpec p : spec.ports()) if (p.conductor() != Conductor.WATER && p.role().equals(role)) return p.index();
-        return -1;
-    }
-
     /** Takes a sample; while the picture is held it is thrown away. */
     void add(Sample s) {
         if (hold) return;

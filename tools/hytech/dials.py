@@ -165,7 +165,7 @@ def instrument(m, block, at, side, r, key, top, label='', zone=None, sweep=(-120
         c.a[d > R - 0.1] = 0
         c.worn = None
     m.box(name + 'Face', (-q, -q, deep - 0.3), (q, q, deep + 0.12), {'front': paint, 'all': None}, dense=2, ao=False, parent=g,
-          key=f'{name}{key}{top:g}{label}{param or ""}{zone or ""}')
+          key=f'{name}{key}{top:g}{label}{param or ""}{zone or ""}{shown:g}')
     d = deep + 0.7
     at = (at[0], at[1] + d, at[2]) if side == 'U' else (at[0] + d * math.sin(math.radians(rot[1] if rot else 0)), at[1], at[2] + d * math.cos(math.radians(rot[1] if rot else 0)))
     needle(block, at, side, round((q - 1.6) * 2) / 2, key, top, sweep, param, curve if curve != 1 else None)

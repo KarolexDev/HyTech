@@ -504,11 +504,10 @@ final class WaterParts {
      *     dV/dt = sum of the flows in through the ports.
      *
      * All ports share the tank's node; each link's crest decides whether water passes. Bursts when
-     * L - y_low exceeds burstHead. VAT: the same, with the look Fill0 .. Fill4 by fifths of the volume.
+     * L - y_low exceeds burstHead. VAT: the same.
      */
     static final class Tank extends Store {
-        private static final double[] FIFTHS = {0.2, 0.4, 0.6, 0.8};
-        private int jT = -1, fifth;
+        private int jT = -1;
 
         Tank(ElementSpec s) {
             super(s, 0);
@@ -540,19 +539,6 @@ final class WaterParts {
         @Override
         void refresh() {
             layout();
-        }
-
-        @Override
-        public double margin(View v) {
-            double m = super.margin(v);
-            return burnt || kind != ElementKind.VAT ? m : Math.min(m, bandMargin(x(v, 0) / vTop(), fifth, FIFTHS, 1e-6));
-        }
-
-        @Override
-        void looks(View v, double t) {
-            if (burnt || kind != ElementKind.VAT) return;
-            fifth = band(x(v, 0) / vTop(), FIFTHS);
-            want = kind.looks.get(fifth);
         }
 
         @Override

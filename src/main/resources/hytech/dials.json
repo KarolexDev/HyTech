@@ -57,6 +57,34 @@
       "lo": 0.01
     }
   ],
+  "HyTech_Ammeter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "current",
+      "max": 1,
+      "param": "range",
+      "from": -120
+    }
+  ],
   "HyTech_Battery": [
     {
       "type": "NEEDLE",
@@ -1417,6 +1445,89 @@
       "key": "cable"
     }
   ],
+  "HyTech_Energy_Meter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_2p5",
+      "at": [
+        10.6,
+        21.0,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 360,
+      "key": "digit0",
+      "max": 10,
+      "from": 0
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_2p5",
+      "at": [
+        5.3,
+        12.4,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 360,
+      "key": "digit1",
+      "max": 10,
+      "from": 0
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_2p5",
+      "at": [
+        0.0,
+        21.0,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 360,
+      "key": "digit2",
+      "max": 10,
+      "from": 0
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_2p5",
+      "at": [
+        -5.3,
+        12.4,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 360,
+      "key": "digit3",
+      "max": 10,
+      "from": 0
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_2p5",
+      "at": [
+        -10.6,
+        21.0,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 360,
+      "key": "digit4",
+      "max": 10,
+      "from": 0
+    }
+  ],
   "HyTech_Float_Switch": [
     {
       "type": "FITTING",
@@ -1496,6 +1607,34 @@
       ],
       "side": "DOWN",
       "key": "cable"
+    }
+  ],
+  "HyTech_Flow_Meter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_9",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "flow",
+      "max": 10,
+      "param": "range",
+      "from": -120
     }
   ],
   "HyTech_Flow_Source": [
@@ -1610,6 +1749,33 @@
       "yaw": 315,
       "key": "flow",
       "lo": 0.01
+    }
+  ],
+  "HyTech_Frequency_Meter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "frequency",
+      "max": 100,
+      "from": -120
     }
   ],
   "HyTech_Fuse": [
@@ -2526,38 +2692,73 @@
   ],
   "HyTech_Oscilloscope": [
     {
-      "type": "LAMP",
-      "model": "HyTech_Dial_Lamp_Green_0p9x0p9",
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
       "at": [
-        8.2,
-        7.9,
-        9.0
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Phase_Panel": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_4p5",
+      "at": [
+        -7.7,
+        23.2,
+        18.6
       ],
       "side": "SOUTH",
-      "key": "current",
-      "lo": 0.001
+      "until": 120,
+      "key": "uL1",
+      "max": 50,
+      "param": "range",
+      "from": -120
     },
     {
-      "type": "FITTING",
-      "model": "HyTech_Dial_Cable_11_L1_L2_L3_N",
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_4p5",
       "at": [
-        0.0,
-        16.0,
-        0.0
+        7.7,
+        23.2,
+        18.6
       ],
-      "side": "WEST",
-      "key": "cable"
+      "side": "SOUTH",
+      "until": 120,
+      "key": "uL2",
+      "max": 50,
+      "param": "range",
+      "from": -120
     },
     {
-      "type": "FITTING",
-      "model": "HyTech_Dial_Cable_11_L1_L2_L3_N",
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_4p5",
       "at": [
         0.0,
-        16.0,
-        0.0
+        9.0,
+        18.6
       ],
-      "side": "EAST",
-      "key": "cable"
+      "side": "SOUTH",
+      "until": 120,
+      "key": "uL3",
+      "max": 50,
+      "param": "range",
+      "from": -120
     }
   ],
   "HyTech_Pole_Large": [
@@ -2696,6 +2897,61 @@
       ],
       "side": "NORTH",
       "key": "cable"
+    }
+  ],
+  "HyTech_Power_Factor_Meter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "cosphi",
+      "max": 1,
+      "from": -120
+    }
+  ],
+  "HyTech_Pressure_Gauge": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_9",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "pressure",
+      "max": 100,
+      "param": "range",
+      "from": -120
     }
   ],
   "HyTech_Pressure_Source": [
@@ -3118,6 +3374,31 @@
       ],
       "side": "NORTH",
       "key": "cable"
+    }
+  ],
+  "HyTech_Signal_Panel": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "LAMP",
+      "model": "HyTech_Dial_Lamp_Red_6p4x6p4",
+      "at": [
+        0.0,
+        16.0,
+        17.8
+      ],
+      "side": "SOUTH",
+      "key": "signal",
+      "lo": 0.5
     }
   ],
   "HyTech_Siren": [
@@ -3631,29 +3912,26 @@
   ],
   "HyTech_Vat_Large": [
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_2p95x5p8_0",
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_5",
       "at": [
-        20.0,
-        46.0,
-        78.06
-      ],
-      "to": [
-        20.0,
-        72.0,
-        78.06
+        39.5,
+        22.0,
+        145.2
       ],
       "side": "SOUTH",
+      "until": 120,
       "key": "fill",
-      "max": 1
+      "max": 1,
+      "from": -120
     },
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_4",
+      "model": "HyTech_Dial_Needle_5",
       "at": [
-        46.0,
-        63.0,
-        80.6
+        88.5,
+        22.0,
+        145.2
       ],
       "side": "SOUTH",
       "until": 120,
@@ -3664,56 +3942,8 @@
   ],
   "HyTech_Vat_Medium": [
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_2p45x6p6_0",
-      "at": [
-        13.0,
-        14.0,
-        46.26
-      ],
-      "to": [
-        13.0,
-        44.0,
-        46.26
-      ],
-      "side": "SOUTH",
-      "key": "fill",
-      "max": 1
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_2p5",
-      "at": [
-        33.4,
-        37.6,
-        48.1
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "pressure",
-      "max": 250,
-      "from": -120
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_2p5",
-      "at": [
-        16.0,
-        37.6,
-        -16.1
-      ],
-      "side": "SOUTH",
-      "yaw": 180,
-      "until": 120,
-      "key": "pressure",
-      "max": 250,
-      "from": -120
-    }
-  ],
-  "HyTech_Vat_Small": [
-    {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_11",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
         0.0,
         16.0,
@@ -3724,9 +3954,9 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_11",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
-        0.0,
+        64.0,
         16.0,
         0.0
       ],
@@ -3735,7 +3965,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_11",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
         0.0,
         16.0,
@@ -3746,93 +3976,715 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_11",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
         0.0,
         16.0,
-        0.0
+        64.0
       ],
       "side": "SOUTH",
       "key": "pipe"
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_11_Up",
+      "model": "HyTech_Dial_Pipe_6_Up",
       "at": [
         0.0,
-        16.0,
+        80.0,
         0.0
       ],
       "side": "UP",
       "key": "pipe"
     },
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_1p45x2p8_45",
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
-        10.578,
-        8.6,
-        11.993
+        0.0,
+        48.0,
+        0.0
       ],
-      "to": [
-        10.578,
-        19.6,
-        11.993
-      ],
-      "side": "SOUTH",
-      "key": "fill",
-      "max": 1
+      "side": "WEST",
+      "key": "pipe"
     },
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_1p45x2p8_135",
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
-        11.993,
-        8.6,
-        -10.578
+        64.0,
+        48.0,
+        0.0
       ],
-      "to": [
-        11.993,
-        19.6,
-        -10.578
-      ],
-      "side": "SOUTH",
-      "key": "fill",
-      "max": 1
+      "side": "EAST",
+      "key": "pipe"
     },
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_1p45x2p8_225",
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
-        -10.578,
-        8.6,
-        -11.993
+        0.0,
+        48.0,
+        0.0
       ],
-      "to": [
-        -10.578,
-        19.6,
-        -11.993
-      ],
-      "side": "SOUTH",
-      "key": "fill",
-      "max": 1
+      "side": "NORTH",
+      "key": "pipe"
     },
     {
-      "type": "FLOAT",
-      "model": "HyTech_Dial_Level_1p45x2p8_315",
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
       "at": [
-        -11.993,
-        8.6,
-        10.578
-      ],
-      "to": [
-        -11.993,
-        19.6,
-        10.578
+        0.0,
+        48.0,
+        64.0
       ],
       "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        0.0,
+        80.0,
+        32.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        80.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        80.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        80.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        0.0,
+        80.0,
+        64.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        64.0,
+        16.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        16.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        0.0,
+        48.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        64.0,
+        48.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        48.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        48.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        32.0,
+        80.0,
+        32.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        0.0,
+        80.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        64.0,
+        80.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        80.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_13",
+      "at": [
+        32.0,
+        80.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        32.0,
+        80.0,
+        64.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        16.0,
+        64.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        16.0,
+        64.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        16.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        64.0,
+        80.0,
+        0.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        48.0,
+        64.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        48.0,
+        64.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        48.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        48.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        64.0,
+        80.0,
+        32.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        0.0,
+        80.0,
+        64.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        80.0,
+        64.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        80.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_3",
+      "at": [
+        64.0,
+        80.0,
+        64.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        64.0,
+        80.0,
+        64.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_4p5",
+      "at": [
+        24.0,
+        22.0,
+        81.2
+      ],
+      "side": "SOUTH",
+      "until": 120,
       "key": "fill",
-      "max": 1
+      "max": 1,
+      "from": -120
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_4p5",
+      "at": [
+        40.0,
+        22.0,
+        81.2
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "pressure",
+      "max": 250,
+      "from": -120
+    }
+  ],
+  "HyTech_Vat_Small": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        0.0,
+        48.0,
+        0.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        48.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        48.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        48.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        48.0,
+        32.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        0.0,
+        48.0,
+        32.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        16.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        16.0,
+        32.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        32.0,
+        48.0,
+        0.0
+      ],
+      "side": "UP",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        0.0,
+        48.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        48.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        48.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6",
+      "at": [
+        32.0,
+        48.0,
+        32.0
+      ],
+      "side": "SOUTH",
+      "key": "pipe"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Pipe_6_Up",
+      "at": [
+        32.0,
+        48.0,
+        32.0
+      ],
+      "side": "UP",
+      "key": "pipe"
     }
   ],
   "HyTech_Voltage_Source": [
@@ -3862,6 +4714,34 @@
       "side": "SOUTH",
       "key": "current",
       "lo": 0.01
+    }
+  ],
+  "HyTech_Voltmeter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "volts",
+      "max": 50,
+      "param": "range",
+      "from": -120
     }
   ],
   "HyTech_Water_Wheel": [
@@ -4009,6 +4889,34 @@
       "side": "SOUTH",
       "key": "current",
       "lo": 60.0
+    }
+  ],
+  "HyTech_Wattmeter": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "NEEDLE",
+      "model": "HyTech_Dial_Needle_9p5",
+      "at": [
+        0.0,
+        17.2,
+        18.6
+      ],
+      "side": "SOUTH",
+      "until": 120,
+      "key": "power",
+      "max": 1000,
+      "param": "range",
+      "from": -120
     }
   ],
   "HyTech_Wind_Turbine": [

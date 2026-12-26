@@ -648,12 +648,6 @@ def reservoir():
            models, [(IRON, 12), (PARTS, 1)], size=(2, 2, 2), heavy=True, icon='Full', boxes=[((-15.6, 0, -15.6), (47.6, 62, 47.6))])
 
 
-def vats(name):
-    s = Sheet(name, BLOCKS + f'Vat/{name}_Texture.png', max_width=384)
-    for i in range(5):
-        yield i, Model(f'{name}_Fill{i}', s)
-
-
 def still_water(c):
     """Water behind glass, one even colour: the block's part and the moving float must look the same where they meet."""
     c.fill('water', 0.62)
@@ -723,58 +717,10 @@ def hatch(m, axis, at, r, d):
         m.box('HatchBar', [p - h for p, h in zip(c, half)], [p + h for p, h in zip(c, half)], smooth('safety', 0.56), rot=(axis, 45 + 90 * i), key='HatchBar')
 
 
-def vat_small():
-    """A round keg of a tank: rolled rims, a domed lid with its bolts and filler cap, and between the pipes four slim level glasses."""
-    bid, models = 'HyTech_Vat_Small', {}
-    for f in 'WENSU':
-        port(bid, f, 'pipe', 11)
-    for fifth, m in vats('Vat_Small'):
-        models[f'Fill{fifth}'] = m
-        m.box('Base', (-12.5, 0, -12.5), (12.5, 3, 12.5), over(plate('char', 0.4, False), lambda c: c.bolts(3)))
-        cylinder(m, 'Body', 'y', (0, 0, 0), 13, 3, 24, v=0.57, n=12)
-        for i, y in enumerate((2.6, 21.4)):                      # rolled rims
-            cylinder(m, f'Rim{i}', 'y', (0, 0, 0), 14, y, y + 2.8, v=0.47, n=12)
-        bolt_ring(m, 'y', (0, 0), 12.3, 24, 25.5, 8, 0.9, 0)
-        cylinder(m, 'Lid', 'y', (0, 0, 0), 10.6, 23.8, 26, v=0.55, cap=disc('iron', 0.56), n=12)
-        cylinder(m, 'Crown', 'y', (0, 0, 0), 7.7, 25.8, 27.8, v=0.6, cap=disc('iron', 0.6), n=12)
-        cylinder(m, 'Filler', 'y', (0, 0, 0), 2.6, 27.6, 29.4, ramp='brass', v=0.44, n=8)
-        for yaw in (45, 135, 225, 315):
-            a = math.radians(yaw)
-            level_gauge(m, bid, (14.9 * math.sin(a), 14.9 * math.cos(a)), yaw, 8.6, 19.6, fifth, (), 4, half=1.5, digits=0, ticks=(0, 1, 2, 3, 4), deep=2.4)
-    device(bid, 'Vat', 'Small Vat', 'A steel tank for 1000 litres. Pipes join on every side. The glasses between them show how full it is, the lines are quarters. Bursts above 15 m of pressure.', models,
-           [(IRON, 4)], params={'burstHead': 15.0}, icon='Fill3')
-
-
 def hoops(m, lo, hi, cut, ys, h=2.4):
     """Steel hoops around a vessel, at these heights."""
     for y in ys:
         vessel(m, 'Hoop', (lo - 0.9, y, lo - 0.9), (hi + 0.9, y + h, hi + 0.9), cut, 'iron', 0.47)
-
-
-def vat_medium():
-    """The workshop's tank: welded plates between hoops, a vaulted lid with manhole, relief valve and vent, rungs to climb up, a pressure gauge."""
-    bid, models = 'HyTech_Vat_Medium', {}
-    for fifth, m in vats('Vat_Medium'):
-        models[f'Fill{fifth}'] = m
-        m.box('Sole', (-14, 0, -14), (46, 3.2, 46), plate('char', 0.38, False))
-        vessel(m, 'Body', (-13, 3, -13), (45, 49, 45), 9, 'iron', 0.56, over(plate('iron', 0.56, False), lambda c: c.seam(x=c.w // 2, amp=0.1)))
-        hoops(m, -13, 45, 9.2, (3.2, 28), 2.4)
-        vessel(m, 'Rim', (-14.4, 46.4, -14.4), (46.4, 50, 46.4), 9.8, 'char', 0.44, rows(smooth('char', 0.44), 0, 0.14))   # the bolted joint of the lid
-        low_flanges(m, 2)
-        y = dome(m, -11, 43, 9, 49.8, ((0, 2.8), (4.4, 2.6), (10, 2)))
-        hatch(m, 'y', (16, y, 16), 9, 1)
-        relief_valve(m, (-1, 54.6, 16), 7.6)
-        cylinder(m, 'Vent', 'y', (33.6, 0, 16), 2, 54, 59.6, ramp='steel', v=0.46)
-        cylinder(m, 'VentCap', 'y', (33.6, 0, 16), 3.6, 59.4, 61.4, ramp='char', v=0.42)
-        for z in (-3.2, 35.2):
-            eye(m, (16, 55, z))
-        ladder(m, 'E', (45, 27, 16), 23, 9)
-        level_gauge(m, bid, (16, 45.2), 0, 14, 44, fifth, (2, 4, 6), 8, half=2.5, ticks=(1, 3, 5, 7))
-        for side, x, z in (('S', 33.4, 45.2), ('N', 16, -13.2)):
-            p = Panel(m, bid, side, (x, 37.6, z), 'Gauge')
-            p.dial(0, 0, 5.4, 'pressure', 250, 'bar', shown=0.01, zone=(0.9, 1), marks=[0, 0.5, 1, 1.5, 2, 2.5], numbers=False, deep=2.2)
-    device(bid, 'Vat', 'Medium Vat', 'A steel tank of 2 by 2 by 2 blocks for 8000 litres. Pipes join on every side. The glass at its front shows how full it is, in thousands of litres, the round dial the pressure. Bursts above 25 m of pressure.',
-           models, [(IRON, 12), (PARTS, 1)], size=(2, 2, 2), params={'burstHead': 25.0}, heavy=True, icon='Fill3', boxes=[((-15, 0, -15), (47, 61, 47))])
 
 
 def relief_valve(m, at, h=9):
@@ -802,40 +748,45 @@ def dome(m, lo, hi, cut, y, steps, v=0.56):
     return y
 
 
-def vat_large():
-    bid, models = 'HyTech_Vat_Large', {}
-    for fifth, m in vats('Vat_Large'):
-        models[f'Fill{fifth}'] = m
-        m.box('Sole', (-12, 0, -12), (76, 3.2, 76), {'top': None, 'all': plate('char', 0.36, False)})
-        m.box('Base', (-13, 3, -13), (77, 32.5, 77), {'top': plate('iron', 0.5, False), 'all': rows(plate('iron', 0.52, True, False, margin=3), 14)})
-        vessel(m, 'Body', (-12, 32, -12), (76, 77, 76), 16, 'iron', 0.56, over(plate('iron', 0.56, False), lambda c: c.seam(x=c.w // 3, amp=0.12).seam(x=2 * c.w // 3, amp=0.12)))
-        hoops(m, -12, 76, 16.2, (33, 52), 3)
-        for f, at in (('W', (0, 16, 32)), ('E', (64, 16, 32)), ('N', (32, 16, 0)), ('S', (32, 16, 64))):
+def vat(bid, name, n, cut, burst, recipe, dials_at=None):
+    """A closed tank of n x n x n blocks: a body with chamfered corners, two hoops, a low lid. No glass: the two larger ones have a dial for
+    how full they are and one for the pressure, low on their front. Pipes join wherever one is laid; the large one has a big flange per side."""
+    m = Model(bid[7:], Sheet(bid[7:], BLOCKS + f'Vat/{bid[7:]}_Texture.png', max_width=384))
+    lo, hi, c, top = -14, 32 * n - 18, 16 * n - 16, 32 * n
+    h = 2 + 0.5 * n
+    m.box('Sole', (lo + 2, 0, lo + 2), (hi - 2, 3.2, hi - 2), {'top': None, 'all': smooth('char', 0.36)})
+    vessel(m, 'Body', (lo, 3, lo), (hi, top - 8, hi), cut, 'iron', 0.56, over(plate('iron', 0.56, False), lambda q: q.seam(x=q.w // 2, amp=0.1)))
+    for i, y in enumerate((3.2, top - 9 - h)):
+        vessel(m, 'Hoop', (lo - 1, y, lo - 1), (hi + 1, y + h, hi + 1), cut + 0.3, 'iron', 0.46)
+    vessel(m, 'Lid', (lo + 3 * n, top - 8.1, lo + 3 * n), (hi - 3 * n, top - 2.5, hi - 3 * n), cut * 0.8, 'iron', 0.58)
+    r = 3 + 2 * n
+    m.box('Hatch', (c - r, top - 2.6, c - r), (c + r, top, c + r), {'bottom': None, 'all': smooth('char', 0.42)})
+    if n == 5:
+        for f, at in (('W', (0, 16, c)), ('E', (32 * n - 32, 16, c)), ('N', (c, 16, 0)), ('S', (c, 16, 32 * n - 32))):
             big_flange(m, f, at=at)
-        # the walkway around the dome, with its rail
-        vessel(m, 'Walkway', (-14.5, 74, -14.5), (78.5, 77.6, 78.5), 16.8, 'char', 0.42, over(smooth('char', 0.42), lambda c: hazard(c)), top=grating)
-        k, q = 76.8, 60.2
-        railing(m, [(3.8, k), (q, k)], 77, 14)
-        railing(m, [(q + 0.2, -12.8), (3.8, -12.8)], 77, 14)
-        railing(m, [(k, q), (k, 41)], 77, 14)
-        railing(m, [(k, 23), (k, 3.8)], 77, 14)
-        railing(m, [(-12.8, 3.8), (-12.8, q)], 77, 14)
-        ladder(m, 'E', (76, 33, 32), 44, 11)
-        y = dome(m, -8, 72, 14, 77, ((0, 4), (4.5, 4), (11, 3.4), (20, 2.4)))
-        # on the dome: manhole, relief valve, vent, dial for who stands up here
-        hatch(m, 'y', (32, y, 32), 11, 1)
-        relief_valve(m, (10, y - 5.8, 32), 11)
-        cylinder(m, 'Vent', 'y', (54, 0, 32), 3, y - 6, y + 2.6, ramp='steel', v=0.46)
-        cylinder(m, 'VentCap', 'y', (54, 0, 32), 5, y + 2, y + 4.4, ramp='char', v=0.42)
-        eye(m, (32, y - 2.6, 9))
-        eye(m, (32, y - 2.6, 55))
-        level_gauge(m, bid, (25, 77), 0, 46, 72, fifth, (10, 20), 27, half=3, digits=2, ticks=(5, 15, 25))
-        p = Panel(m, bid, 'S', (46, 59, 76), 'Instruments')
-        p.box('Board', (-8, -12, -0.5), (8, 12, 1.4), enamel('beige', 0.6, frame=True))
-        p.dial(0, 4, 6.6, 'pressure', 400, 'bar', z=1.4, shown=0.01, zone=(0.9, 1), numbers=False)
-        p.text(0, -7, '27000 L', z=1.4)
-    device(bid, 'Vat', 'Large Vat', 'A pressure tank of 3 by 3 by 3 blocks for 27000 litres. One large pipe joins the middle of its foot on every side. The glass at its front shows how full it is, in thousands of litres. Bursts above 40 m of pressure.',
-           models, [(IRON, 30), (PARTS, 3)], size=(3, 3, 3), params={'burstHead': 40.0, **BIG}, heavy=True, icon='Fill3', boxes=[((-15, 0, -15), (79, 94, 79))])
+    else:
+        for i in range(n):
+            for y in range(n):
+                for f, at, side in (('W', (0, 0, 32 * i), 32 * i), ('E', (32 * n - 32, 0, 32 * i), 32 * i), ('N', (32 * i, 0, 0), 32 * i), ('S', (32 * i, 0, 32 * n - 32), 32 * i)):
+                    cornered = max(0, abs(side - c) + 9 - ((hi - lo) / 2 - cut))              # at a chamfered corner the neck reaches farther in
+                    port(bid, f, 'pipe', max(3, round(13 - cornered)), (at[0], 32 * y + 16, at[2]))
+                port(bid, 'U', 'pipe', 6, (32 * i, 32 * n - 16, 32 * y))
+    if dials_at:
+        x, y, r = dials_at                                        # each so far from the middle
+        p = Panel(m, bid, 'S', (0, 0, hi), 'Gauges')
+        p.dial(c - x, y, r, 'fill', 1, '', shown=100)
+        p.dial(c + x, y, r, 'pressure', burst * 10, 'bar', shown=0.01, zone=(0.9, 1))
+    litres = 1000 * n ** 3
+    how = 'One large pipe joins the middle of its foot on every side.' if n == 5 else 'Pipes join on every side.'
+    show = ' Of the two dials at its front the left one shows how full it is in percent, the right one the pressure.' if dials_at else ' Use it to see how full it is.'
+    device(bid, 'Vat', name, f'A steel tank of {n} by {n} by {n} blocks for {litres} litres. {how}{show} Bursts above {burst} m of pressure.', m, recipe,
+           size=(n, n, n), params={'burstHead': float(burst), **(BIG if n == 5 else {})}, heavy=True, boxes=[((-15, 0, -15), (32 * n - 17, 32 * n, 32 * n - 17))])
+
+
+def vats():
+    vat('HyTech_Vat_Small', 'Small Vat', 2, 12, 15, [(IRON, 8)])
+    vat('HyTech_Vat_Medium', 'Medium Vat', 3, 26, 25, [(IRON, 18), (PARTS, 1)], (8, 22, 7))
+    vat('HyTech_Vat_Large', 'Large Vat', 5, 46, 40, [(IRON, 60), (PARTS, 4)], (24.5, 22, 7.5))
 
 
 # ==================================================================== heat
@@ -1070,8 +1021,6 @@ def define():
     pressure_source()
     flow_source()
     reservoir()
-    vat_small()
-    vat_medium()
-    vat_large()
+    vats()
     boiler()
     tank()

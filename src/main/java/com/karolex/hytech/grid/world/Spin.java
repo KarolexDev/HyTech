@@ -8,9 +8,13 @@ import java.util.Set;
 
 import org.joml.Vector3d;
 
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.modules.blockanimation.BlockAnimationModule;
+import com.hypixel.hytale.server.core.modules.blockanimation.BlockAnimationSection;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.karolex.hytech.grid.api.BlockPos;
 import com.karolex.hytech.grid.api.ElementKind;
 import com.karolex.hytech.grid.api.ElementSpec;
@@ -45,6 +49,8 @@ final class Spin {
 
     private final WorldGrid grid;
     private final Map<BlockPos, Rotor> rotors = new HashMap<>();
+    /** The next change of each section's list of speeds that the clients take for new. */
+    private final Map<BlockPos, Long> sent = new HashMap<>();
     private long last;
     private int round;
 
@@ -118,7 +124,9 @@ final class Spin {
     /** A block was read again: a machine that runs already joins in. */
     void seen(BlockPos at) {
         BlockView.Info info = grid.graph().info(at);
-        if (info != null && spins(info.kind()) && !rotors.containsKey(at) && runs(info.kind(), info.look())) look(at, info, info.look());
+        if (info == null || !spins(info.kind()) || rotors.containsKey(at)) return;
+        if (runs(info.kind(), info.look())) look(at, info, info.look());
+        else if (sent.containsKey(section(at))) speed(at, 0); // the clients may still know the speed of a block that stood here
     }
 
     /** One step of all machines, in a task of its own. */
@@ -199,14 +207,54 @@ final class Spin {
         return BlockAnimationModule.get().getBlockAnimationSpeedOverride(grid.world.getChunkStore(), at.x(), at.y(), at.z()).orElse(0);
     }
 
+    /** The speed the server tells new clients for a block, -1 if it has none (for the self test). */
+    double told(BlockPos at) {
+        return BlockAnimationModule.get().getBlockAnimationSpeedOverride(grid.world.getChunkStore(), at.x(), at.y(), at.z()).orElse(-1);
+    }
+
+    /** How often the speeds near a block have changed (for the self test). */
+    long changes(BlockPos at) {
+        BlockAnimationSection list = list(at);
+        return list == null ? -1 : list.getRevision();
+    }
+
     private void send(BlockPos at, Rotor r) {
         // speed 0 would freeze it: a machine that starts creeps at first
-        if (BlockAnimationModule.get().setBlockAnimationSpeed(grid.world.getChunkStore(), at.x(), at.y(), at.z(), (float) Math.max(0.02, r.shown)))
-            r.sent = r.shown;
+        if (speed(at, Math.max(0.02, r.shown))) r.sent = r.shown;
+    }
+
+    /**
+     * Sets the speed at which the clients show a block. The server forgets its list of a section when a block goes that was
+     * the last on it, without a word to the clients: they keep the old speed for whatever stands there next, and a new list
+     * counts its changes from 0 again, which looks out of date to them. So a speed is set to 0, never cleared, and a new list
+     * goes on counting where the last one ended.
+     */
+    private boolean speed(BlockPos at, double v) {
+        BlockAnimationModule module = BlockAnimationModule.get();
+        if (module == null || !module.setBlockAnimationSpeed(grid.world.getChunkStore(), at.x(), at.y(), at.z(), (float) v)) return false;
+        BlockAnimationSection list = list(at);
+        if (list == null) return true;
+        long last = sent.getOrDefault(section(at), 0L);
+        int i = ChunkUtil.indexBlock(at.x(), at.y(), at.z());
+        while (list.getRevision() < last) {
+            list.setSpeed(i, (float) v + 1);
+            list.setSpeed(i, (float) v);
+        }
+        sent.put(section(at), list.getRevision() + 1);
+        return true;
+    }
+
+    private BlockAnimationSection list(BlockPos at) {
+        Ref<ChunkStore> section = grid.view.section(at.x(), at.y(), at.z());
+        return section == null ? null : section.getStore().getComponent(section, BlockAnimationSection.getComponentType());
+    }
+
+    private static BlockPos section(BlockPos at) {
+        return new BlockPos(at.x() >> 5, at.y() >> 5, at.z() >> 5);
     }
 
     private void stop(BlockPos at) {
         rotors.remove(at);
-        BlockAnimationModule.get().clearBlockAnimationSpeed(grid.world.getChunkStore(), at.x(), at.y(), at.z());
+        speed(at, 0);
     }
 }

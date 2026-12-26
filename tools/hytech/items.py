@@ -13,7 +13,7 @@ from .base import write_json, write_png
 from .cables import tube, skin
 from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, FIBRE, IDS, IRON, LEATHER, MAGNET, PARTS, ROCK, SAP, item
 from .kit import COMMON, SERVER, Model, Sheet, rotation
-from .paint import enamel, fins, over, plate, screen, shell, smooth
+from .paint import Canvas, enamel, fins, over, plate, screen, shell, smooth
 from .parts import WIRE, cylinder, disc
 
 HAND = 'R-Attachment'
@@ -236,8 +236,8 @@ def plate_on(m, box, paint):
               {'back': paint, 'all': None}, body(m), shade='fullbright', ao=False, dense=2)
 
 
-def readings():
-    """What stands on the display: one entity effect per sign and place, each attaching a plate to the hand (MeterFace.java)."""
+def display_signs():
+    """What stands on the display: name of each sign -> (its box in the display's pixels, how it is painted)."""
     signs = {}
     for i, box in enumerate(DIGITS):
         for k in '0123456789-' + ('F', 'U', 'L', 'E')[i]:
@@ -248,17 +248,53 @@ def readings():
     for k in 'mkM':
         w = len(FONT[k][0])
         signs['Prefix_' + {'m': 'Milli', 'k': 'Kilo', 'M': 'Mega'}[k]] = ((27, 19, w, 5), lambda c, k=k: write(c.hole(), k, 0, 0))
-    out = {}
-    for name, (box, paint) in signs.items():
-        def lit(c, paint=paint):
+
+    def lit(paint):
+        def f(c):
             paint(c)
             c.a[c.v < 0.4] = 1                                   # what was painted dark is there
             c.light()
+        return f
+    return {name: (box, lit(paint)) for name, (box, paint) in signs.items()}
+
+
+def readings():
+    """One entity effect per sign and place, each attaching a plate to the hand (MeterFace.java)."""
+    out = {}
+    for name, (box, lit) in display_signs().items():
         s = Sheet('Meter_' + name, f'Items/HyTech/Multimeter/Reading/{name}.png')
         m = Held(name, s)
         plate_on(m, box, lit)
         out[name] = m
     return out
+
+
+def particles():
+    """The same signs as particles, for effects that attach no model and so do not make the client build the player anew. Each is a
+    square picture of the whole display with only that sign on it, fixed to the node Display of the held meter."""
+    one = lambda v: {'Min': v, 'Max': v}
+    size = 0.25                                                  # 64 pixels are half of 64 units, 32 pixels at scale 1 a block
+    for name, (box, paint) in display_signs().items():
+        c = Canvas(round(box[2]), round(box[3]), 'back', 0)
+        c.v[:] = 0.9
+        paint(c)
+        img = np.zeros((64, 64, 4), np.uint8)
+        x, y = 9 + round(box[0]), 19 + round(box[1])
+        img[y:y + c.h, x:x + c.w] = np.clip(np.round(c.rgba(np.ones((c.h, c.w)))), 0, 255)
+        id, folder = 'HyTech_Meter_P_' + name, os.path.join(SERVER, 'Particles', 'HyTech')
+        write_png(os.path.join(COMMON, 'Particles', 'Textures', 'HyTech', id + '.png'), img)
+        write_json(os.path.join(folder, id + '_Sign.particlespawner'), {
+            'RenderMode': 'BlendLinear', 'ParticleRotationInfluence': 'None', 'LinearFiltering': False, 'LightInfluence': 0,
+            'ParticleRotateWithSpawner': True, 'MaxConcurrentParticles': 1, 'TotalParticles': {'Min': 1, 'Max': 1}, 'SpawnBurst': True, 'SpawnRate': one(1.0),
+            'ParticleLifeSpan': one(100000.0), 'TrailSpawnerPositionMultiplier': 1.0, 'TrailSpawnerRotationMultiplier': 1.0,
+            'Particle': {'Texture': f'Particles/Textures/HyTech/{id}.png', 'ScaleRatioConstraint': 'OneToOne', 'SoftParticles': 'Disable',
+                         'Animation': {k: {'Opacity': 1.0} for k in ('0', '100')},
+                         'InitialAnimationFrame': {'Opacity': 1.0, 'Scale': {'X': one(size), 'Y': one(size)}}}})
+        write_json(os.path.join(folder, id + '.particlesystem'), {'Spawners': [{'SpawnerId': id + '_Sign'}], 'CullDistance': 20.0, 'IsImportant': True})
+        there = [{'SystemId': id, 'TargetEntityPart': 'PrimaryItem', 'TargetNodeName': 'Display', 'PositionOffset': {'X': 0, 'Y': 0, 'Z': -0.02},
+                  'RotationOffset': {'Yaw': 180, 'Pitch': 0, 'Roll': 0}, 'ClearParticlesOnRemove': True}]
+        write_json(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', id + '.json'),
+                   {'Infinite': True, 'Debuff': False, 'ApplicationEffects': {'Particles': there, 'FirstPersonParticles': there}})
 
 
 def pins():
@@ -282,6 +318,7 @@ def finish(dry=False):
         m.sheet.build().save()
         write_json(os.path.join(SERVER, 'Entity', 'Effects', 'HyTech', f'HyTech_Meter_{name}.json'),
                    {'Infinite': True, 'Debuff': False, 'ModelAttachments': [{'Model': m.path, 'Texture': m.sheet.path}]})
+    particles()
     for m in pins():
         m.sheet.build().save()
         write_json(os.path.join(SERVER, 'Models', 'HyTech', f'HyTech_{m.name}.json'), {

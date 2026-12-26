@@ -282,6 +282,14 @@ def make_hum(variant: str, rng: np.random.Generator) -> np.ndarray:
     return finish_loop(y * (1 + 0.03 * plfo(rng, n, 1.0)))
 
 
+def make_transformer(rng: np.random.Generator) -> np.ndarray:
+    """The hum of a transformer's core: twice the mains frequency and its harmonics, no crackle."""
+    n = 4 * SR
+    a = np.array([1.0, 0.5, 0.62, 0.22, 0.26, 0.1, 0.12, 0.05])
+    hum = harmonics(n, 100.0, a, rng.uniform(0, 2 * np.pi, len(a)))
+    return finish_loop(hum / rms(hum) * (1 + 0.08 * plfo(rng, n, 1.5)))
+
+
 def make_high_voltage(rng: np.random.Generator) -> np.ndarray:
     """Corona near a high-voltage line: a thin 100 Hz buzz and a faint crackle that comes twice per period of the mains."""
     n = int(4.0 * SR)
@@ -872,15 +880,17 @@ class Sfx:
 
 SOUNDS: list[Sfx] = [
     Sfx("SFX_HyTech_Hum_Small", ["Hum_Small_Loop"], lambda r: make_hum("Small", r), True,
-        -44.0, 2, 14, 6, steps=True, design="106 Hz and five harmonics"),
+        -34.0, 3, 22, 6, layer_volume=0.0, steps=True, design="106 Hz and five harmonics"),
     Sfx("SFX_HyTech_Hum_Medium", ["Hum_Medium_Loop"], lambda r: make_hum("Medium", r), True,
-        -40.0, 3, 20, 6, steps=True, design="70.75 Hz and six harmonics"),
+        -30.0, 5, 32, 6, layer_volume=0.0, steps=True, design="70.75 Hz and six harmonics"),
     Sfx("SFX_HyTech_Hum_Large", ["Hum_Large_Loop"], lambda r: make_hum("Large", r), True,
-        -36.0, 5, 30, 6, steps=True, design="35.25 Hz and ten harmonics, strongest at 70 Hz"),
+        -26.0, 8, 48, 6, layer_volume=0.0, steps=True, design="35.25 Hz and ten harmonics, strongest at 70 Hz"),
     Sfx("SFX_HyTech_Hum_Engine", ["Hum_Engine_Loop"], make_engine, True,
-        -37.0, 4, 24, 4, steps=True, design="18 soft beats per second of four cylinders, 72 Hz hum"),
+        -27.0, 6, 40, 4, layer_volume=0.0, steps=True, design="18 soft beats per second of four cylinders, 72 Hz hum"),
     Sfx("SFX_HyTech_High_Voltage_Loop", ["High_Voltage_Loop"], make_high_voltage, True,
-        -47.0, 1.5, 8, 3, design="thin 100 Hz buzz with a faint crackle"),
+        -35.0, 3, 14, 3, layer_volume=2.0, design="thin 100 Hz buzz with a faint crackle"),
+    Sfx("SFX_HyTech_Transformer_Loop", ["Transformer_Loop"], make_transformer, True,
+        -33.0, 3, 14, 3, layer_volume=0.0, design="iron core: 100 Hz with its harmonics, strongest at 100 and 300 Hz, slowly swelling"),
     Sfx("SFX_HyTech_Pump_Loop", ["Pump_Loop"], make_pump, True,
         -40.0, 3, 14, 6, pitch=(-1.0, 1.0), min_volume=-1.0,
         design="3.5 Hz piston thumps with valve clacks, water surges and bubbles"),

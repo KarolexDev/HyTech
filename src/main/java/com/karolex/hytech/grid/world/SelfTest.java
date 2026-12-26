@@ -29,6 +29,7 @@ import com.hypixel.hytale.protocol.BlockRotation;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
+import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.SimpleItemContainer;
 import com.hypixel.hytale.server.core.modules.interaction.BlockPlaceUtils;
@@ -399,8 +400,8 @@ final class SelfTest {
                 ElementSpec e = grid.graph().elementAt(s.at);
                 if (e == null || Dispatch.use(e.kind(), false) != Dispatch.Use.WINDOW && Dispatch.use(e.kind(), true) != Dispatch.Use.WINDOW) continue;
                 String look = grid.view.at(s.at).look();
-                MachinePage.layout(MachineView.of(e, look, null), Dispatch.range(e.kind()), new UICommandBuilder(), new UIEventBuilder());
-                all.add(grid.core.query(new GridQuery.Element(e.id())).thenApply(r -> {
+                MachinePage.layout(MachineView.of(e, look, null), MachinePage.range(e), new UICommandBuilder(), new UIEventBuilder());
+                all.add(grid.instruments.read(e).thenApply(r -> {
                     if (r == null) return Outcome.fail(s.id + ": no reading");
                     MachineView v = MachineView.of(e, look, r);
                     List<String> missing = new ArrayList<>();
@@ -883,6 +884,8 @@ final class SelfTest {
             grid.flush();
             return shapes(use, into);
         }));
+        clicks();
+        crank();
         needles();
         step("the joints tests are removed", () -> {
             for (BlockPos p : put) take(p);
@@ -890,6 +893,47 @@ final class SelfTest {
             grid.flush();
             int now = grid.graph().elementCount();
             return now == before ? Outcome.OK : Outcome.fail(now + " elements, " + before + " before");
+        }));
+    }
+
+    /** One click on a wire places one block, also while the button stays pressed. */
+    private void clicks() {
+        step("one click places one block", () -> { }, () -> onWorld(() -> {
+            ensureTicking();
+            Store<EntityStore> store = grid.world.getEntityStore().getStore();
+            Ref<EntityStore> who = Displays.model(store, new Vector3d(5.5, 202, 10.5), new Rotation3f(), Ids.PIN_RED, 1);
+            try {
+                ChunkGrid main = ChunkGrid.getParentChunkGrid(world.getChunkStore().getStore(), section(new BlockPos(5, 203, 10)));
+                boolean[] refused = new boolean[2];
+                for (int i = 0; i < 2; i++) {
+                    if (i == 1) grid.embedding.clicked(who);
+                    PlaceBlockEvent e = new PlaceBlockEvent(main, new ItemStack(HOST, 1), new Vector3i(5, 203, 10), RotationTuple.NONE);
+                    store.invoke(who, e);
+                    refused[i] = e.isCancelled();
+                }
+                return !refused[0] && refused[1] ? Outcome.OK : Outcome.fail("refused before the click on the wire: " + refused[0] + ", after it: " + refused[1]);
+            } finally {
+                store.removeEntity(who, RemoveReason.REMOVE);
+            }
+        }));
+    }
+
+    /** What the clients are told about a machine that was broken while it turned. */
+    private void crank() {
+        BlockPos at = new BlockPos(12, 200, 13);
+        long[] changes = new long[1];
+        step("a hand crank turns", () -> {
+            add(Ids.HAND_CRANK, at.x(), at.y(), at.z());
+            grid.flush();
+            grid.core.submit(new GridEdit.AddFuel(grid.graph().elementAt(at).id(), 1000));
+        }, 2500, () -> onWorld(() -> {
+            changes[0] = grid.spin.changes(at);
+            return grid.spin.told(at) > 0 ? Outcome.note("speed " + grid.spin.told(at)) : Outcome.fail("speed " + grid.spin.told(at));
+        }));
+        step("it breaks while it turns", () -> take(at), 1000, () -> onWorld(() -> grid.spin.speed(at) == 0 ? Outcome.OK : Outcome.fail("speed " + grid.spin.speed(at))));
+        step("placed again, it stands still", () -> add(Ids.HAND_CRANK, at.x(), at.y(), at.z()), 1000, () -> onWorld(() -> {
+            String text = "speed " + grid.spin.told(at) + ", change " + grid.spin.changes(at) + " after " + changes[0];
+            return grid.spin.told(at) == 0 && grid.spin.changes(at) > changes[0] ? Outcome.note(text) : Outcome.fail(text);
         }));
     }
 
@@ -973,7 +1017,8 @@ final class SelfTest {
             plates.addAll(MeterFace.open(GridEdit.MeterMode.OHMS).signs());
             for (double v : new double[]{-1.111, 22.22, 333.3, 4444, 5555e3, 0.6666, 77777, 8.888, 99.99, 0})
                 for (GridEdit.MeterMode m : List.of(GridEdit.MeterMode.DC_AMPS, GridEdit.MeterMode.OHMS)) plates.addAll(MeterFace.of(m, v).signs());
-            for (String s : plates) if (EntityEffect.getAssetMap().getAsset(Ids.METER_SIGN + s) == null) missing.add("plate " + s);
+            for (Multimeters.Display d : Multimeters.Display.values())
+                for (String s : plates) if (d.signs != null && EntityEffect.getAssetMap().getAsset(Ids.METER_SIGN + d.signs + s) == null) missing.add("plate " + d.signs + s);
             for (String pin : List.of(Ids.PIN_BLACK, Ids.PIN_RED)) if (ModelAsset.getAssetMap().getAsset(pin) == null) missing.add(pin);
             MeterLead.beam(true);
             MeterLead.beam(false);

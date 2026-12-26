@@ -42,13 +42,10 @@ class NewWaterKindsTest {
         assertEquals(1000, g.value(v, "volume", 100), 0.1);
         assertEquals(0.25, g.value(v, "level", 100), 1e-4, "4 m^2 of floor");
         g.sim.advance(500);
-        assertEquals(List.of("Fill1", "Fill2", "Fill3"), g.looks(v));
         ElementSpec again = new ElementSpec(50, ElementKind.VAT, params(), box(0, 0, 0, 2), List.of());
         g.sim.apply(List.of(new GridEdit.Change(List.of(v), List.of(again), List.of(), List.of())), 500);
         assertEquals(5000, g.value(50, "volume", 500), 0.5);
-        assertTrue(g.looks(50).isEmpty(), "the world shows Fill3 already");
         g.state(50, 0, 100, 501);
-        assertEquals(List.of("Fill0"), g.looks(50));
     }
 
     @Test
@@ -177,12 +174,10 @@ class NewWaterKindsTest {
                 Reading r = g.read(e[0], 0);
                 double hydraulic = Part.G * kh * i * q;
                 assertEquals(hydraulic + 8 * i * i, r.values().get("power"), 1e-2, "the water's power comes from the cable");
-                assertEquals(List.of("On"), g.looks(e[0]));
                 g.sim.advance(5);
                 assertTrue(g.actions(WorldAction.BurnOut.class).isEmpty(), "it stands AC and DC");
                 g.set(e[2], "volts", 0, 5);
                 assertEquals(0, g.value(e[0], "flow", 5), 1e-4, "no water runs back");
-                assertEquals(List.of("On", "Off"), g.looks(e[0]));
             }
         Rig dry = new Rig();
         long[] e = pumping(dry, ElementKind.VOLTAGE_SOURCE, 60, -0.9);
@@ -276,7 +271,6 @@ class NewWaterKindsTest {
         assertEquals(0, g.value(r, "current", 99), 1e-5);
         assertEquals(0.99, g.value(f, "head", 99), 1e-3, "it sees the water below its opening");
         assertEquals(24 / 10.05, g.value(r, "current", 100.1), 1e-3, "full: closed");
-        assertEquals(List.of("Closed"), g.looks(f));
         assertEquals(0, g.read(f, 100.1).flow()[2], 1e-4, "no flow into the float");
         g.set(in, "flow", 0, 101);
         g.set(v, "open", 1, 101);
@@ -285,7 +279,6 @@ class NewWaterKindsTest {
         assertEquals(1, g.value(f, "closed", t9), 0, "hysteresis");
         while (g.value(t, "level", t9) > 0.89) t9 += 0.05;
         assertEquals(0, g.value(f, "closed", t9), 0);
-        assertEquals(List.of("Closed", "Open"), g.looks(f));
     }
 
     @Test

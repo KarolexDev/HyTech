@@ -52,6 +52,7 @@ public final class Dispatch {
 
     /** What using a block does directly, without a window. */
     public static Use use(ElementKind kind) {
+        if (Instruments.is(kind)) return Use.READ;
         if (kind.lookParam != null) return Use.CYCLE;
         return switch (kind) {
             case GAUGE -> Use.GAUGE;
@@ -107,7 +108,9 @@ public final class Dispatch {
     }
 
     private static final Range METRES = new Range(0, 1000, List.of(0.1, 1.0, 10.0, 100.0)), LITRES = new Range(0, 1000, List.of(0.1, 1.0, 10.0, 100.0)),
-            VOLTS = new Range(0, 10000, List.of(1.0, 10.0, 100.0)), AMPS = new Range(0, 1000, List.of(0.1, 1.0, 10.0));
+            VOLTS = new Range(0, 10000, List.of(1.0, 10.0, 100.0)), AMPS = new Range(0, 1000, List.of(0.1, 1.0, 10.0)),
+            RATIO = new Range(0.01, 1000, List.of(0.1, 1.0, 10.0)),
+            LIMIT = new Range(0, 1e6, List.of(1.0, 10.0, 100.0));
 
     /** What a source can be set to, null for all other kinds: their looks are their only settings. */
     public static Range range(ElementKind kind) {
@@ -116,6 +119,8 @@ public final class Dispatch {
             case FLOW_SOURCE -> LITRES;
             case VOLTAGE_SOURCE, AC_VOLTAGE_SOURCE -> VOLTS;
             case CURRENT_SOURCE, AC_CURRENT_SOURCE -> AMPS;
+            case TRANSFORMER -> RATIO;
+            case INSTRUMENT -> LIMIT;
             default -> null;
         };
     }

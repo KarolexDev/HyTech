@@ -80,11 +80,11 @@ final class ScopePage extends InteractiveCustomUIPage<ScopePage.Press> {
         ElementSpec spec = grid.graph().elementAt(pos);
         if (asked || scope.held() || spec == null || spec.kind() != ElementKind.OSCILLOSCOPE) return true;
         asked = true;
-        grid.core.query(new GridQuery.Element(spec.id())).whenComplete((r, t) -> {
+        grid.instruments.sample(spec).whenComplete((s, t) -> {
             boolean runs = grid.run(() -> {
                 asked = false;
-                if (r == null || grid.scopes.get(playerRef.getUuid()) != this) return;
-                scope.add(Scope.measure(spec, r));
+                if (s == null || grid.scopes.get(playerRef.getUuid()) != this) return;
+                scope.add(s);
                 update();
             });
             if (!runs) asked = false;

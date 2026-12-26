@@ -94,9 +94,9 @@ public enum ElementKind {
     /** Pressure gauge: an inline one-block pipe whose reading is the pressure rho g (H - y - 0.5) in kPa. */
     GAUGE("Gauge", Domain.WATER, Ids.GAUGE, Shape.DEVICE, "WEST, EAST: water",
             Map.of("r", 0.01, "burstHead", 60.0, "ruptured", 0.0), List.of()),
-    /** Fixed-size tank (its cells are the volume): like TANK, but never merges. Looks by fill, in fifths. */
+    /** Fixed-size tank (its cells are the volume): like TANK, but never merges. */
     VAT("Vat", Domain.WATER, Ids.VAT, Shape.DEVICE, "every outside face: water",
-            Map.of("area", 1.0, "burstHead", 15.0), List.of("Fill0", "Fill1", "Fill2", "Fill3", "Fill4")),
+            Map.of("area", 1.0, "burstHead", 15.0), List.of()),
     /** Endless reservoir: its water surface stays at floor + fill * height, whatever flows in or out. */
     RESERVOIR("Reservoir", Domain.WATER, Ids.RESERVOIR, Shape.DEVICE, "every outside face: water",
             Map.of("fill", 0.95, "r", 0.005), List.of("Full", "Half", "Low"), "fill", 0.95, 0.5, 0.2),
@@ -290,12 +290,22 @@ public enum ElementKind {
 
     // ------------------------------------------------------------------ redesign
     /**
-     * Oscilloscope: sits in a cable (WEST in, EAST out, resistance r per conductor) and shows voltage and current of
-     * every conductor; its values carry what the screen draws.
+     * Oscilloscope: plugged onto a cable with its back, it carries no current. Shows the voltage of every phase and the
+     * current of the cable it sits on ({@code grid.world.Instruments}).
      */
     OSCILLOSCOPE("Oscilloscope", Domain.ELECTRIC, Ids.OSCILLOSCOPE, Shape.DEVICE,
-            "WEST: cable \"inL1\", \"inL2\", \"inL3\", \"inN\", EAST: \"outL1\" ... \"outN\"",
-            Map.of("r", 0.0001, "maxCurrent", 800.0, "phases", 3.0), List.of()),
+            "NORTH: cable \"inL1\", \"inL2\", \"inL3\", \"inN\"",
+            Map.of("phases", 3.0), List.of()),
+    /**
+     * An instrument of a measuring wall, plugged onto a cable like the oscilloscope. "shows": what it measures, "full": the end
+     * of its scale in the smallest range, "set": the chosen phase, the limit of a signal panel or the count of an energy meter.
+     */
+    INSTRUMENT("Instrument", Domain.ELECTRIC, Ids.VOLTMETER, Shape.DEVICE,
+            "NORTH: cable \"inL1\", \"inL2\", \"inL3\", \"inN\"",
+            Map.of("shows", 1.0, "full", 50.0, "range", 10.0, "set", 0.0, "phases", 3.0), List.of("X10", "X1", "X100", "X1000"), "range", 10.0, 1.0, 100.0, 1000.0),
+    /** The same for water, plugged onto a pipe; no water flows through it. */
+    WATER_INSTRUMENT("WaterInstrument", Domain.WATER, Ids.PRESSURE_GAUGE, Shape.DEVICE, "NORTH: water",
+            Map.of("shows", 8.0, "full", 100.0, "range", 10.0), List.of("X10", "X1", "X100"), "range", 10.0, 1.0, 100.0),
     /** Distribution box: a 3-phase cable (WEST, EAST) and one 1-phase cable per phase: NORTH L1, UP L2, SOUTH L3. */
     DISTRIBUTOR("Distributor", Domain.ELECTRIC, Ids.DISTRIBUTOR, Shape.DEVICE,
             "WEST, EAST: 3-phase cable, NORTH: L1 and N, UP: L2 and N, SOUTH: L3 and N",

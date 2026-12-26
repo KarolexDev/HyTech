@@ -40,7 +40,8 @@ class MergedNetworksTest {
         view.device(ElementKind.GENERATOR, p(8, 0, 12), Orientation.NONE, 4, 2, 2).params(p(8, 0, 12), Map.of("phases", 3.0));
         cable(3, p(11, 0, 14));
         cable(3, p(11, 0, 15));
-        view.device(ElementKind.OSCILLOSCOPE, p(12, 0, 15), Orientation.NONE).params(p(12, 0, 15), Map.of("phases", 3.0));
+        cable(3, p(12, 0, 15));
+        view.device(ElementKind.OSCILLOSCOPE, p(12, 0, 16), Orientation.NONE).params(p(12, 0, 16), Map.of("phases", 3.0));
         cable(3, p(13, 0, 15));
         view.device(ElementKind.POLE, p(14, 0, 15), Orientation.NONE, 1, 5, 1).params(p(14, 0, 15), Map.of("phases", 3.0));
         view.device(ElementKind.POLE, p(24, 0, 15), Orientation.NONE, 1, 5, 1).params(p(24, 0, 15), Map.of("phases", 3.0));
@@ -59,18 +60,19 @@ class MergedNetworksTest {
         core.hang(p(14, 0, 15), p(24, 0, 15), 3);
         Thread.sleep(2500);
         for (BlockPos lamp : List.of(p(6, 0, 3), p(10, 0, 3))) assertEquals(15.2, read(lamp).values().get("power"), 0.5, "by wire and by cable");
-        Map<String, Double> scope = read(p(12, 0, 15)).values();
+        ElementSpec plugged = graph.elementAt(p(12, 0, 16));
+        Scope.Sample scope = Instruments.tap(plugged, read(p(12, 0, 16)), graph.links(plugged.id()), graph.elementAt(p(12, 0, 15)), read(p(12, 0, 15)));
         double[] angle = {0, -120, 120};
         for (int i = 0; i < 3; i++) {
-            assertEquals(30, scope.get("uL" + (i + 1)), 0.1); // 5 L/s x 6 V per L/s, no load: the lamps burnt out
-            assertEquals(angle[i], scope.get("uL" + (i + 1) + "Phase"), 0.1);
+            assertEquals(30, Math.hypot(scope.uRe()[i], scope.uIm()[i]), 0.1); // 5 L/s x 6 V per L/s, no load: the lamps burnt out
+            assertEquals(angle[i], Math.toDegrees(Math.atan2(scope.uIm()[i], scope.uRe()[i])), 0.1);
         }
-        assertEquals(12.5, scope.get("frequency"), 0.1);
+        assertEquals(12.5, scope.frequency(), 0.1);
         assertEquals(12.5, read(p(26, 0, 15)).values().get("frequency"), 0.1, "over the line");
         for (BlockPos lamp : List.of(p(13, 0, 12), p(26, 0, 18))) // far too much voltage for them, on L2 at the turbine and on L3 behind the line
             assertTrue(actions.stream().anyMatch(a -> a instanceof WorldAction.BurnOut b && b.blocks().contains(lamp)), "burnt " + lamp);
         Scope s = new Scope();
-        s.add(Scope.measure(graph.elementAt(p(12, 0, 15)), read(p(12, 0, 15))));
+        s.add(scope);
         assertFalse(s.bars().isEmpty());
     }
 }

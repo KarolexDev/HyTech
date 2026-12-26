@@ -143,38 +143,4 @@ class ScopeTest {
         s.press("Auto");
         assertEquals(2, s.perDivision());
     }
-
-    @Test
-    void measuresBetweenPhaseAndNeutral() {
-        MemoryView view = new MemoryView().device(ElementKind.OSCILLOSCOPE, p(0, 0, 0), Orientation.NONE);
-        BlockGraph g = new BlockGraph(view);
-        g.place(p(0, 0, 0));
-        ElementSpec spec = g.elementAt(p(0, 0, 0));
-        int n = spec.ports().size();
-        double[] u = new double[n], ui = new double[n], i = new double[n], ii = new double[n];
-        for (PortSpec q : spec.ports()) {
-            boolean in = q.role().startsWith("in");
-            if (q.role().endsWith("N")) u[q.index()] = 3;
-            if (q.role().endsWith("L1")) u[q.index()] = 233;
-            if (q.role().endsWith("L2")) ui[q.index()] = 100;
-            if (q.role().endsWith("L2")) ii[q.index()] = in ? 7 : -7;
-        }
-        Scope.Sample s = Scope.measure(spec, new Reading(1, ElementKind.OSCILLOSCOPE, 5, u, i, Map.of("ac", 1.0, "frequency", 50.0), false, ui, ii));
-        assertEquals(230, s.uRe()[0]);
-        assertEquals(-3, s.uRe()[1]);
-        assertEquals(100, s.uIm()[1]);
-        assertEquals(7, s.iIm()[1]);
-        assertTrue(s.ac());
-
-        // a 1-phase cable on both sides, on phase 2: there is only that trace
-        view.open(ElementKind.CABLE, p(-1, 0, 0)).open(ElementKind.CABLE, p(1, 0, 0));
-        g.update(List.of(p(-1, 0, 0), p(1, 0, 0)));
-        g.setPhase(p(0, 0, 0), com.karolex.hytech.grid.api.Face.WEST, 2);
-        g.setPhase(p(0, 0, 0), com.karolex.hytech.grid.api.Face.EAST, 2);
-        spec = g.elementAt(p(0, 0, 0));
-        s = Scope.measure(spec, new Reading(1, ElementKind.OSCILLOSCOPE, 5, new double[]{12, 0, 12, 0}, new double[]{-2, 2, 2, -2}, Map.of(), false));
-        assertTrue(Double.isNaN(s.uRe()[0]) && Double.isNaN(s.uRe()[2]));
-        assertEquals(12, s.uRe()[1]);
-        assertEquals(-2, s.iRe()[1]);
-    }
 }

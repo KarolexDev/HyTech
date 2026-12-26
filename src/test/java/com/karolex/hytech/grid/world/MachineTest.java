@@ -99,7 +99,7 @@ class MachineTest {
             assertFalse(burnt.usable());
             assertFalse(none.usable());
         }
-        assertEquals(22, n);
+        assertEquals(24, n);
     }
 
     @Test

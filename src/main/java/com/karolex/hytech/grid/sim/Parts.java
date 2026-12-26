@@ -41,9 +41,8 @@ final class Parts {
             case INVERTER -> new ElectricParts.Inverter(s);
             case RCD -> new ElectricParts.Rcd(s);
             case GROUND -> new ElectricParts.Ground(s);
-            case OSCILLOSCOPE -> new ElectricParts.Scope(s);
             case DISTRIBUTOR -> new ElectricParts.Distributor(s);
-            case POLE, WALL_SWITCH -> new ElectricParts.Pole(s);
+            case POLE, WALL_SWITCH, OSCILLOSCOPE, INSTRUMENT, WATER_INSTRUMENT -> new ElectricParts.Pole(s);
             case LINE -> new ElectricParts.Line(s);
             case BOILER -> new WaterParts.Boiler(s);
             case METER -> new ElectricParts.Probe(s);

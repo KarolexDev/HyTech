@@ -11,9 +11,9 @@ import numpy as np
 
 from .base import qmat, quat, write_json, write_png
 from .emit import CHARCOAL, COPPER, FIBRE, GOLD, IDS, IRON, OPEN, SAP, SHAPES, TAGS, chain
-from .kit import COMMON, Model, Sheet, _frame
+from .kit import COMMON, SERVER, Model, Sheet, _frame
 from .paint import RAMP_IDS, plate, smooth
-from .parts import AXIS, FACE, OPP, PINS, VEC, WIRE
+from .parts import AXIS, FACE, OPP, PINS, VEC, WIRE, cylinder
 
 # resistance per block and conductor (ohm), and the current (A) per conductor that burns it. The medium turbine gives
 # about 72 A per phase, the large one about 720 A.
@@ -254,6 +254,40 @@ def links(kind, neutral, coloured=(), phases=1):
     return out
 
 
+ENDS = {}  # block id -> (half its thickness, ramp and brightness, conductors): what sticks out of a block with the wire inside
+
+
+def ends():
+    """Entity models (64 units per block, along +z, from the block's face) for a wire that leaves a full block: a free end, and a
+    ring where it goes on outside. Embedding.java puts them there."""
+    for id, (r, ramp, wires) in ENDS.items():
+        ramp, dv = ramp if isinstance(ramp, tuple) else (ramp, 0)
+        short = id.removeprefix('HyTech_')
+        for kind in ('End', 'Ring'):
+            s = Sheet(f'{kind}_{short}', f'Items/HyTech/End/{kind}_{short}_Texture.png')
+            m = Model(f'{kind}_{short}', s, f'Items/HyTech/End/{kind}_{short}.blockymodel')
+            a = 2 * r + (2.4 if kind == 'End' else 3)
+            m.box('Ring', (-a, -a, -1), (a, a, 2), {'back': None, 'all': smooth('char', 0.4)}, dense=0.5, ao=False)
+            if kind == 'End':
+                cylinder(m, 'Jacket', 'z', (0, 0, 0), 2 * r, -1, 13, paint=smooth(ramp, 0.5 + dv), cap=smooth(ramp, 0.42 + dv))
+                n = len(wires)
+                for i, k in enumerate(wires):
+                    x = 0 if n == 1 else r * (1 if i % 2 else -1)
+                    y = 0 if n < 3 else r * (1 if i < 2 else -1)
+                    b = 1.6 if n == 1 else 1.3
+                    m.box('Pin', (x - b, y - b, 12), (x + b, y + b, 19), smooth(*((WIRE[k], 0.6) if n > 1 else (k, 0.62))), key='Pin' + k, ao=False)
+            s.build().save()
+            write_json(os.path.join(SERVER, 'Models', 'HyTech', f'HyTech_{kind}_{short}.json'), {
+                'Model': m.path, 'Texture': s.path, 'MinScale': 1, 'MaxScale': 1,
+                'HitBox': {'Max': {'X': 0.04, 'Y': 0.04, 'Z': 0.04}, 'Min': {'X': -0.04, 'Y': -0.04, 'Z': -0.04}}})
+
+
+def finish(dry=False):
+    if not dry:
+        ends()
+    return []
+
+
 def wires():
     bare = [IDS['WIRE'], 'HyTech_Wire_Iron', 'HyTech_Wire_Gold']
     link = links('wire', bare, ['HyTech_Wire_' + k for k in COLOURS])
@@ -269,6 +303,7 @@ def wires():
              'Fine bare wire with a low resistance. Touching it while it is live hurts.')):
         tex = sheet.dye(folder + f'Wire_Bare_{name.split()[1]}.png', {'copper': ramp})
         chain(id, 'Wire', name, desc, shapes, tex, [(cost, 1)], out=8, params=params, box=WIRE_BOX, **link[id])
+        ENDS[id] = 1.6, (ramp, 0.1), (ramp,)
     sheet = JacketSheet('WireInsulated', folder + 'Wire_Insulated.png')
     shapes = Line('Wire_Insulated', sheet, 2, 3, 3, lambda free: smooth(JACKET, 0.44)).shapes()
     sheet.build()
@@ -276,6 +311,7 @@ def wires():
         chain('HyTech_Wire_' + k, 'Wire', k + ' Wire', 'Insulated wire, safe to touch. Joins devices, bare wires and its own colour.',
               shapes, sheet.dye(folder + f'Wire_{k}.png', {JACKET: ramp}), [(bare[0], 8), (SAP, 1), (dye, 1)], out=8,
               params={'insulated': 1.0}, box=WIRE_BOX, **link['HyTech_Wire_' + k])
+        ENDS['HyTech_Wire_' + k] = 2, ramp, ('copper',)
 
 
 def cables():
@@ -296,10 +332,12 @@ def cables():
     s.build()
     chain(ids[1][0], 'Cable', 'Cable', 'One phase (red) and neutral (blue), or plus and minus, in one jacket. Safe to touch. Joins cables of every colour, and devices with more phases: a wrench picks the phase.',
           shapes, s.dye(folder + 'Cable_Black.png', {JACKET: black}), [(COPPER, 1), (SAP, 1), (FIBRE, 1)], out=4, box=CABLE_BOX, **link[ids[1][0]])
+    ENDS[ids[1][0]] = 3.5, black, PHASES[1]
     for k in names:
         ramp, dye = COLOURS[k]
         chain('HyTech_Cable_' + k, 'Cable', k + ' Cable', 'A cable in a coloured jacket, safe to touch. The colour is only a mark. Joins devices, plain cables and its own colour.',
               shapes, s.dye(folder + f'Cable_{k}.png', {JACKET: ramp}), [(ids[1][0], 8), (dye, 1)], out=8, box=CABLE_BOX, **link['HyTech_Cable_' + k])
+        ENDS['HyTech_Cable_' + k] = 3.5, ramp, PHASES[1]
     for n, r, what in ((2, 4, 'Two phases (red, yellow) and neutral'), (3, 4.4, 'Three phases (red, yellow, green) and neutral')):
         s = sheet(f'{n}P')
         shapes = Line(f'Cable_{n}P', s, r, 5, 6, lid(JACKET), collar=r + 0.7, phases=n).shapes()
@@ -307,6 +345,7 @@ def cables():
         chain(ids[n][0], 'Cable', f'{n}-Phase Cable', what + f' in one jacket. Safe to touch. Joins only {n}-phase cables.', shapes,
               s.dye(folder + f'Cable_{n}P_Black.png', {JACKET: black}), [(COPPER, n), (SAP, 1), (FIBRE, 1)], out=4,
               params={**TIERS['light'], 'phases': float(n)}, box=CABLE_BOX, **link[ids[n][0]])
+        ENDS[ids[n][0]] = r, black, PHASES[n]
     # ---------------------------------------------------------------- heavy: a ribbed steel hose around it
     for n, r, tier, id in ((1, 4, 'heavy', ids[1][1]), (2, 4.4, 'heavy', ids[2][1]), (3, 4.8, 'heavy', ids[3][1]), (3, 6.2, 'large', ids[3][2])):
         big = tier == 'large'
@@ -321,6 +360,7 @@ def cables():
         cost = [(ids[3][1], 4), (COPPER, 6), (IRON, 2)] if big else [(ids[n][0], 4), (COPPER, n + 1), (IRON, 1)]
         chain(id, 'Cable', title, desc, shapes, s.dye(folder + f'{name}.png', {JACKET: ('char', 0.03) if big else ('iron', -0.02)}), cost, out=4,
               params=params, box=LARGE_BOX if big else CABLE_BOX, **link[id])
+        ENDS[id] = r, ('char', 0.03) if big else ('iron', -0.02), PHASES[n]
 
 
 def define():

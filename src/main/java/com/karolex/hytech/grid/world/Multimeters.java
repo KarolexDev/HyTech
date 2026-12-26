@@ -54,8 +54,33 @@ final class Multimeters {
     /** What a blown fuse is replaced with. */
     private static final String FUSE_WIRE = Ids.WIRE;
 
-    /** Players who want the value in an overlay; all others read it on the held model. */
-    private static final Set<UUID> OVERLAY = ConcurrentHashMap.newKeySet();
+    /**
+     * How the value is shown. The client takes the held meter out again whenever a model is attached to the player or taken off,
+     * so {@link #MODEL} jerks at each change of a digit; which of the others stays calm only a look at the game can tell.
+     */
+    enum Display {
+        /** Particles fixed to the meter's screen. */
+        PARTICLES("1", "P_"),
+        /** Plates attached to the hand, at most twice a second. */
+        MODEL("2", ""),
+        /** An overlay of the interface. */
+        OVERLAY("3", null);
+
+        final String id;
+        /** What the names of its effects begin with after {@link Ids#METER_SIGN}; null: no effects. */
+        final String signs;
+
+        Display(String id, String signs) {
+            this.id = id;
+            this.signs = signs;
+        }
+    }
+
+    /** What players chose; the others see {@link #USUAL}. */
+    private static final Map<UUID, Display> CHOICE = new ConcurrentHashMap<>();
+    static final Display USUAL = Display.PARTICLES;
+    /** Least time (ns) between two changes of the display. */
+    private static final long CALM = 450_000_000L;
 
     private static final class Session {
         final PlayerRef player;
@@ -63,11 +88,15 @@ final class Multimeters {
         /** Black, red. */
         final MeterPin[] pins = new MeterPin[2];
         final Vector3dc[] out = new Vector3dc[2];
+        /** Where the pins' tips are drawn. */
+        final Vector3dc[] tip = new Vector3dc[2];
         final MeterLead[] leads = new MeterLead[2];
         /** What the engine was told last, or null. */
         GridEdit.Measure sent;
         boolean asked;
-        MeterFace face;
+        MeterFace face, shown;
+        Display how;
+        long since;
         MeterHud hud;
 
         Session(PlayerRef player) {
@@ -161,10 +190,13 @@ final class Multimeters {
         }
     }
 
-    /** Where the value is shown: on the held model, or in an overlay. */
-    static void onModel(UUID player, boolean model) {
-        if (model) OVERLAY.remove(player);
-        else OVERLAY.add(player);
+    /** Chooses how a player sees the value; returns what was chosen, or null if there is no such display. */
+    static Display choose(UUID player, String id) {
+        for (Display d : Display.values()) if (d.id.equalsIgnoreCase(id)) {
+            CHOICE.put(player, d);
+            return d;
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ what the player does
@@ -186,6 +218,9 @@ final class Multimeters {
         if (c == null) return false;
         s.pins[i] = new MeterPin(cell, point, c.port().conductor());
         s.out[i] = out;
+        BlockView.Info info = grid.graph().info(cell);
+        boolean buried = info == null || grid.graph().embedded(cell);
+        s.tip[i] = buried ? point : MeterPin.tip(cell, info.kind(), info.params(), grid.graph().wanted(cell), c.port(), point);
         drop(s, i);
         MeterPin.Contact next = MeterPin.choose(contacts, red, amps, c, other);
         grid.core.query(new GridQuery.Element(c.spec().id())).handle((r, t) -> r != null && Readouts.ac(r)).thenAccept(ac -> grid.run(() ->
@@ -324,11 +359,16 @@ final class Multimeters {
 
     private void display(Session s, Ref<EntityStore> who, Store<EntityStore> store) {
         MeterFace face = s.face == null || s.face.mode() != s.mode ? MeterFace.open(s.mode) : s.face;
-        boolean model = !OVERLAY.contains(s.player.getUuid());
-        signs(who, store, model ? face.signs() : List.of());
+        Display how = CHOICE.getOrDefault(s.player.getUuid(), USUAL);
+        long now = System.nanoTime();
+        if (how == s.how && (face.equals(s.shown) || now - s.since < CALM && s.shown != null && face.mode() == s.shown.mode())) return;
+        s.how = how;
+        s.shown = face;
+        s.since = now;
+        signs(who, store, how.signs == null ? List.of() : face.signs().stream().map(n -> how.signs + n).toList());
         Player p = store.getComponent(who, Player.getComponentType());
         if (p == null) return;
-        if (model) {
+        if (how.signs != null) {
             p.getHudManager().removeCustomHud(s.player, MeterHud.KEY);
             s.hud = null;
         } else if (s.hud == null || p.getHudManager().getCustomHud(MeterHud.KEY) != s.hud) {
@@ -369,7 +409,7 @@ final class Multimeters {
             if (s.pins[i] == null || s.leads[i] != null && s.leads[i].move(store, hand)) continue;
             drop(s, i);
             try {
-                s.leads[i] = new MeterLead(store, i == 1, s.pins[i].point(), s.out[i], who, hand);
+                s.leads[i] = new MeterLead(store, i == 1, s.tip[i], s.out[i], who, hand);
             } catch (RuntimeException | LinkageError e) {
                 failed = true;
                 LOGGER.atWarning().withCause(e).log("The multimeter's leads are missing in %s", grid.world.getName());

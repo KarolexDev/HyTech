@@ -91,7 +91,7 @@ public final class BlockGraph {
 
         void set(BlockView.Info info) {
             if (this.info != null && this.info.kind() != info.kind()) Arrays.fill(phase, 0);
-            if (this.info != null && !this.info.look().equals(info.look())) setting = Double.NaN;
+            if (this.info != null && !this.info.look().equals(info.look()) && info.kind() != ElementKind.INSTRUMENT) setting = Double.NaN;
             this.info = info;
             low = high = new BlockPos(0, 0, 0);
             for (BlockPos o : info.cells()) {
@@ -927,7 +927,10 @@ public final class BlockGraph {
         String look = block.info.look();
         if (kind.lookParam == null || !("default".equals(look) || kind.looks.contains(look))) return base;
         TreeMap<String, Double> out = new TreeMap<>(base);
-        out.put(kind.lookParam, Double.isNaN(block.setting) ? kind.lookValue(look) : block.setting);
+        // an instrument's range is its look, and beside it the player sets something else
+        boolean apart = kind == ElementKind.INSTRUMENT;
+        out.put(kind.lookParam, Double.isNaN(block.setting) || apart ? kind.lookValue(look) : block.setting);
+        if (apart && !Double.isNaN(block.setting)) out.put("set", block.setting);
         return Collections.unmodifiableMap(out);
     }
 

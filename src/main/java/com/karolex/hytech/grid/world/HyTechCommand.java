@@ -42,7 +42,7 @@ final class HyTechCommand extends AbstractCommandCollection {
         addSubCommand(new Stats());
         addSubCommand(new Rebuild());
         addSubCommand(new SelfTestCommand());
-        addSubCommand(new Choice("meter", "Where the multimeter shows its value: on the held model, or in an overlay", "model", "overlay", Multimeters::onModel));
+        addSubCommand(new Meter());
         addSubCommand(new Choice("dials", "How needles move, for everybody: turned smoothly, or made anew in steps if they stand still in your game", "steps", "smooth", (player, steps) -> Dials.anew = steps));
         addSubCommand(new Choice("analyzer", "What the analyzer draws with: box characters, or plain ones if boxes do not show", "boxes", "plain", (player, boxes) -> {
             if (boxes) ToolInteraction.Analyzer.BOXES.add(player);
@@ -160,6 +160,29 @@ final class HyTechCommand extends AbstractCommandCollection {
             int unloaded = grid.graph().blockCount() - (int) grid.graph().blocks().stream().filter(grid.view::loaded).count();
             if (unloaded > 0)
                 player.sendMessage(Message.raw(unloaded + " known blocks lie in unloaded chunks and keep their last known state"));
+        }
+    }
+
+    /** How the multimeter shows its value. */
+    static final class Meter extends AbstractCommandCollection {
+        Meter() {
+            super("meter", "Settings of the multimeter");
+            addSubCommand(new Shown());
+        }
+
+        static final class Shown extends AbstractPlayerCommand {
+            private static final String VALUES = "1 (particles on the meter), 2 (plates on the meter) or 3 (overlay)";
+            private final RequiredArg<String> value = withRequiredArg("value", VALUES, ArgTypes.STRING);
+
+            Shown() {
+                super("display", "How the multimeter shows its value to you, until the server stops");
+            }
+
+            @Override
+            protected void execute(CommandContext context, Store<EntityStore> store, Ref<EntityStore> ref, PlayerRef player, World world) {
+                Multimeters.Display d = Multimeters.choose(player.getUuid(), context.get(value));
+                player.sendMessage(Message.raw(d == null ? "Say " + VALUES : "Multimeter display " + d.id));
+            }
         }
     }
 

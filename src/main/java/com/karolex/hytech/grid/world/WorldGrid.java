@@ -48,6 +48,7 @@ final class WorldGrid {
     final Embedding embedding = new Embedding(this);
     final Spin spin = new Spin(this);
     final Dials dials = new Dials(this);
+    final Instruments instruments = new Instruments(this);
     final MachineSounds sounds = new MachineSounds(this);
     /** Blocks a player steps through whose looks went up last time (see {@link Dispatch#step}). */
     final Map<BlockPos, Boolean> cycles = new HashMap<>();
@@ -162,6 +163,7 @@ final class WorldGrid {
             shapes.fix(todo);
             for (BlockPos p : todo) {
                 spin.seen(p);
+                instruments.seen(p);
                 press(p);
                 if (!graph().contains(p)) cycles.remove(p);
             }
@@ -184,9 +186,10 @@ final class WorldGrid {
 
     /** Four times a second: buttons spring back, wires inside blocks are looked after. */
     void quick() {
-        if (!pressed.isEmpty() || !embedding.idle())
+        if (!pressed.isEmpty() || !embedding.idle() || !instruments.idle())
             run(() -> {
                 release();
+                instruments.count();
                 embedding.tick();
             });
     }

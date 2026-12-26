@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -48,6 +49,46 @@ record MeterPin(BlockPos cell, Vector3dc point, Conductor conductor) {
             if (p.conductor().domain == Domain.ELECTRIC && p.block().equals(nearest.block()) && p.face() == nearest.face()) out.add(new Contact(spec, p));
         out.sort(Comparator.comparingInt(c -> rank(c.port.conductor())));
         return out;
+    }
+
+    /**
+     * Where the pin's tip sits: on the jacket of the wire or cable, or on the terminal of the device, not in the air where the
+     * wider hitbox was hit. `arms`: the sides a wire or cable goes to (bits of the faces).
+     */
+    static Vector3d tip(BlockPos cell, ElementKind kind, Map<String, Double> params, int arms, PortSpec port, Vector3dc hit) {
+        Vector3d middle = new Vector3d(cell.x() + 0.5, cell.y() + 0.5, cell.z() + 0.5), p = new Vector3d(hit).sub(middle);
+        if (kind == ElementKind.WIRE || kind == ElementKind.CABLE) {
+            Vector3d best = new Vector3d();
+            for (Face f : Face.values()) {
+                if ((arms & f.bit) == 0) continue;
+                Vector3d on = new Vector3d(f.dx, f.dy, f.dz).mul(Math.clamp(p.x * f.dx + p.y * f.dy + p.z * f.dz, 0, 0.5));
+                if (on.distanceSquared(p) < best.distanceSquared(p)) best = on;
+            }
+            double r = radius(kind, params);
+            // where three or more meet there is a box around the joint
+            if (Integer.bitCount(arms & 63) > 2 && best.length() < 1.5 * r) r *= 1.5;
+            return away(p, best, new Vector3d(), r).add(middle);
+        }
+        if (port == null) return new Vector3d(hit);
+        Face f = port.face();
+        Vector3d side = new Vector3d(f.dx, f.dy, f.dz), end = new Vector3d(side).mul(0.47);
+        return away(new Vector3d(port.block().x() + 0.5, port.block().y() + 0.5, port.block().z() + 0.5).sub(hit).negate(), end, side, port.conductor() == Conductor.WIRE ? 0.06 : 0.155)
+                .add(port.block().x() + 0.5, port.block().y() + 0.5, port.block().z() + 0.5);
+    }
+
+    /** The point `r` beside `from`, towards `p` but square to `axis`; upwards if there is no such direction. */
+    private static Vector3d away(Vector3dc p, Vector3dc from, Vector3dc axis, double r) {
+        Vector3d d = new Vector3d(p).sub(from);
+        d.sub(new Vector3d(axis).mul(d.dot(axis)));
+        if (d.lengthSquared() < 1e-6) d = Math.abs(axis.y()) > 0.5 ? new Vector3d(1, 0, 0) : new Vector3d(0, 1, 0);
+        return d.normalize().mul(r).add(from);
+    }
+
+    /** Half the thickness of a wire or cable (m), as tools/hytech/cables.py draws them. */
+    static double radius(ElementKind kind, Map<String, Double> params) {
+        if (kind == ElementKind.WIRE) return 0.06;
+        double amps = params.getOrDefault("maxCurrent", 40.0), more = 0.4 * (params.getOrDefault("phases", 1.0) - 1);
+        return (amps >= 1000 ? 6.2 : amps >= 150 ? 4 + more : 3.5 + more) / 32;
     }
 
     private static int rank(Conductor c) {

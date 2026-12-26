@@ -465,16 +465,16 @@ class PhaseTest {
     void oscilloscopeDistributorPolesAndLine() {
         Rig g = new Rig();
         long s = source(g, 230, 0);
-        BlockPos o = at();
-        long sc = g.add(ElementKind.OSCILLOSCOPE, params(), o, join(cable(x, Face.WEST, "in"), cable(x, Face.EAST, "out")));
-        link4(g, s, 0, sc, 0);
         long[] pole = new long[2];
         for (int k = 0; k < 2; k++) {
             at();
             pole[k] = g.add(ElementKind.POLE, params("phases", 3), new BlockPos(x, 0, 0), join(cable(x, Face.WEST, ""), cable(x, Face.EAST, ""),
                     cable(x, Face.UP, k == 0 ? "1" : "2")));
         }
-        link4(g, sc, 4, pole[0], 0);
+        link4(g, s, 0, pole[0], 0);
+        BlockPos o = at();
+        long sc = g.add(ElementKind.OSCILLOSCOPE, params(), o, cable(x, Face.NORTH, "in"));
+        link4(g, pole[0], 4, sc, 0);
         long line = g.add(ElementKind.LINE, params("r", 0.01, "length", 50, "phases", 3, "maxCurrent", 60), List.of(),
                 join(cable(0, Face.DOWN, "1"), cable(0, Face.DOWN, "2")));
         link4(g, pole[0], 8, line, 0);
@@ -489,40 +489,18 @@ class PhaseTest {
         g.link(box, 7, r, 1);
         g.commit(0);
         double I = 230 / (22 + 2 * (0.0001 + 0.5 + 0.0001));
-        Map<String, Double> v = g.read(sc, 1).values();
-        assertEquals(230, v.get("uL1"), 1e-5);
-        assertEquals(230, v.get("uL2"), 1e-5);
-        assertEquals(0, v.get("uL1Phase"), 1e-6);
-        assertEquals(-120, v.get("uL2Phase"), 1e-6);
-        assertEquals(120, v.get("uL3Phase"), 1e-6);
-        assertEquals(I, v.get("iL2"), 1e-4);
-        assertEquals(-120, v.get("iL2Phase"), 1e-3);
-        assertEquals(0, v.get("iL1"), 1e-4);
-        assertEquals(I, v.get("iN"), 1e-4);
+        double[] re = g.read(sc, 1).potential(), im = g.read(sc, 1).potentialIm();
+        for (int k = 0; k < 3; k++) {
+            assertEquals(230, Math.hypot(re[k] - re[3], im[k] - im[3]), 1e-3);
+            assertEquals(new double[]{0, -120, 120}[k], Math.toDegrees(Math.atan2(im[k] - im[3], re[k] - re[3])), 1e-3);
+        }
+        for (double i : g.read(sc, 1).flow()) assertEquals(0, i, 1e-4, "it carries nothing");
         assertEquals(I, g.value(line, "current", 1), 1e-4);
         g.set(r, "ohms", 1, 2);
         assertEquals(1, g.actions(WorldAction.BurnOut.class).size());
         assertEquals(line, g.actions(WorldAction.BurnOut.class).get(0).element());
         assertEquals(0, g.value(r, "current", 2), 1e-5);
-        assertEquals(230, g.value(sc, "uL3", 2), 1e-4, "the near side goes on");
-
-        Rig h = new Rig();
-        BlockPos a = at(), b = at(), c = at();
-        long bat = h.add(ElementKind.VOLTAGE_SOURCE, params("volts", 24), a, port(C[1], a, Face.EAST, "plus"), port(C[0], a, Face.EAST, "minus"));
-        long dc = h.add(ElementKind.OSCILLOSCOPE, params(), b, port(C[1], b, Face.WEST, "inL1"), port(C[0], b, Face.WEST, "inN"),
-                port(C[1], b, Face.EAST, "outL1"), port(C[0], b, Face.EAST, "outN"));
-        long l = h.add(ElementKind.RESISTOR, params("ohms", 10), c, port(C[1], c, Face.WEST, "b"), port(C[0], c, Face.WEST, "a"));
-        // the wrong way round: the scope sees minus 24 V
-        h.link(l, 0, dc, 2);
-        h.link(l, 1, dc, 3);
-        h.link(bat, 0, dc, 0);
-        h.link(bat, 1, dc, 1);
-        h.commit(0);
-        assertEquals(24, h.value(dc, "uL1", 1), 0.2);
-        assertEquals(2.4, h.value(dc, "iL1", 1), 0.02);
-        assertEquals(-2.4, h.value(dc, "iN", 1), 0.02);
-        assertEquals(0, h.value(dc, "uL1Phase", 1));
-        assertFalse(h.read(dc, 1).values().containsKey("uL2"));
+        assertEquals(230, Math.hypot(g.read(sc, 2).potential()[2] - g.read(sc, 2).potential()[3], g.read(sc, 2).potentialIm()[2] - g.read(sc, 2).potentialIm()[3]), 1e-3, "the near side goes on");
     }
 
     @Test

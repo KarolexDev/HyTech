@@ -19,7 +19,7 @@
     "Input": [
       {
         "ItemId": "Ingredient_Bar_Iron",
-        "Quantity": 12
+        "Quantity": 18
       },
       {
         "ItemId": "HyTech_Machine_Parts",
@@ -40,7 +40,7 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Transparent",
-    "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill0.blockymodel",
+    "CustomModel": "Blocks/HyTech/Vat/Vat_Medium.blockymodel",
     "CustomModelTexture": [
       {
         "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
@@ -58,7 +58,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#31353c",
+    "ParticleColor": "#394b53",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,59 +78,10 @@
       "Type": "CustomTemplate",
       "TemplateShapeAssetId": "HyTech_Ports_Vat",
       "TemplateShapeBlockPatterns": {
-        "Ports": "HyTech_Vat_Medium,*HyTech_Vat_Medium_State_Definitions_Fill0,*HyTech_Vat_Medium_State_Definitions_Fill1,*HyTech_Vat_Medium_State_Definitions_Fill2,*HyTech_Vat_Medium_State_Definitions_Fill3,*HyTech_Vat_Medium_State_Definitions_Fill4"
+        "Ports": "HyTech_Vat_Medium"
       }
     },
-    "State": {
-      "Definitions": {
-        "Fill0": {
-          "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill0.blockymodel",
-          "CustomModelTexture": [
-            {
-              "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
-              "Weight": 1
-            }
-          ]
-        },
-        "Fill1": {
-          "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill1.blockymodel",
-          "CustomModelTexture": [
-            {
-              "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
-              "Weight": 1
-            }
-          ]
-        },
-        "Fill2": {
-          "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill2.blockymodel",
-          "CustomModelTexture": [
-            {
-              "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
-              "Weight": 1
-            }
-          ]
-        },
-        "Fill3": {
-          "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill3.blockymodel",
-          "CustomModelTexture": [
-            {
-              "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
-              "Weight": 1
-            }
-          ]
-        },
-        "Fill4": {
-          "CustomModel": "Blocks/HyTech/Vat/Vat_Medium_Fill4.blockymodel",
-          "CustomModelTexture": [
-            {
-              "Texture": "Blocks/HyTech/Vat/Vat_Medium_Texture.png",
-              "Weight": 1
-            }
-          ]
-        }
-      }
-    },
-    "TextureComputedColor": "#31353c"
+    "TextureComputedColor": "#394b53"
   },
   "Tags": {
     "Type": [
@@ -141,7 +92,7 @@
     ]
   },
   "IconProperties": {
-    "Scale": 0.4,
+    "Scale": 0.267,
     "Rotation": [
       22.5,
       45,

@@ -58,6 +58,8 @@ public abstract class EmbedInteraction extends SimpleBlockInteraction {
     static boolean around(WorldGrid grid, PlayerRef player, InteractionContext context, CommandBuffer<EntityStore> buffer, BlockPos at) {
         ItemStack held = context.getHeldItem();
         if (!holdsHost(held)) return false; // lamps, torches and the like are placed beside the wire as usual
+        if (grid.embedding.echo(context.getOwningEntity())) return true;
+        grid.embedding.clicked(context.getOwningEntity());
         return done(grid, player, context, buffer, at, grid.embedding.around(at, held), null);
     }
 

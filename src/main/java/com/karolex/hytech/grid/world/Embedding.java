@@ -1,8 +1,10 @@
 package com.karolex.hytech.grid.world;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.joml.Vector3d;
@@ -26,24 +28,28 @@ import com.karolex.hytech.grid.api.Face;
 /**
  * Wires and cables inside solid blocks. A full opaque block placed into a wire's cell takes the wire in: the graph
  * keeps it ({@link BlockGraph#embed}) and it stays connected. Breaking that block brings the wire back; if something
- * else that is not full stands there, the wire falls out. Where a wire inside a block ends, or goes on into something
- * smaller than a block, a short piece of it sticks out; these pieces are entities ({@link Displays}).
+ * else that is not full stands there, the wire falls out. On every side where the wire leaves the block one sees it: a ring
+ * where it goes on outside, else a short piece with bare ends; these are entities ({@link Displays}).
  */
 final class Embedding {
     static final float INTERVAL = 0.25f;
-    /** How far the end of a wire sticks out of the block (m). */
-    private static final double OUT = 0.2;
+    /** The game repeats a held click after 0.28 s; what comes sooner than this (ns) belongs to the click before. */
+    static final long ECHO = 400_000_000L;
     private static final int CLEAR = SetBlockSettings.NO_SEND_PARTICLES | SetBlockSettings.NO_SEND_AUDIO | SetBlockSettings.NO_DROP_ITEMS
             | SetBlockSettings.NO_UPDATE_NEIGHBOR_CONNECTIONS;
 
     /** What the pieces at one block are made from. */
-    private record Stubs(String block, List<Face> faces) {
+    private record Stubs(String block, List<End> ends) {
     }
 
-    private record Stub(Vector3dc at, float yaw, String block) implements Displays.Piece {
+    /** A side on which a wire shows; free: it ends there, or goes on into a device. */
+    private record End(Face face, boolean free) {
+    }
+
+    private record Stub(Vector3dc at, Face face, String model) implements Displays.Piece {
         @Override
         public Ref<EntityStore> spawn(Store<EntityStore> store) {
-            return Displays.block(store, at, new Rotation3f(0, yaw, 0), block);
+            return Displays.model(store, at, Rotation3f.lookAt(new Vector3d(face.dx, face.dy, face.dz)), model, 1);
         }
     }
 
@@ -51,6 +57,8 @@ final class Embedding {
     /** Cells whose wire made room for a block that is being placed. */
     private final Set<BlockPos> placing = new HashSet<>();
     final Displays<BlockPos> stubs;
+    /** When each player last put a block around a wire with a click (ns). */
+    private final Map<Ref<EntityStore>, Long> clicks = new HashMap<>();
 
     Embedding(WorldGrid grid) {
         this.grid = grid;
@@ -161,33 +169,60 @@ final class Embedding {
     }
 
     /** The sides on which the wire inside the block at `p` shows. */
-    private List<Face> ends(BlockPos p) {
+    private List<End> ends(BlockPos p) {
         int bits = grid.graph().wanted(p);
-        List<Face> out = new ArrayList<>();
+        List<End> out = new ArrayList<>();
         for (Face f : Face.values()) {
-            boolean end = Integer.bitCount(bits) == 1 && bits == f.opposite().bit;
-            if (((bits & f.bit) != 0 || end) && open(p.offset(f))) out.add(f);
+            boolean end = Integer.bitCount(bits) == 1 && bits == f.opposite().bit, goes = (bits & f.bit) != 0;
+            if (!goes && !end || full(p.offset(f))) continue;
+            out.add(new End(f, !goes || !line(p.offset(f))));
         }
-        if (bits == 0) for (Face f : List.of(Face.UP, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST, Face.DOWN)) if (out.isEmpty() && open(p.offset(f))) out.add(f);
+        if (bits == 0) for (Face f : List.of(Face.UP, Face.NORTH, Face.SOUTH, Face.WEST, Face.EAST, Face.DOWN)) if (out.isEmpty() && !full(p.offset(f)) && !line(p.offset(f))) out.add(new End(f, true));
         return out;
     }
 
-    /** Whether a wire's end shows in this cell: no full block, and no wire or cable that reaches up to its side itself. */
-    private boolean open(BlockPos n) {
+    /** Whether nothing can be seen there: a full block, or a cell that is not loaded. */
+    private boolean full(BlockPos n) {
         BlockType type = grid.view.blockType(n);
-        if (type == null || WorldBlocks.host(type)) return false;
-        BlockView.Info info = grid.graph().info(n);
-        return info == null || info.kind() != ElementKind.WIRE && info.kind() != ElementKind.CABLE;
+        return type == null || WorldBlocks.host(type);
     }
 
-    private List<Stub> pieces(BlockPos p, Stubs s) {
+    /** Whether a wire or cable outside goes on from the block's face. */
+    private boolean line(BlockPos n) {
+        BlockView.Info info = grid.graph().info(n);
+        return info != null && (info.kind() == ElementKind.WIRE || info.kind() == ElementKind.CABLE);
+    }
+
+    /** The model of a wire's end (tools/hytech/cables.py), or of the ring where a wire goes in. */
+    static String model(String block, boolean free) {
+        return "HyTech_" + (free ? "End" : "Ring") + block.substring("HyTech".length());
+    }
+
+    private static List<Stub> pieces(BlockPos p, Stubs s) {
         List<Stub> out = new ArrayList<>();
-        for (Face f : s.faces) {
-            Shapes.Look look = Shapes.look(grid.shapes.looks(s.block), -1, 0, f.bit, -1);
-            if (look == null) continue;
-            out.add(new Stub(new Vector3d(p.x() + 0.5 + OUT * f.dx, p.y() + 0.5 + OUT * f.dy, p.z() + 0.5 + OUT * f.dz),
-                    (float) (look.rotation() * Math.PI / 2), BlockType.getAssetMap().getAsset(look.id()).getId()));
-        }
+        for (End e : s.ends)
+            out.add(new Stub(new Vector3d(p.x() + 0.5 + 0.5 * e.face.dx, p.y() + 0.5 + 0.5 * e.face.dy, p.z() + 0.5 + 0.5 * e.face.dz), e.face, model(s.block, e.free)));
         return out;
+    }
+
+    // ------------------------------------------------------------------ one click, one block
+
+    /** A player put a block around a wire by clicking on the wire. */
+    void clicked(Ref<EntityStore> who) {
+        if (who == null) return;
+        clicks.keySet().removeIf(r -> !r.isValid());
+        clicks.put(who, System.nanoTime());
+    }
+
+    /**
+     * Whether a player who places a block has only not let go of the button since a click on a wire: the game repeats the
+     * click, and the next block would go beside the one that was just put around the wire.
+     */
+    boolean echo(Ref<EntityStore> who) {
+        Long last = clicks.get(who);
+        long now = System.nanoTime();
+        if (last == null || now - last > ECHO) return false;
+        clicks.put(who, now);
+        return true;
     }
 }

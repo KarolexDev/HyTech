@@ -1,0 +1,49 @@
+{
+  "RenderMode": "BlendLinear",
+  "ParticleRotationInfluence": "None",
+  "LinearFiltering": false,
+  "LightInfluence": 0,
+  "ParticleRotateWithSpawner": true,
+  "MaxConcurrentParticles": 1,
+  "TotalParticles": {
+    "Min": 1,
+    "Max": 1
+  },
+  "SpawnBurst": true,
+  "SpawnRate": {
+    "Min": 1.0,
+    "Max": 1.0
+  },
+  "ParticleLifeSpan": {
+    "Min": 100000.0,
+    "Max": 100000.0
+  },
+  "TrailSpawnerPositionMultiplier": 1.0,
+  "TrailSpawnerRotationMultiplier": 1.0,
+  "Particle": {
+    "Texture": "Particles/Textures/HyTech/HyTech_Meter_P_2_0.png",
+    "ScaleRatioConstraint": "OneToOne",
+    "SoftParticles": "Disable",
+    "Animation": {
+      "0": {
+        "Opacity": 1.0
+      },
+      "100": {
+        "Opacity": 1.0
+      }
+    },
+    "InitialAnimationFrame": {
+      "Opacity": 1.0,
+      "Scale": {
+        "X": {
+          "Min": 0.25,
+          "Max": 0.25
+        },
+        "Y": {
+          "Min": 0.25,
+          "Max": 0.25
+        }
+      }
+    }
+  }
+}

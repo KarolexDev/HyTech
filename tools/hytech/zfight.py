@@ -184,14 +184,14 @@ NEIGHBOURS = [
     ('HyTech_Pipe', 'Iflat', 'HyTech_Pump', '', (1, 0, 0), 0), ('HyTech_Pipe', 'Iflat', 'HyTech_Generator', '', (1, 0, 0), 0),
     ('HyTech_Pipe', 'Iflat', 'HyTech_Valve', '', (1, 0, 0), 0), ('HyTech_Pipe', 'Iflat', 'HyTech_Vat_Small', '', (1, 0, 0), 0),
     ('HyTech_Pipe', 'Iflat', 'HyTech_Pipe_Large', 'Iflat', (1, 0, 0), 0), ('HyTech_Pipe_Thin', 'Iflat', 'HyTech_Pipe', 'Iflat', (1, 0, 0), 0),
-    ('HyTech_Pipe_Large', 'Iflat', 'HyTech_Pump_Large', '', (1, 0, 0), 0), ('HyTech_Pipe_Large', 'Iflat', 'HyTech_Vat_Large', 'Fill3', (1, 0, -1), 0),
+    ('HyTech_Pipe_Large', 'Iflat', 'HyTech_Pump_Large', '', (1, 0, 0), 0), ('HyTech_Pipe_Large', 'Iflat', 'HyTech_Vat_Large', '', (1, 0, -1), 0),
     ('HyTech_Pipe_Large', 'Iflat', 'HyTech_Generator_Large', '', (1, 0, -1), 0), ('HyTech_Pipe_Thin', 'Iflat', 'HyTech_Pipe_Large', 'Iflat', (1, 0, 0), 0),
     ('HyTech_Cable', 'Iflat', 'HyTech_Cable', 'Iflat', (1, 0, 0), 0), ('HyTech_Cable_3P', 'Iflat', 'HyTech_Cable_3P', 'Iflat', (1, 0, 0), 0),
     ('HyTech_Cable', 'Iflat', 'HyTech_Breaker', '', (1, 0, 0), 0), ('HyTech_Cable_3P', 'Iflat', 'HyTech_Transformer_3P', '', (1, 0, 0), 0),
     ('HyTech_Wire', 'Iflat', 'HyTech_Battery', '', (1, 0, 0), 0), ('HyTech_Wire', 'Iflat', 'HyTech_Wire', 'Iflat', (1, 0, 0), 0),
     ('HyTech_Battery', '', 'HyTech_Battery', '', (1, 0, 0), 0), ('HyTech_Battery_Large', '', 'HyTech_Battery_Large', '', (2, 0, 0), 0),
-    ('HyTech_Battery_Large', '', 'HyTech_Battery_Large', '', (0, 2, 0), 0), ('HyTech_Vat_Medium', '', 'HyTech_Vat_Medium', '', (2, 0, 0), 0),
-    ('HyTech_Vat_Small', '', 'HyTech_Vat_Small', '', (0, 1, 0), 0), ('HyTech_Solar_Panel', '', 'HyTech_Solar_Panel', '', (1, 0, 0), 0),
+    ('HyTech_Battery_Large', '', 'HyTech_Battery_Large', '', (0, 2, 0), 0), ('HyTech_Vat_Medium', '', 'HyTech_Vat_Medium', '', (3, 0, 0), 0),
+    ('HyTech_Vat_Small', '', 'HyTech_Vat_Small', '', (0, 2, 0), 0), ('HyTech_Solar_Panel', '', 'HyTech_Solar_Panel', '', (1, 0, 0), 0),
     ('HyTech_Solar_Panel_Roof', '', 'HyTech_Solar_Panel_Roof', '', (0, 1, -1), 0), ('HyTech_Solar_Panel_Roof', '', 'HyTech_Solar_Panel_Roof', '', (1, 0, 0), 0),
     ('HyTech_Tank', '', 'HyTech_Tank', '', (1, 0, 0), 0), ('HyTech_Boiler', '', 'HyTech_Boiler', '', (1, 0, 0), 0)]
 

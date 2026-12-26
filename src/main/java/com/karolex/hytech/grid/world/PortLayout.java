@@ -101,7 +101,8 @@ public final class PortLayout {
             case BATTERY, VOLTAGE_SOURCE, CURRENT_SOURCE, CAPACITOR, SOLAR_PANEL, THERMAL_GENERATOR, HAND_CRANK -> cat(
                     List.of(p(WEST, WIRE, "minus"), p(EAST, WIRE, "plus")), dc(NORTH));
             case GROUND -> all(WIRE, true);
-            case OSCILLOSCOPE -> cat(phased(WEST, "in", n), phased(EAST, "out", n));
+            case OSCILLOSCOPE, INSTRUMENT -> phased(NORTH, "in", n);
+            case WATER_INSTRUMENT -> List.of(p(NORTH, WATER, ""));
             case DISTRIBUTOR -> cat(phased(WEST, "", n), phased(EAST, "", n), List.of(
                     p(NORTH, CABLE_A, "L1"), p(NORTH, CABLE_B, "N"), p(UP, CABLE_A, "L2"), p(UP, CABLE_B, "N"),
                     p(SOUTH, CABLE_A, "L3"), p(SOUTH, CABLE_B, "N")));

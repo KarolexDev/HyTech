@@ -871,13 +871,13 @@ class BlockGraphTest {
 
     @Test
     void devicesFaceToFaceFitEachOther() {
-        view.device(ElementKind.OSCILLOSCOPE, p(0, 0, 0), Orientation.NONE).device(ElementKind.RCD, p(1, 0, 0), Orientation.NONE)
-                .device(ElementKind.OSCILLOSCOPE, p(5, 0, 0), Orientation.NONE).device(ElementKind.DISTRIBUTOR, p(6, 0, 0), Orientation.NONE);
+        view.device(ElementKind.TRANSFORMER, p(0, 0, 0), Orientation.NONE).params(p(0, 0, 0), Map.of("phases", 3.0)).device(ElementKind.RCD, p(1, 0, 0), Orientation.NONE)
+                .device(ElementKind.TRANSFORMER, p(5, 0, 0), Orientation.NONE).params(p(5, 0, 0), Map.of("phases", 3.0)).device(ElementKind.DISTRIBUTOR, p(6, 0, 0), Orientation.NONE);
         update(view.blocks.keySet().toArray(new BlockPos[0]));
-        assertEquals(Map.of("outL1", "inA", "outN", "inB"), roles(at(0, 0, 0), EAST));
+        assertEquals(Map.of("secL1", "inA", "secN", "inB"), roles(at(0, 0, 0), EAST));
         push(graph.setPhase(p(0, 0, 0), EAST, 3));
-        assertEquals(Map.of("outL3", "inA", "outN", "inB"), roles(at(0, 0, 0), EAST));
-        assertEquals(Map.of("outL1", "L1", "outL2", "L2", "outL3", "L3", "outN", "N"), roles(at(5, 0, 0), EAST));
+        assertEquals(Map.of("secL3", "inA", "secN", "inB"), roles(at(0, 0, 0), EAST));
+        assertEquals(Map.of("secL1", "L1", "secL2", "L2", "secL3", "L3", "secN", "N"), roles(at(5, 0, 0), EAST));
     }
 
     @Test

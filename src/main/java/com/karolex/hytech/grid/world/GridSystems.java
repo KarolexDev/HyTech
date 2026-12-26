@@ -206,7 +206,9 @@ final class GridSystems {
         public void handle(int index, ArchetypeChunk<EntityStore> chunk, Store<EntityStore> store, CommandBuffer<EntityStore> buffer, PlaceBlockEvent event) {
             WorldGrid grid = event.getChunkGrid().isMainChunkGrid() ? GridWorld.grid(store.getExternalData().getWorld()) : null;
             Vector3i at = event.getTargetBlock();
-            if (grid != null) grid.embedding.place(new BlockPos(at.x, at.y, at.z), event.getItemInHand());
+            if (grid == null) return;
+            if (grid.embedding.echo(chunk.getReferenceTo(index))) event.setCancelled(true);
+            else grid.embedding.place(new BlockPos(at.x, at.y, at.z), event.getItemInHand());
         }
     }
 

@@ -1,6 +1,6 @@
 """Builds the assets: python tools/hytech/build.py [module ...] [--preview DIR] [--dry]
 
-Without modules: everything, and the language file. With modules (pipes, water, power, poles, electric, cables, items): only
+Without modules: everything, and the language file. With modules (pipes, water, power, poles, electric, wall, cables, items): only
 those, for quick looks. --preview DIR writes DIR/<module>.png contact sheets (every spec from two sides, then its
 other looks); --dry writes no resources; --lang paints nothing and writes only what belongs to all modules together: the
 language file, the creative tab, dials.json (after building single modules, also several at once)."""
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hytech import dials, emit, kit  # noqa: E402
 from hytech.base import write_text  # noqa: E402
 
-MODULES = ['pipes', 'water', 'power', 'poles', 'electric', 'cables', 'items']
+MODULES = ['pipes', 'water', 'power', 'poles', 'electric', 'wall', 'cables', 'items']
 
 
 def main(argv):

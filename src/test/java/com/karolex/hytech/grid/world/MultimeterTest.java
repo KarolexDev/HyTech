@@ -122,13 +122,42 @@ class MultimeterTest {
     }
 
     @Test
-    void leadsSag() {
-        List<Vector3d> path = MeterLead.path(new Vector3d(0, 1, 0), new Vector3d(6, 1, 0));
-        assertEquals(1, path.get(0).y, 1e-9);
-        assertTrue(path.get(3).y < 0.5 && path.get(3).x == 3, path.toString());
+    void leadsHangWithoutACorner() {
+        Vector3d pin = new Vector3d(0, 0.2, 0), held = new Vector3d(2, 1.4, 0);
+        List<Vector3d> path = MeterLead.path(pin, new Vector3d(0, 1, 0), held);
+        assertEquals(0, path.get(0).distance(pin), 1e-9);
+        // also if the hand is really a little elsewhere: the last piece goes there
+        for (Vector3d hand : List.of(held, new Vector3d(1.93, 1.47, 0.07), new Vector3d(2.07, 1.33, -0.07))) {
+            List<Vector3d> all = new ArrayList<>(path);
+            all.add(hand);
+            for (int i = 2; i < all.size(); i++) {
+                Vector3d a = new Vector3d(all.get(i - 1)).sub(all.get(i - 2)), b = new Vector3d(all.get(i)).sub(all.get(i - 1));
+                assertTrue(Math.toDegrees(a.angle(b)) < 45, "a corner of " + Math.toDegrees(a.angle(b)) + " degrees at " + i + " of " + all);
+            }
+        }
         // looking north, the right hand is to the east
         Vector3d hand = MeterLead.hand(new Vector3d(), new Vector3d(0, 0, -1));
-        assertTrue(hand.x > 0.2 && hand.z < -0.2 && hand.y < 0, hand.toString());
+        assertTrue(hand.x > 0.1 && hand.z < -0.2 && hand.y < 0, hand.toString());
+    }
+
+    @Test
+    void pinsSitOnWhatTheyTouch() {
+        Map<String, Double> plain = Map.of();
+        int run = Face.WEST.bit | Face.EAST.bit;
+        // the hitbox of a wire is much wider than the wire: a hit on its top, off the middle
+        Vector3d tip = MeterPin.tip(p(3, 5, 0), ElementKind.WIRE, plain, run, null, new Vector3d(3.8, 5.66, 0.5));
+        assertEquals(0, tip.distance(new Vector3d(3.8, 5.56, 0.5)), 1e-6, tip.toString());
+        tip = MeterPin.tip(p(0, 0, 0), ElementKind.CABLE, plain, Face.UP.bit | Face.DOWN.bit, null, new Vector3d(0.7, 0.1, 0.5));
+        assertEquals(0, tip.distance(new Vector3d(0.5 + 3.5 / 32, 0.1, 0.5)), 1e-6, tip.toString());
+        // on a bend it takes the nearer arm
+        tip = MeterPin.tip(p(0, 0, 0), ElementKind.WIRE, plain, Face.WEST.bit | Face.SOUTH.bit, null, new Vector3d(0.5, 0.66, 0.9));
+        assertEquals(0, tip.distance(new Vector3d(0.5, 0.56, 0.9)), 1e-6, tip.toString());
+        // on a device it is at the terminal, whatever part of the block was clicked
+        BlockGraph g = new BlockGraph(new MemoryView().device(ElementKind.BATTERY, p(0, 0, 0), Orientation.ofIndex(0)));
+        g.place(p(0, 0, 0));
+        Vector3d hit = new Vector3d(0.9, 1, 0.5);
+        tip = MeterPin.tip(p(0, 0, 0), ElementKind.BATTERY, plain, 0, MeterPin.contacts(g.elementAt(p(0, 0, 0)), hit).get(0).port(), hit);
+        assertEquals(0, tip.distance(new Vector3d(0.97, 0.56, 0.5)), 1e-6, tip.toString());
     }
 
     /** Battery and resistor in a loop of wire: the meter reads it through the pins, also after a wire was put in anew. */

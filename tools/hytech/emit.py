@@ -28,7 +28,7 @@ PORTS = {
     'FloatSwitch': 'WE:wire D:water', 'Splitter': 'W:cable NS:wire', 'Rectifier': 'WE:cable', 'Rcd': 'WE:cable',
     'Transformer': 'WE:cable', 'Inverter': 'WE:cable', 'WindTurbine': 'WENS:cable', 'CombustionGenerator': 'WENS:cable',
     'WaterWheel': 'NS:cable', 'Ground': 'WENSU:wire', 'Relay': 'WENS:wire',
-    'Bulb': 'WE:wire N:cable D:wire+cable', 'Boiler': 'WE:water', 'WallSwitch': '', 'Oscilloscope': 'WE:cable', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
+    'Bulb': 'WE:wire N:cable D:wire+cable', 'Boiler': 'WE:water', 'WallSwitch': '', 'Panel': '', 'Oscilloscope': 'N:cable', 'Instrument': 'N:cable', 'WaterInstrument': 'N:water', 'Distributor': 'WENSU:cable', 'Pole': 'WENS:cable',
 }  # every other device: _LOAD
 SPECS = []
 
@@ -207,7 +207,10 @@ def _block_item(s, model, texture, hitbox, rotation, extra, states, rule_set):
     comp = {'Kind': s['kind']}
     if s['params']:
         comp['Params'] = s['params']
-    bt['BlockEntity'] = {'Components': {IDS['COMPONENT']: comp}}
+    if s['kind'] == 'Panel':                                        # nothing but a block
+        del bt['Interactions']['Use']
+    else:
+        bt['BlockEntity'] = {'Components': {IDS['COMPONENT']: comp}}
     bt['ConnectedBlockRuleSet'] = rule_set
     if states:
         bt['State'] = {'Definitions': states}
@@ -312,11 +315,12 @@ def emit(specs):
 # ==================================================================== creative tab
 # section -> (name, block or item drawn as its icon)
 TABS = {'Pipes': ('Pipes and Valves', 'HyTech_Valve'), 'Water': ('Water Machines', 'HyTech_Pump'), 'Generators': ('Generators', 'HyTech_Generator'),
-        'Cables': ('Wires and Cables', 'HyTech_Cable_Red'), 'Devices': ('Electric Devices', 'HyTech_Bulb'), 'Tools': ('Tools', 'HyTech_Multimeter'),
+        'Cables': ('Wires and Cables', 'HyTech_Cable_Red'), 'Devices': ('Electric Devices', 'HyTech_Bulb'), 'Wall': ('Measuring Wall', 'HyTech_Voltmeter'), 'Tools': ('Tools', 'HyTech_Multimeter'),
         'Parts': ('Parts', 'HyTech_Copper_Coil')}
 TAB_KINDS = {'Pipes': 'Pipe Valve CheckValve Gauge', 'Water': 'Tank Vat Reservoir Pump ElectricPump Spring PressureSource FlowSource Drain FloatSwitch Boiler',
              'Generators': 'Generator SolarPanel ThermalGenerator WindTurbine WaterWheel HandCrank CombustionGenerator Battery VoltageSource '
                            'CurrentSource AcVoltageSource AcCurrentSource',
+             'Wall': 'Instrument WaterInstrument Oscilloscope Panel',
              'Cables': 'Wire Cable Splitter CableSplitter Distributor Pole'}
 
 
@@ -360,7 +364,7 @@ def parts(s, look=None, sides=''):
 def check(s):
     """Problems of a spec, as text lines."""
     bad = []
-    if s['type'] != 'device':
+    if s['type'] != 'device' or s['kind'] == 'Panel':
         return bad
     kinds = open(os.path.join(JAVA_API, 'ElementKind.java'), encoding='utf-8').read()
     m = re.search(r'^ {4}[A-Z_]+\("' + s['kind'] + r'",.*?(?=^ {4}/\*\*|;\n)', kinds, re.M | re.S)

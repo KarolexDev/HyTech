@@ -57,6 +57,8 @@ public final class Ids {
 
     /** Kinds of the redesign. Variants (tiers, metals, colours) have ids of their own and share a kind. */
     public static final String OSCILLOSCOPE = "HyTech_Oscilloscope";
+    public static final String VOLTMETER = "HyTech_Voltmeter";
+    public static final String PRESSURE_GAUGE = "HyTech_Pressure_Gauge";
     public static final String DISTRIBUTOR = "HyTech_Distributor";
     public static final String POLE = "HyTech_Pole_Small";
     /** Cables with more phases: kind Cable with the parameter phases = 2 or 3. */
@@ -144,6 +146,7 @@ public final class Ids {
     public static final String SFX_HUM_LARGE = "SFX_HyTech_Hum_Large";
     public static final String SFX_HUM_ENGINE = "SFX_HyTech_Hum_Engine";
     /** The buzz near high voltage, played by entities. */
+    public static final String SFX_TRANSFORMER = "SFX_HyTech_Transformer_Loop";
     public static final String SFX_HIGH_VOLTAGE = "SFX_HyTech_High_Voltage_Loop";
     /** One-shots; SFX_CLICK is one step of a dial. */
     public static final String SFX_ZAP = "SFX_HyTech_Zap";

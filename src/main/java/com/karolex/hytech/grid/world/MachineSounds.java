@@ -25,7 +25,7 @@ import com.karolex.hytech.grid.api.Reading;
 
 /**
  * What machines sound like: the click of a setting, the hum of generators at the pitch of their speed, and the buzz near
- * high voltage.
+ * high voltage and transformers.
  * <p>
  * Hum and buzz are loops on entities that show nothing, only near players. The client cannot bend a loop that plays, so
  * every semitone is a sound event of its own: a new one fades in on a new entity, then the entity before it goes. An
@@ -47,7 +47,9 @@ final class MachineSounds {
     static final int HUMS = 6, BUZZES = 3;
     /** From this voltage (V) between two conductors on it buzzes, until it falls below the second one. */
     static final double HIGH = 1000, LOW = 900;
-    private static final double BUZZ_REACH = 8, BUZZ_APART = 3;
+    /** A transformer hums from this AC voltage (V) on. */
+    static final double ALIVE = 5;
+    private static final double BUZZ_REACH = 14, BUZZ_APART = 3;
     /** Every so many rounds the live parts near the players are looked for and measured; at most so many elements. */
     private static final int SEARCH = 10, MEASURED = 40;
     /** A sound that plays counts as nearer by this much (m), and may be farther away by this much. */
@@ -55,7 +57,7 @@ final class MachineSounds {
 
     /** A hum: its events' id without the step, and how far it is heard (MaxDistance in tools/sounds). */
     enum Hum {
-        SMALL(Ids.SFX_HUM_SMALL, 14), MEDIUM(Ids.SFX_HUM_MEDIUM, 20), LARGE(Ids.SFX_HUM_LARGE, 30), ENGINE(Ids.SFX_HUM_ENGINE, 24);
+        SMALL(Ids.SFX_HUM_SMALL, 22), MEDIUM(Ids.SFX_HUM_MEDIUM, 32), LARGE(Ids.SFX_HUM_LARGE, 48), ENGINE(Ids.SFX_HUM_ENGINE, 40);
 
         final String id;
         final double reach;
@@ -75,7 +77,7 @@ final class MachineSounds {
     }
 
     /** A place on a live part: a point of a line, or a pole or transformer (point 0). */
-    private record Place(long element, int point) {
+    private record Place(long element, int point, String event) {
     }
 
     /** One loop: whose, and which. */
@@ -238,25 +240,30 @@ final class MachineSounds {
 
     private void place(List<Vector3d> players, ElementSpec e, int point, Vector3d at) {
         double reach = BUZZ_REACH + STAY;
-        if (players.stream().anyMatch(p -> p.distanceSquared(at) < reach * reach)) places.put(new Place(e.id(), point), new Spot(at, BUZZ_REACH));
+        if (players.stream().anyMatch(p -> p.distanceSquared(at) < reach * reach)) places.put(new Place(e.id(), point, e.kind() == ElementKind.TRANSFORMER ? Ids.SFX_TRANSFORMER : Ids.SFX_HIGH_VOLTAGE), new Spot(at, BUZZ_REACH));
     }
 
     private void measure(ElementSpec spec) {
         if (spec == null) return;
         grid.core.query(new GridQuery.Element(spec.id())).whenComplete((Reading r, Throwable t) -> grid.run(() -> {
             if (r == null) live.remove(spec.id());
-            else live.compute(spec.id(), (id, was) -> volts(spec, r) >= (Boolean.TRUE.equals(was) ? LOW : HIGH));
+            else live.compute(spec.id(), (id, was) -> spec.kind() == ElementKind.TRANSFORMER ? Readouts.ac(r) && volts(spec, r) >= ALIVE
+                    : volts(spec, r) >= (Boolean.TRUE.equals(was) ? LOW : HIGH));
         }));
     }
 
     private void buzz(List<Vector3d> players) {
-        Map<Place, Spot> spots = new HashMap<>();
-        places.forEach((p, s) -> {
-            if (live.getOrDefault(p.element, false)) spots.put(p, s);
-        });
-        Set<Place> heard = nearest(players, spots, buzzing, BUZZES, BUZZ_APART);
-        for (Place p : buzzing) if (!heard.contains(p)) loops.hide(new Loop(p, Ids.SFX_HIGH_VOLTAGE));
-        for (Place p : heard) show(new Loop(p, Ids.SFX_HIGH_VOLTAGE), spots.get(p));
+        Set<Place> heard = new HashSet<>();
+        for (String event : List.of(Ids.SFX_HIGH_VOLTAGE, Ids.SFX_TRANSFORMER)) {
+            Map<Place, Spot> spots = new HashMap<>();
+            places.forEach((p, s) -> {
+                if (p.event.equals(event) && live.getOrDefault(p.element, false)) spots.put(p, s);
+            });
+            Set<Place> near = nearest(players, spots, buzzing, BUZZES, BUZZ_APART);
+            for (Place p : near) show(new Loop(p, event), spots.get(p));
+            heard.addAll(near);
+        }
+        for (Place p : buzzing) if (!heard.contains(p)) loops.hide(new Loop(p, p.event));
         buzzing = heard;
     }
 

@@ -220,6 +220,10 @@ public final class Readouts {
         double p0 = size(r, r.potential(), r.potentialIm(), 0), q0 = spec.ports().isEmpty() ? 0 : current(spec, r, 0);
         return switch (spec.kind()) {
             case TANK -> tank(r);
+            case INSTRUMENT, WATER_INSTRUMENT -> {
+                Instruments.Shows s = Instruments.shows(spec);
+                yield s == Instruments.Shows.SIGNAL ? "Signal panel: " + num(value(r, "watched")) + " " + Instruments.watched(spec).unit : s.title + ": " + num(value(r, s.key)) + " " + s.unit;
+            }
             case CABLE, CABLE_JUNCTION, POLE, OSCILLOSCOPE -> name + ": " + conductors(spec, r, 0)
                     + (ac(r) ? "; " + num(value(r, "frequency")) + " Hz" : "");
             case SPLITTER, DISTRIBUTOR -> name + ": " + sides(spec, r);

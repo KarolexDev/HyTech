@@ -1,0 +1,151 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.HyTech_Phase_Panel.name",
+    "Description": "server.items.HyTech_Phase_Panel.description"
+  },
+  "ItemLevel": 10,
+  "MaxStack": 100,
+  "Icon": "Icons/ItemsGenerated/HyTech_Phase_Panel.png",
+  "Categories": [
+    "HyTech.Wall"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Interactions": {
+    "Primary": "Block_Primary",
+    "Secondary": "HyTech_Place"
+  },
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 1
+      },
+      {
+        "ItemId": "Ingredient_Bar_Copper",
+        "Quantity": 2
+      },
+      {
+        "ItemId": "HyTech_Circuit",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/HyTech/Wall/Phase_Panel_X10.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/HyTech/Wall/Phase_Panel_Texture.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Full",
+    "VariantRotation": "NESW",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "HyTech_Phase_Panel"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#b09e80",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "Interactions": {
+      "Use": "HyTech_Use"
+    },
+    "BlockEntity": {
+      "Components": {
+        "HyTech_Block": {
+          "Kind": "Instrument",
+          "Params": {
+            "shows": 7,
+            "full": 50
+          }
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "CustomTemplate",
+      "TemplateShapeAssetId": "HyTech_Ports_Instrument",
+      "TemplateShapeBlockPatterns": {
+        "Ports": "HyTech_Phase_Panel,*HyTech_Phase_Panel_State_Definitions_X10,*HyTech_Phase_Panel_State_Definitions_X1,*HyTech_Phase_Panel_State_Definitions_X100,*HyTech_Phase_Panel_State_Definitions_X1000"
+      }
+    },
+    "State": {
+      "Definitions": {
+        "X10": {
+          "CustomModel": "Blocks/HyTech/Wall/Phase_Panel_X10.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Phase_Panel_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "X1": {
+          "CustomModel": "Blocks/HyTech/Wall/Phase_Panel_X1.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Phase_Panel_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "X100": {
+          "CustomModel": "Blocks/HyTech/Wall/Phase_Panel_X100.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Phase_Panel_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "X1000": {
+          "CustomModel": "Blocks/HyTech/Wall/Phase_Panel_X1000.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Phase_Panel_Texture.png",
+              "Weight": 1
+            }
+          ]
+        }
+      }
+    },
+    "TextureComputedColor": "#b09e80"
+  },
+  "Tags": {
+    "Type": [
+      "Metal"
+    ],
+    "Family": [
+      "HyTech"
+    ]
+  },
+  "IconProperties": {
+    "Scale": 0.8,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}
