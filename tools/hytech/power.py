@@ -11,7 +11,7 @@ from . import dials
 from .emit import CELL, CHARCOAL, CIRCUIT, COIL, COPPER, IDS, IRON, MAGNET, PARTS, SAP, SILVER, Animation, device, item
 from .kit import Model, Sheet, spin
 from .paint import enamel, fins, light, over, plate, rows, smooth, wood
-from .parts import Panel, cable_socket, cylinder, disc, lamp, outlet, port, spinning, terminal, warning
+from .parts import Panel, cable_socket, cylinder, disc, lamp, lead, outlet, port, spinning, terminal, warning
 
 DIR = 'Blocks/HyTech/'
 PHASES = ('L1', 'L2', 'L3', 'N')
@@ -69,30 +69,68 @@ def framed(m, x0, x1, z0, z1, y, nx, ny, parent=None, name='Glass', thick=4, wid
         m.box('FrameZ', (x + 0.1, y + 0.1, z0 + wide - 0.5), (x + wide - 0.1, y + thick - 0.1, z1 - wide + 0.5), smooth('steel', 0.52), parent=parent, key=f'{name}Z{x > x0}')
 
 
-def pedestal(m, z=0, top=21.4, half=7):
-    """The junction box on its foot that carries every solar panel; the ports are in it."""
-    m.box('Foot', (-9.5, 0, z - 9.5), (9.5, 3, z + 9.5), SOLE, key='Foot')
-    m.box('Junction', (-half, 2.8, z - half), (half, top, z + half), enamel('beige', 0.56), key=f'Junction{top:.0f}')
+class Back:
+    """The back of a panel tilted by `angle` about the point piv; h: its underside in the tilted frame. Places on it are given by their
+    x and z in the block."""
+
+    def __init__(self, piv=(0, 0, 0), angle=0.0, h=0.0):
+        self.piv, self.h, self.sin, self.cos = piv, h, math.sin(math.radians(angle)), math.cos(math.radians(angle))
+
+    def along(self, z, off=0.0):
+        """The place z in the tilted frame, `off` below the back."""
+        return (z - self.piv[2] - (self.h - off) * self.sin) / self.cos
+
+    def y(self, z, off=0.0):
+        return self.piv[1] + (self.h - off) * self.cos - self.along(z, off) * self.sin
+
+    def at(self, x, z, off=1.4):
+        return x, self.y(z, off), z
+
+
+def post(m, back, x=0, z=0, half=6, deep=2.2, foot=10, name='Post'):
+    """A steel post under a panel, on a dark foot."""
+    m.box('Foot', (x - foot, 0, z - foot), (x + foot, 3, z + foot), SOLE, key=f'Foot{foot}')
+    m.box('Post', (x - half, 2.8, z - deep), (x + half, back.y(z - deep) + 0.4, z + deep), {'top': None, 'bottom': None, 'all': smooth('steel', 0.46)}, key=f'{name}{half}')
+
+
+def junction(m, back, parent, x, z, half=(5, 3.4), deep=2.6):
+    """The flat box on the back of a panel in which its cells come together. x: in the frame of `parent`."""
+    k = back.along(z)
+    m.box('Junction', (x - half[0], back.h - deep, k - half[1]), (x + half[0], back.h + 0.7, k + half[1]), {'top': None, 'all': smooth('char', 0.44)}, parent=parent)
+
+
+def leads(bid, back, cells=(0,), box=-7.6, half=6, deep=2.2):
+    """The cables of a panel one cell wide with a post in the first cell and in the others: from the box down the post, then out."""
+    for s, pole, k in (('W', 'minus', -1), ('E', 'plus', 1)):
+        for i, z in enumerate(cells):
+            x, z0 = k * (half + 1.5 + 3.4 * i), box + 1.8 - 3.2 * i
+            lead(bid, s, 'wire', f'{bid[13:]}_{s}{i}', [back.at(k * 3, z0), back.at(x, z0), back.at(x, z), (x, 16, z)], (0, 16, z), pole)
+    z = -deep - 2
+    lead(bid, 'N', 'cable', f'{bid[13:]}_N', [back.at(0, z - 1, 2), back.at(0, z, 2), (0, 16, z)], colours=DC)
 
 
 def solar():
     sh = Sheet('Solar')
     bid = IDS['SOLAR_PANEL']
     m = Model('Solar_Panel', sh)
-    pedestal(m)
-    poles(m, inner=6.6)
+    back = Back((0, 21, 0))
+    post(m, back)
     framed(m, -15.8, 15.8, -15.8, 15.8, 21, 3, 3)
+    g = m.group('Tilt', back.piv)
+    junction(m, back, g, 0, -7.6)
+    leads(bid, back)
     device(bid, 'SolarPanel', 'Solar Panel',
            'Makes 6 volts of direct current from light on its glass. Chain panels west to east for more voltage.', m,
            [(CELL, 2), (IRON, 1)], boxes=[((-16, 0, -16), (16, 25, 16))])
 
     bid = 'HyTech_Solar_Panel_Tilted'
     m = Model('Solar_Panel_Tilted', sh)
-    pedestal(m, top=16.8)
-    poles(m, inner=6.6)
-    m.box('Neck', (-5, 16, -7.6), (5, 24, 0.5), smooth('char', 0.42))
-    g = m.group('Tilt', (0, 23.6, 0), ('x', 30))
+    back = Back((0, 23.6, 0), 30, -2)
+    post(m, back)
+    g = m.group('Tilt', back.piv, ('x', 30))
     framed(m, -15.8, 15.8, -13.6, 13.6, -2, 3, 3, g, 'TiltedGlass')
+    junction(m, back, g, 0, -7.6)
+    leads(bid, back)
     device(bid, 'SolarPanel', 'Tilted Solar Panel',
            'A solar panel on a stand, facing you as you place it. Makes 6 volts of direct current from light.', m,
            [(CELL, 2), (IRON, 1)], boxes=[((-16, 0, -14), (16, 30, 0)), ((-16, 0, 0), (16, 20, 12))])
@@ -103,47 +141,44 @@ def solar():
             ('', 'Solar Roof', (1, 1, 1), 49, 2, (0, 23, -1.25), 37.4, -22.1),
             ('_Shallow', 'Shallow Solar Roof', (1, 1, 2), 73, 3, (0, 10, 52), 20.3, -73),
             ('_Steep', 'Steep Solar Roof', (1, 2, 1), 73, 3, (0, 11, 19), 60.8, -73)):
+        bid = 'HyTech_Solar_Panel_Roof' + suf
         m = Model('Solar_Panel_Roof' + suf, sh)
         g = m.group('Tilt', piv, ('x', ang))
         m.box('Slab', (-15.9, 0, z0), (15.9, 4, z0 + L), {'top': cells(3, 2 * sec, 2, [k / sec for k in range(1, sec)]), 'bottom': plate('char', 0.4), 'side': smooth('steel', 0.52)},
               parent=g, key='Roof' + suf)
-        for x in (-12, 8):
-            m.box('Rail', (x, -2.5, z0 + 4), (x + 4, 0.1, z0 + L - 5), smooth('char', 0.4), parent=g, key=f'Rail{L}', ao=False)
-
-        def under(z):  # height of the slab's underside above z
-            return piv[1] - (z - piv[2]) * math.tan(math.radians(ang))
-        for k in range(size[2]):
-            z = 32 * k
-            pedestal(m, z, top=min(21.4, round(under(z + 7)) + 1.8))
-            if suf != '_Steep':
-                m.box('Neck', (-4, 9, z - 5), (4, under(z - 1) + 1, z + 3), smooth('char', 0.42), key=f'Neck{suf}{k}')
-            poles(m, z=z, back=k == 0, inner=6.6)
-        if suf == '_Steep':
-            m.box('Arm', (-4, 12, 6), (4, 19, 16), smooth('char', 0.42))
+        back = Back(piv, ang)
+        zs, box, deep = [32 * k for k in range(size[2])], -4.6 if suf == '_Steep' else -7.6, 1.6 if suf == '_Steep' else 2.2
+        for z in zs:
+            post(m, back, z=z, deep=deep, name=f'Post{suf}{z}')
+        junction(m, back, g, 0, box)
+        leads(bid, back, zs, box, deep=deep)
         hb = {'': [((-16, 0, -16), (16, 32, 0)), ((-16, 0, 0), (16, 20, 16))],
               '_Shallow': [((-16, 0, -16), (16, 32, 16)), ((-16, 0, 16), (16, 20, 48))],
               '_Steep': [((-16, 0, -16), (16, 64, 0)), ((-16, 0, 0), (16, 36, 16))]}[suf]
-        device('HyTech_Solar_Panel_Roof' + suf, 'SolarPanel', name,
+        device(bid, 'SolarPanel', name,
                'A solar panel shaped like a roof tile, to build into a roof. Makes %d volts of direct current from light.'
                % (6 if sec == 2 else 9), m,
                [(CELL, 2 if sec == 2 else 3), (IRON, 1)], size=size, boxes=hb,
                params=None if sec == 2 else {'volts': 9.0, 'rInternal': 0.5})
 
-    # the array: one large framed field on a torque tube between two trestles; two cabinets carry the ports of the lowest cells
+    # the array: one large framed field on four posts, each in the middle of its cell, where the cables come down
     bid = 'HyTech_Solar_Array'
     m = Model('Solar_Array', sh)
-    for x in (-5, 37):
+    back = Back((16, 36, 16), 30, -2)
+    for x in (0, 32):
         m.box('Beam', (x - 5, 0, -14), (x + 5, 4, 46), SOLE, key='Beam')
-        for z, a in ((7.4, 1), (24.6, -1)):                         # the legs lean towards the tube
-            m.box('Leg', (x - 2.6, 1, z - 2.6), (x + 2.6, 33, z + 2.6), smooth('char', 0.44), rot=('x', 20 * a), key=f'ArrayLeg{a}')
-    cylinder(m, 'Tube', 'x', (0, 30, 16), 4, -12, 44, ramp='steel', v=0.5, n=8)
-    for z in (0, 32):
-        m.box('Cabinet', (-10, 7, z - 7), (42, 21, z + 7), enamel('beige', 0.57), key='ArrayCabinet')
-        poles(m, z=z, width=2, back=z == 0, inner=9.8, socket_inner=6.6)
-    g = m.group('Tilt', (16, 36, 16), ('x', 30))
+        for z in (0, 32):
+            m.box('Post', (x - 3, 3.8, z - 3), (x + 3, back.y(z - 3) + 0.4, z + 3), {'top': None, 'bottom': None, 'all': smooth('steel', 0.46)}, key=f'ArrayPost{z}')
+    for y in (10, 30):
+        m.box('Tie', (2.8, y, -2), (29.2, y + 4, 2), {'left': None, 'right': None, 'all': smooth('char', 0.44)}, key='ArrayTie')
+    g = m.group('Tilt', back.piv, ('x', 30))
     framed(m, -31.4, 31.4, -31, 31, -2, 6, 6, g, 'ArrayGlass', 5, 4, middle=(-2,))
-    for x in (-19, 14):
-        m.box('Rib', (x, -4.6, -26), (x + 5, -1.6, 26), smooth('char', 0.42), parent=g, key='ArrayRib')
+    junction(m, back, g, 0, 12, (8, 6), 3.4)
+    for s, pole, k, x0 in (('W', 'minus', -1, 0), ('E', 'plus', 1, 32)):
+        for z, zb in ((0, 9.5), (32, 14.5)):
+            x = x0 + 4.5 * k
+            lead(bid, s, 'wire', f'Array_{s}{z // 32}', [back.at(16 + 6 * k, zb), back.at(x, zb), back.at(x, z), (x, 16, z)], (x0, 16, z), pole)
+        lead(bid, 'N', 'cable', f'Array_N{x0 // 32}', [back.at(16 + 5 * k, 8, 2), back.at(16 + 5 * k, -5.1, 2), back.at(x0, -5.1, 2), (x0, 16, -5.1)], (x0, 16, 0), colours=DC)
     device(bid, 'SolarPanel', 'Solar Array',
            'A large field of cells on a steel frame. Makes 24 volts of direct current from light, at more amps than a small panel.', m,
            [(CELL, 8), (IRON, 5), (COPPER, 2)], size=(2, 2, 2), heavy=True,

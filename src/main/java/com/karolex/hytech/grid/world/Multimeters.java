@@ -53,7 +53,7 @@ final class Multimeters {
 
     /** What players chose; the others see {@link #USUAL}. */
     private static final Map<UUID, MeterScreen.Kind> CHOICE = new ConcurrentHashMap<>();
-    static final MeterScreen.Kind USUAL = MeterScreen.Kind.BEAMS;
+    static final MeterScreen.Kind USUAL = MeterScreen.Kind.PLATES;
     /** Least time (ns) between two changes of the display, as on a real one. */
     private static final long CALM = 300_000_000L;
 

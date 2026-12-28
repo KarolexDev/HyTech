@@ -29,12 +29,13 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.karolex.hytech.grid.api.Ids;
 
 /**
- * Ways to put the value on the held multimeter. The client takes the meter out again whenever a model is attached to the player
- * or taken off, so only {@link Kind#PLATES} touches the player's model, and seldom.
+ * Ways to put the value on the held multimeter. In first person the client draws the arm on its own, not where the player's hand
+ * is in the world, so whatever is only tied to the hand floats beside the meter; right in both views is only what belongs to the
+ * player's model, {@link Kind#PLATES}. The client takes the meter out again whenever that changes, so it changes seldom.
  */
 final class MeterScreen {
     enum Kind {
-        /** Each bar of a digit is a short beam between two points of the hand. */
+        /** Each bar of a digit is a short beam between two points of the hand; right in third person only. */
         BEAMS("1"),
         /** An entity of its own on the hand, with the digits as its attachments. */
         MOUNTED("2"),
@@ -164,8 +165,10 @@ final class MeterScreen {
         /** How long (ns) a value must stay, how far (as a part of it) it may move meanwhile, and how far from the shown one it must be. */
         private static final long STAY = 1_000_000_000L;
         private static final double STILL = 0.01, OTHER = 0.02;
+        /** A value that never comes to rest is shown at least this often (ns). */
+        private static final long LONGEST = 5_000_000_000L;
         private MeterFace shown, next;
-        private long since;
+        private long since, off;
 
         /** The face to show now (ns). */
         MeterFace pass(MeterFace now, long time) {
@@ -177,10 +180,12 @@ final class MeterScreen {
                 next = null;
                 return shown;
             }
+            if (next == null) off = time;
             if (next == null || !near(next, now, STILL)) {
                 next = now;
                 since = time;
-            } else if (time - since >= STAY) {
+            }
+            if (time - since >= STAY || time - off >= LONGEST) {
                 next = null;
                 shown = now;
             }

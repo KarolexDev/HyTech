@@ -61,7 +61,7 @@
       }
     },
     "BlockParticleSetId": "Metal",
-    "ParticleColor": "#36373b",
+    "ParticleColor": "#383b3c",
     "BlockSoundSetId": "Metal",
     "PhysicalMaterialId": "Metal",
     "Interactions": {
@@ -78,10 +78,35 @@
       "Type": "CustomTemplate",
       "TemplateShapeAssetId": "HyTech_Ports_Oscilloscope",
       "TemplateShapeBlockPatterns": {
-        "Ports": "HyTech_Oscilloscope"
+        "Ports": "HyTech_Oscilloscope,*HyTech_Oscilloscope_State_Definitions_Line,*HyTech_Oscilloscope_State_Definitions_Wave"
       }
     },
-    "TextureComputedColor": "#36373b"
+    "State": {
+      "Definitions": {
+        "Line": {
+          "CustomModel": "Blocks/HyTech/Wall/Oscilloscope.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Oscilloscope_Texture.png",
+              "Weight": 1
+            }
+          ]
+        },
+        "Wave": {
+          "CustomModel": "Blocks/HyTech/Wall/Oscilloscope_Wave.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/HyTech/Wall/Oscilloscope_Texture.png",
+              "Weight": 1
+            }
+          ],
+          "CustomModelAnimation": "Blocks/HyTech/Wall/Oscilloscope_Wave.blockyanim",
+          "CustomModelAnimationSpeed": 1.0,
+          "Looping": true
+        }
+      }
+    },
+    "TextureComputedColor": "#383b3c"
   },
   "Tags": {
     "Type": [

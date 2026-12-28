@@ -947,7 +947,7 @@ final class SelfTest {
     private void needles() {
         BlockPos source = new BlockPos(3, 200, 7), gauge = new BlockPos(4, 200, 7), drain = new BlockPos(3, 200, 8);
         BlockPos seen = new BlockPos(4, 200, 8);
-        double[] first = new double[2];
+        double[] first = new double[1];
         step("needles stand at the pressure", () -> {
             add(Ids.PRESSURE_SOURCE, 3, 200, 7);
             add(Ids.GAUGE, 4, 200, 7);
@@ -956,11 +956,10 @@ final class SelfTest {
         }, 4000, () -> onWorld(() -> {
             ensureTicking();
             grid.dials.tick();
-            first[0] = grid.dials.shown(source);
-            first[1] = grid.dials.shown(gauge);
+            first[0] = grid.dials.shown(gauge);
             Map<DialFace.Type, Integer> parts = grid.dials.count(source);
-            String text = "source " + first[0] + ", gauge " + first[1] + ", parts " + parts + ", " + grid.dials.count(gauge);
-            return first[0] > 0 && first[1] > 0 && parts.getOrDefault(DialFace.Type.NEEDLE, 0) == 1 && parts.getOrDefault(DialFace.Type.FITTING, 0) == 1
+            String text = "gauge " + first[0] + ", parts " + parts + ", " + grid.dials.count(gauge);
+            return first[0] > 0 && grid.dials.count(gauge).getOrDefault(DialFace.Type.NEEDLE, 0) == 1 && parts.getOrDefault(DialFace.Type.FITTING, 0) == 1
                     ? Outcome.note(text) : Outcome.fail(text);
         }));
         step("they follow when it changes, and a new pipe gets its flange", () -> {
@@ -969,10 +968,10 @@ final class SelfTest {
         }, 4000, () -> onWorld(() -> {
             ensureTicking();
             grid.dials.tick();
-            double a = grid.dials.shown(source), b = grid.dials.shown(gauge);
+            double now = grid.dials.shown(gauge);
             int fittings = grid.dials.count(source).getOrDefault(DialFace.Type.FITTING, 0);
-            String text = "source " + a + ", gauge " + b + ", " + fittings + " flanges";
-            return a > 1.5 * first[0] && b > 1.5 * first[1] && fittings == 2 ? Outcome.note(text) : Outcome.fail(text);
+            String text = "gauge " + now + ", " + fittings + " flanges";
+            return now > 1.5 * first[0] && fittings == 2 ? Outcome.note(text) : Outcome.fail(text);
         }));
         BlockPos lamp = new BlockPos(5, 201, 8);
         step("a lamp gets its fitting for a wire from below, and only that one", () -> {
@@ -984,6 +983,10 @@ final class SelfTest {
             int fittings = grid.dials.count(lamp).getOrDefault(DialFace.Type.FITTING, 0);
             return fittings == 1 ? Outcome.OK : Outcome.fail(fittings + " fittings");
         }));
+        BlockPos panel = new BlockPos(3, 203, 4), wire = new BlockPos(4, 203, 4);
+        step("a solar panel has no cable while nothing is connected", () -> add(Ids.SOLAR_PANEL, 3, 203, 4), 2000, () -> leads(panel, 0));
+        step("it gets one where a wire is laid", () -> add(Ids.WIRE, 4, 203, 4), 3000, () -> leads(panel, 1));
+        step("and loses it with the wire", () -> take(wire), 3000, () -> leads(panel, 0));
         step("200 needles in motion cost little time", () -> {
             for (int i = 0; i < 200; i++) add(Ids.GAUGE, 8 + i % 10, 200 + i / 100, 2 + i / 10 % 10);
             add(Ids.PRESSURE_SOURCE, 7, 200, 2);
@@ -1001,6 +1004,15 @@ final class SelfTest {
             int left = grid.dials.count(source).size() + grid.dials.count(gauge).size();
             return left == 0 ? Outcome.OK : Outcome.fail(left + " are left");
         }));
+    }
+
+    private CompletableFuture<Outcome> leads(BlockPos at, int wanted) {
+        return onWorld(() -> {
+            ensureTicking();
+            grid.dials.tick();
+            int fittings = grid.dials.count(at).getOrDefault(DialFace.Type.FITTING, 0);
+            return fittings == wanted ? Outcome.OK : Outcome.fail(fittings + " cables");
+        });
     }
 
     /** The multimeter without a player: what it needs in the game's assets, what it reads, and the analyzer's drawing. */

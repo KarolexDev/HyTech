@@ -71,6 +71,8 @@ class MergedNetworksTest {
         assertEquals(12.5, read(p(26, 0, 15)).values().get("frequency"), 0.1, "over the line");
         for (BlockPos lamp : List.of(p(13, 0, 12), p(26, 0, 18))) // far too much voltage for them, on L2 at the turbine and on L3 behind the line
             assertTrue(actions.stream().anyMatch(a -> a instanceof WorldAction.BurnOut b && b.blocks().contains(lamp)), "burnt " + lamp);
+        assertEquals(List.of("Wave"), actions.stream().filter(a -> a instanceof WorldAction.SetLook l && l.blocks().contains(p(12, 0, 16))).map(a -> ((WorldAction.SetLook) a).look()).toList(),
+                "its own screen, once");
         Scope s = new Scope();
         s.add(scope);
         assertFalse(s.bars().isEmpty());

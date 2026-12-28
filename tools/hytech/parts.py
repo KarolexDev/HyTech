@@ -92,6 +92,28 @@ def port(block, side, kind, inner=11, at=(0, 16, 0), colours=('L1', 'N'), pole=N
     dials.fitting(block, side, at, name.rstrip('_') + ('_Up' if side == 'U' and kind == 'pipe' else ''), draw)
 
 
+def lead(block, side, kind, name, path, at=(0, 16, 0), pole=None, colours=('L1', 'N')):
+    """A loose cable that shows only while a 'wire' or 'cable' is connected on this side of the cell centred at `at`: it runs through the
+    points of `path` (block units) and ends in a plug at the cell's face. pole: the colour of a wire. name: one per block and place."""
+    d = np.array(VEC[side], float)
+    a = math.atan2(d[0], d[2])
+    turn = np.array([[math.cos(a), 0, -math.sin(a)], [0, 1, 0], [math.sin(a), 0, math.cos(a)]])        # block to model: +z leads out of the block
+    r, plug = (1.4, 2.6) if kind == 'wire' else (2, 5)
+    pts = [2 * turn @ (np.array(p, float) - at) for p in [*path, np.array(at) + 13.6 * d]]
+    ramp = WIRE.get(pole, 'char')
+
+    def draw(m):
+        for i, (p, q) in enumerate(zip(pts, pts[1:])):
+            v = q - p
+            n, w = np.linalg.norm(v), 2 * r - 0.08 * i                      # all differ a little, so that no two faces share a plane
+            c, half = (p + q) / 2, n / 2 + 2 * r + 0.12 + 0.08 * i
+            m.box('Lead', c - (w, w, half), c + (w, w, half), smooth(ramp, 0.5 if pole else 0.34), rot=[('x', -math.degrees(math.asin(v[1] / n))), ('y', math.degrees(math.atan2(v[0], v[2])))],
+                  key=f'Lead{i}', dense=0.5, ao=False)
+        k = 2 * plug
+        m.box('Plug', (-k, -k, 26), (k, k, 32), {'front': _pins(colours) if kind == 'cable' else smooth('steel', 0.6), 'all': smooth('char', 0.42)}, dense=0.5, ao=False)
+    dials.fitting(block, side, at, f'{kind}_Lead_{name}', draw)
+
+
 def _pins(colours):
     def face(c):
         smooth('char', 0.45)(c)

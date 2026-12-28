@@ -6,11 +6,11 @@ import math
 import numpy as np
 
 from .dials import clean, lamp
-from .electric import AC3, DENSE, numbered, sheet, trace
-from .emit import CIRCUIT, COPPER, IRON, device
-from .kit import Model
+from .electric import AC3, DENSE, numbered, sheet
+from .emit import CIRCUIT, COPPER, IRON, Animation, device
+from .kit import Model, Region, animation
 from .letters import write
-from .paint import over, smooth
+from .paint import Canvas, over, smooth
 from .parts import WIRE, Panel, outlet, port
 
 BACK, FACE = -9, 10                 # the case reaches from BACK to FACE, the front from there to the block's edge
@@ -128,28 +128,55 @@ def signal():
            [(IRON, 1), (COPPER, 1), (CIRCUIT, 1)], params={'shows': 10}, icon='X10')
 
 
-def oscilloscope():
-    """The screen fills most of the front; a row of knobs below it."""
-    bid = 'HyTech_Oscilloscope'
-    m = Model('Oscilloscope', sheet('Oscilloscope', 'Wall'))
-    p = case(m, bid)
+TRACE, PERIOD, FRAMES = 4, 46, 92    # texels per unit of the trace; one wave in texels, which passes in FRAMES (60 are a second)
 
-    def tube(c):
+
+def oscilloscope():
+    """The screen fills most of the front; a row of knobs below it. On AC (look Wave) a wave runs from right to left, else a flat line
+    stands there. The line has a box of its own in front of the grid. Its texture is one wave wider than the box: the animation moves
+    the window over it to the right (`shapeUvOffset` counts in texels from the box's own place) and starts again where it looks the same."""
+    bid = 'HyTech_Oscilloscope'
+    sh, models = sheet('Oscilloscope', 'Wall'), {}
+    x0, y0, x1, y1 = -11.5, 11.2, 11.5, 27.2                        # its edges lie behind the bezel
+    w, h = round((x1 - x0) * TRACE), round((y1 - y0) * TRACE)
+
+    def grid(c):
         c.fill('green', 0.12)
         c.worn = None
         for k in range(1, 10):
             c.v[:, k * c.w // 10] += 0.09 if k == 5 else 0.045
         for k in range(1, 7):
             c.v[k * c.h // 7, :] += 0.05
-        n = c.w // DENSE
-        trace([c.h / DENSE / 2 - 0.5 - 5 * math.sin(2 * math.pi * i / (n / 2)) for i in range(n + 1)], v=0.86)(c)
         c.light()
-    for i, (lo, hi) in enumerate((((-14, 27.2, -0.4), (14, 30, 3)), ((-14, 8.6, -0.4), (14, 11.4, 3)), ((-13.9, 11.2, -0.4), (-11.2, 27.4, 2.9)), ((11.2, 11.2, -0.4), (13.9, 27.4, 2.9)))):
-        p.box('Bezel', lo, hi, over(smooth('char', 0.42), clean), key=f'Bezel{i}', ao=False)
-    p.box('Screen', (-11.6, 11, -0.4), (11.6, 27.6, 1.4), {'front': tube, 'all': None}, shade='fullbright', dense=DENSE, ao=False)
-    for x, a in ((-9.4, 40), (0, -30), (9.4, 20)):
-        p.knob(x, 4.4, 2.6, angle=a)
-    device(bid, 'Oscilloscope', 'Oscilloscope', 'Plug its back onto a cable and use it to see the voltage and current of every conductor over time.', m, [(IRON, 2), (COPPER, 1), (CIRCUIT, 1)])
+
+    def line(rise):
+        """A smooth line with a dim edge on nothing; `rise`: how high the wave is, in texels."""
+        def f(c):
+            c.fill('lime', 0.0).light()
+            c.worn = None
+            t = np.linspace(-0.2, 1.2, 90)                          # one wave, and again from its end on
+            px, py = t * PERIOD, h / 2 - rise * np.sin(2 * math.pi * t)
+            yy, xx = np.mgrid[0:c.h, 0:c.w] + 0.5
+            near = np.sqrt((((xx % PERIOD)[..., None] - px) ** 2 + (yy[..., None] - py) ** 2).min(-1))
+            c.v[:] = 0.86 - 0.5 * np.clip((near - 1.1) / 1.4, 0, 1)
+            c.a[:] = near < 2.3
+        return f
+    strip = Canvas(w + PERIOD, h, 'front', 1)
+    line(20)(strip)
+    sh.regions['Wave', 'front', w, h] = Region(w + PERIOD, h, strip, np.ones((h, w + PERIOD)))   # wider than the box that shows it
+    for look in ('Line', 'Wave'):
+        m = models[look] = Model('Oscilloscope' + ('_Wave' if look == 'Wave' else ''), sh)
+        p = case(m, bid)
+        for i, (lo, hi) in enumerate((((-14, 27.2, -0.4), (14, 30, 3)), ((-14, 8.6, -0.4), (14, 11.4, 3)), ((-13.9, 11.2, -0.4), (-11.2, 27.4, 2.9)), ((11.2, 11.2, -0.4), (13.9, 27.4, 2.9)))):
+            p.box('Bezel', lo, hi, over(smooth('char', 0.42), clean), key=f'Bezel{i}', ao=False)
+        p.box('Screen', (-11.6, 11, -0.4), (11.6, 27.6, 1.4), {'front': grid, 'all': None}, shade='fullbright', dense=DENSE, ao=False)
+        p.box('Trace', (x0, y0, 0.6), (x1, y1, 1.7), {'front': line(0), 'all': None}, shade='fullbright', key=look, dense=TRACE, ao=False)
+        for x, a in ((-9.4, 40), (0, -30), (9.4, 20)):
+            p.knob(x, 4.4, 2.6, angle=a)
+    run = [{'time': round(FRAMES * i / PERIOD), 'delta': {'x': i, 'y': 0}, 'interpolationType': 'linear'} for i in range(PERIOD + 1)]
+    wave = Animation('Blocks/HyTech/Wall/Oscilloscope_Wave.blockyanim', animation({p.name + '_Trace': {'shapeUvOffset': run}}, FRAMES))
+    device(bid, 'Oscilloscope', 'Oscilloscope', 'Plug its back onto a cable and use it to see the voltage and current of every conductor over time. Its own screen shows a wave on alternating current and a flat line on direct current or without voltage.',
+           models, [(IRON, 2), (COPPER, 1), (CIRCUIT, 1)], looks={'Wave': {'anim': wave}}, icon='Wave')
 
 
 def blank():

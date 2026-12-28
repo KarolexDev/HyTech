@@ -106,6 +106,23 @@ class MultimeterTest {
         assertEquals(MeterFace.open(MeterMode.OHMS), s.pass(MeterFace.open(MeterMode.OHMS), 15000 * ms), "another position shows at once");
     }
 
+    /** A battery that runs down never settles, but the display must not stay at its old value. */
+    @Test
+    void platesFollowADriftingValue() {
+        MeterScreen.Settled s = new MeterScreen.Settled();
+        long ms = 1_000_000;
+        int changes = 0;
+        MeterFace last = s.pass(MeterFace.of(MeterMode.DC_VOLTS, 100), 0);
+        for (int i = 1; i <= 80; i++) { // 1.5 V in each quarter of a second, for 20 s
+            double v = 100 + i * 1.5;
+            MeterFace f = s.pass(MeterFace.of(MeterMode.DC_VOLTS, v), i * 250 * ms);
+            if (!f.equals(last)) changes++;
+            last = f;
+            assertEquals(v, f.number(), 34, "never more than about 5 s old");
+        }
+        assertTrue(changes >= 3 && changes <= 5, changes + " changes");
+    }
+
     private static MeterPin.Contact choose(List<MeterPin.Contact> c, boolean red, boolean amps, MeterPin.Contact before, MeterPin.Contact other) {
         return MeterPin.choose(c, red, amps, before, other);
     }

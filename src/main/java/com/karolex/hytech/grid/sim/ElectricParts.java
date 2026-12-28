@@ -1768,6 +1768,56 @@ final class ElectricParts {
     }
 
     /**
+     * OSCILLOSCOPE: carries nothing, like a POLE. Look Wave while any connected phase has an AC voltage of {@link #ON} V or
+     * more against the neutral (against earth without one), and until it falls below {@link #OFF} V; else Line.
+     */
+    static final class Oscilloscope extends Part {
+        static final double ON = 1, OFF = 0.5;
+        private final Cur[] u = new Cur[4]; // N, L1, L2, L3; null: not connected
+        private boolean wave;
+
+        Oscilloscope(ElementSpec s) {
+            super(s, 0);
+        }
+
+        @Override
+        void buildInside() {
+            for (int k = 0; k <= 3; k++) {
+                int port = phase("in", k);
+                u[k] = isLinked(port) ? vol(portNode[port]) : null;
+            }
+            wave = "Wave".equals(want);
+        }
+
+        @Override
+        void conduct(Island.Joiner j) {
+        }
+
+        /** The highest AC voltage of a phase, 0 on DC. */
+        private double volts(View v) {
+            double most = 0;
+            if (ac) for (int k = 1; k <= 3; k++) if (u[k] != null) most = Math.max(most, u[0] == null ? u[k].mag(v) : volts(v, u[k], u[0]));
+            return most;
+        }
+
+        @Override
+        public double margin(View v) {
+            return wave ? volts(v) - OFF + EPS_V : ON - volts(v) + EPS_V;
+        }
+
+        @Override
+        public void monitor(IntList vars) {
+            vars.addAll(probes);
+        }
+
+        @Override
+        void looks(View v, double t) {
+            wave = volts(v) >= (wave ? OFF : ON);
+            want = wave ? "Wave" : "Line";
+        }
+    }
+
+    /**
      * DISTRIBUTOR: per conductor (role L1, L2, L3, N) a center joined to the terminal on each face by r / 2.
      * Burns out above maxCurrent in a leg.
      */

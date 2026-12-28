@@ -2637,7 +2637,7 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 205,
+                  "x": 209,
                   "y": 211
                 },
                 "mirror": {
@@ -2734,7 +2734,7 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 141,
+                  "x": 153,
                   "y": 223
                 },
                 "mirror": {
@@ -2745,7 +2745,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 171,
+                  "x": 183,
                   "y": 223
                 },
                 "mirror": {
@@ -2756,7 +2756,7 @@
               },
               "right": {
                 "offset": {
-                  "x": 201,
+                  "x": 213,
                   "y": 223
                 },
                 "mirror": {
@@ -2831,17 +2831,6 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 231,
-                  "y": 223
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "back": {
-                "offset": {
                   "x": 30,
                   "y": 226
                 },
@@ -2851,7 +2840,7 @@
                 },
                 "angle": 0
               },
-              "right": {
+              "back": {
                 "offset": {
                   "x": 46,
                   "y": 226
@@ -2862,9 +2851,20 @@
                 },
                 "angle": 0
               },
-              "left": {
+              "right": {
                 "offset": {
                   "x": 62,
+                  "y": 226
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 78,
                   "y": 226
                 },
                 "mirror": {
@@ -2928,7 +2928,7 @@
             "textureLayout": {
               "front": {
                 "offset": {
-                  "x": 78,
+                  "x": 115,
                   "y": 226
                 },
                 "mirror": {
@@ -2939,7 +2939,7 @@
               },
               "back": {
                 "offset": {
-                  "x": 88,
+                  "x": 125,
                   "y": 226
                 },
                 "mirror": {
@@ -2951,7 +2951,7 @@
               "right": {
                 "offset": {
                   "x": 250,
-                  "y": 0
+                  "y": 223
                 },
                 "mirror": {
                   "x": false,
@@ -2962,7 +2962,7 @@
               "left": {
                 "offset": {
                   "x": 253,
-                  "y": 0
+                  "y": 223
                 },
                 "mirror": {
                   "x": false,
@@ -2985,6 +2985,222 @@
                 "offset": {
                   "x": 242,
                   "y": 219
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "45",
+          "name": "Tap",
+          "position": {
+            "x": 16,
+            "y": 8.7,
+            "z": 47
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.9,
+              "y": 1.13333,
+              "z": 1
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 4,
+                "y": 3,
+                "z": 4
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 252,
+                  "y": 219
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 141,
+                  "y": 223
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 145,
+                  "y": 223
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 149,
+                  "y": 223
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 250,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 205,
+                  "y": 211
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "46",
+          "name": "TapGrip",
+          "position": {
+            "x": 16,
+            "y": 11.15,
+            "z": 47.5
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "w": 1
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 0.97143,
+              "y": 0.85,
+              "z": 1.1
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 7,
+                "y": 2,
+                "z": 2
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 243,
+                  "y": 223
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "back": {
+                "offset": {
+                  "x": 94,
+                  "y": 226
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "right": {
+                "offset": {
+                  "x": 254,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "left": {
+                "offset": {
+                  "x": 253,
+                  "y": 122
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "top": {
+                "offset": {
+                  "x": 101,
+                  "y": 226
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              },
+              "bottom": {
+                "offset": {
+                  "x": 108,
+                  "y": 226
                 },
                 "mirror": {
                   "x": false,

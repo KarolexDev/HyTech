@@ -51,7 +51,7 @@ Each one is easy to undo; tell me the number if you want it changed.
 47. **Wires inside blocks:** only full, solid, opaque blocks that are not ours. If the cell is changed to anything else, the wire drops.
 48. **One line reel.** A line costs one light cable per 2 m, twice that for 2 or 3 phases, and is given back when it is taken down.
 49. **Hanging lines** are thin rods now instead of beams. If they look like steps in the game, LineVisuals.LINE_STYLE = BEAMS brings the beams back.
-50. **Multimeter display:** see 75 (changed in round 5). The game applies only one appearance rule per item, so digits by player stats are impossible.
+50. **Multimeter display:** see 104 (changed in rounds 5 and 6). The game applies only one appearance rule per item, so digits by player stats are impossible.
 51. **Multimeter fuse:** blows above 10 A and costs one wire to replace (sneak + left click). The old two-point mode is gone.
 52. **Analyzer drawing** uses plain characters by default, because the game's chat fonts have no box characters prepared. "/hytech analyzer boxes" switches to Unicode lines.
 53. **Boiler:** burns until 100 degrees and starts again at 95; a full tank of fuel almost heats 800 L from 23 to 100 degrees.
@@ -79,7 +79,7 @@ Each one is easy to undo; tell me the number if you want it changed.
 
 73. **Number of boxes:** each block size has a limit (24, 40, 60, 90, 130), taken from what the game's own blocks use. `check.py` reports every block above it. Gauges are not counted.
 74. **Gauges** stay only on voltage and current sources, the boiler, water sources, the pipe gauge, the diesel generator (2), the medium and large vat (2) and the measuring wall, always on one side only.
-75. **Multimeter display:** by default the digits are beams on the hand, so a new value no longer moves the hand. "/hytech meter display 1|2|3" switches: 1 beams, 2 a separate small entity, 3 the old digits, which change only when the value has been steady for 1 s and differs by more than 2 %. The overlay is gone.
+75. **Multimeter display:** see 104 (changed in round 6).
 76. **Hand crank:** one turn lasts 1.5 s and does not add up. Use it about once a second to keep it turning; it gives the same voltage and current however often one uses it.
 77. **Placing a block around a wire** needs a new click each time, so that a held button does not place a second block.
 78. **Vats** come in 2x2x2, 3x3x3 and 5x5x5 blocks and hold 1000 litres per block. Old vats have other sizes: break them before the update and place them again.
@@ -99,3 +99,13 @@ Each one is easy to undo; tell me the number if you want it changed.
 92. **Wall instruments** change the unit in large ranges (MW, MPa, m3/s), because "1000" does not fit on the dial.
 93. **Tools:** multimeter and analyzer have a yellow rubber cover, a black face and white print. Wrench and cutters have the same yellow grips.
 94. **Drain:** no gauge any more; use it or measure it to read its flow.
+95. **Softer wear** (replaces 84): worn paint is a soft yellowish grey along edges, at the foot and where hands work, no longer bare metal in single pixels. Dents and the blue metal stay. `wear.py` measures that no worn pixel stands out.
+96. **Water sources** have no gauges and no handles (replaces 90, changes 74). They carry a large drop: plus = wellhead, arrow up = pressure source, double arrow = flow source. The drain belongs to them and has a minus. Use or measure a block to read its value.
+97. **Drain:** as wide as the sources, so that large pipes fit on every side; open above, with a grid over dark water.
+98. **Boiler:** one large thermometer. Its window shows fuel and pressure.
+99. **Small water turbine:** no guard, no joint, no side ducts. The coupling turns openly, and the water runs below the motor. Its cable entries show only when a cable is connected.
+100. **Vats:** gauges are smaller (large 8.4 instead of 12, medium 6 instead of 7). New: a drain cock at the foot of all three, a manhole and an overflow pipe on the medium and the large one. They are only decoration.
+101. **Medium valve:** the square hand wheel stands on its corner again, so the bar is its diagonal.
+102. **Oscilloscope:** its screen shows a wave that runs from right to left while there is AC, else a flat line. The wave starts at 1 V and stops below 0.5 V, so that it does not flicker. It is a symbol with a fixed height and speed (one wave in 1.5 s); the window shows the real curves.
+103. **Solar panels:** a plain steel post per cell and a flat junction box on the panel's back; no terminals. A cable appears from that box to every side where something is connected: red plus (east), blue minus (west), black cable (back). The ports are where they were.
+104. **Multimeter display:** the old digits (display 3) are the default again. In first person the game draws your arm on its own, so digits that only hang on the hand (displays 1 and 2) float beside the meter; the old digits belong to the player's model. Each change moves the hand once, so they change only when a value has been steady for 1 s and differs by more than 2 %, and at the latest after 5 s if it never comes to rest. "/hytech meter display 1|2|3" stays until display 3 is confirmed in the game.

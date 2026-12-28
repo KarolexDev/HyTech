@@ -272,44 +272,16 @@
   "HyTech_Boiler": [
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_4",
+      "model": "HyTech_Dial_Needle_6",
       "at": [
         0.0,
-        45.2,
-        15.5
+        39.4,
+        15.6
       ],
       "side": "SOUTH",
       "until": 120,
       "key": "temperature",
       "max": 120,
-      "from": -120
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_3",
-      "at": [
-        -6.2,
-        34.6,
-        15.4
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "fuel",
-      "max": 1,
-      "from": -120
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_3",
-      "at": [
-        6.2,
-        34.6,
-        15.4
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "pressure",
-      "max": 400,
       "from": -120
     }
   ],
@@ -887,7 +859,7 @@
   "HyTech_Drain": [
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_6",
+      "model": "HyTech_Dial_Pipe_12",
       "at": [
         0.0,
         16.0,
@@ -898,7 +870,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_6",
+      "model": "HyTech_Dial_Pipe_12",
       "at": [
         0.0,
         16.0,
@@ -909,7 +881,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_6",
+      "model": "HyTech_Dial_Pipe_12",
       "at": [
         0.0,
         16.0,
@@ -920,7 +892,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_6",
+      "model": "HyTech_Dial_Pipe_12",
       "at": [
         0.0,
         16.0,
@@ -931,7 +903,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Pipe_10_Up",
+      "model": "HyTech_Dial_Pipe_9_Up",
       "at": [
         0.0,
         16.0,
@@ -1323,33 +1295,6 @@
       ],
       "side": "UP",
       "key": "pipe"
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_4",
-      "at": [
-        9.6,
-        25.4,
-        16.0
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "flow",
-      "max": 100,
-      "curve": 0.5,
-      "from": -120
-    },
-    {
-      "type": "LAMP",
-      "model": "HyTech_Dial_Lamp_Green_1p5x1p5",
-      "at": [
-        -10.4,
-        26.2,
-        15.8
-      ],
-      "side": "SOUTH",
-      "key": "flow",
-      "lo": 0.01
     }
   ],
   "HyTech_Frequency_Meter": [
@@ -1444,7 +1389,7 @@
   "HyTech_Generator": [
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Cable_11.6_L1_L2_L3_N",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
       "at": [
         32.0,
         16.0,
@@ -1455,7 +1400,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Cable_11.6_L1_L2_L3_N",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
       "at": [
         32.0,
         16.0,
@@ -1466,7 +1411,7 @@
     },
     {
       "type": "FITTING",
-      "model": "HyTech_Dial_Cable_11.6_L1_L2_L3_N",
+      "model": "HyTech_Dial_Cable_9_L1_L2_L3_N",
       "at": [
         32.0,
         16.0,
@@ -2151,21 +2096,6 @@
       ],
       "side": "UP",
       "key": "pipe"
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_4",
-      "at": [
-        9.6,
-        25.4,
-        16.0
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "head",
-      "max": 200,
-      "curve": 0.5,
-      "from": -120
     }
   ],
   "HyTech_Pump": [
@@ -2362,6 +2292,271 @@
       "key": "cable"
     }
   ],
+  "HyTech_Solar_Array": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Array_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Array_W1",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Array_N0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Array_E0",
+      "at": [
+        32.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Array_E1",
+      "at": [
+        32.0,
+        16.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Array_N1",
+      "at": [
+        32.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Solar_Panel": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_E0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Panel_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Solar_Panel_Roof": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_E0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Panel_Roof_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Solar_Panel_Roof_Shallow": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Shallow_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Shallow_W1",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Shallow_E0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Shallow_E1",
+      "at": [
+        0.0,
+        16.0,
+        32.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Panel_Roof_Shallow_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Solar_Panel_Roof_Steep": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Steep_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Roof_Steep_E0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Panel_Roof_Steep_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
+  "HyTech_Solar_Panel_Tilted": [
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Tilted_W0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "WEST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Wire_Lead_Panel_Tilted_E0",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "EAST",
+      "key": "wire"
+    },
+    {
+      "type": "FITTING",
+      "model": "HyTech_Dial_Cable_Lead_Panel_Tilted_N",
+      "at": [
+        0.0,
+        16.0,
+        0.0
+      ],
+      "side": "NORTH",
+      "key": "cable"
+    }
+  ],
   "HyTech_Spring": [
     {
       "type": "FITTING",
@@ -2417,20 +2612,6 @@
       ],
       "side": "UP",
       "key": "pipe"
-    },
-    {
-      "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_4",
-      "at": [
-        9.6,
-        25.4,
-        16.0
-      ],
-      "side": "SOUTH",
-      "until": 120,
-      "key": "head",
-      "max": 10,
-      "from": -120
     }
   ],
   "HyTech_Street_Lamp": [
@@ -2574,10 +2755,10 @@
   "HyTech_Vat_Large": [
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_9p5",
+      "model": "HyTech_Dial_Needle_6",
       "at": [
-        50.5,
-        50.0,
+        54.4,
+        44.0,
         145.2
       ],
       "side": "SOUTH",
@@ -2588,10 +2769,10 @@
     },
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_9p5",
+      "model": "HyTech_Dial_Needle_6",
       "at": [
-        77.5,
-        50.0,
+        73.6,
+        44.0,
         145.2
       ],
       "side": "SOUTH",
@@ -3099,10 +3280,10 @@
     },
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_5",
+      "model": "HyTech_Dial_Needle_4",
       "at": [
-        24.0,
-        22.0,
+        25.2,
+        27.6,
         81.2
       ],
       "side": "SOUTH",
@@ -3113,10 +3294,10 @@
     },
     {
       "type": "NEEDLE",
-      "model": "HyTech_Dial_Needle_5",
+      "model": "HyTech_Dial_Needle_4",
       "at": [
-        40.0,
-        22.0,
+        38.8,
+        27.6,
         81.2
       ],
       "side": "SOUTH",

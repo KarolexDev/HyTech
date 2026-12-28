@@ -216,31 +216,26 @@ def big_pump(electric):
 
 # ==================================================================== turbines
 def generator():
-    """The smallest turbine set: a round turbine casing with its joint, a yellow guard over the shaft, a generator, and a square end piece the
-    water leaves through. All on one skid."""
+    """The smallest turbine set, five plain parts on a skid: the round blue casing, the turning coupling, the motor between two dark shields and the
+    end piece the water leaves through. The water flows below the motor in one broad duct."""
     bid = 'HyTech_Generator'
     m = Model('Generator', Sheet('Generator'))
-    m.box('Skid', (-13.5, 0, -12), (45.5, 4, 12), over(plate('char', 0.4, False), lambda c: c.bolts(3)))
+    m.box('Skid', (-13.5, 0, -12), (45.5, 4, 12), smooth('char', 0.4))
     flange(m, 'W', neck=2)
     flange(m, 'E', at=(32, 16, 0), neck=2)
     cylinder(m, 'Casing', 'x', (0, 16, 0), 12, -11, 7, v=0.6, n=8)
-    m.box('Joint', (-7.4, 3, -14), (-2.6, 28.9, 14), over(smooth('iron', 0.5), lambda c: c.bolts(2)))
-    m.box('Saddle', (1, 3.8, -9), (6, 8, 9), smooth('iron', 0.44))
     coupling(m, (11, 16, 0), 6, 6, 16)
-    fence(m, 7.4, 14.6, 3.9, 17, 0, 10.8)
-    cylinder(m, 'Motor', 'x', (0, 16, 0), 10.6, 17, 34, paint=enamel('beige', 0.6), cap=smooth('char', 0.4), n=8)
+    m.box('Duct', (4, 3.8, -10.4), (37, 9, 10.4), smooth('iron', 0.54))
+    m.box('Motor', (17, 6, -9.4), (34, 25.4, 9.4), louvred('beige', 0.6))
     for i, x in enumerate((15, 32)):
-        m.box('Shield', (x, 3.8, -12), (x + 3.6, 28, 12), over(smooth('char', 0.44), lambda c: c.bolts(2)), key=f'Shield{i}')
-    m.box('End', (36, 4.4, -10), (42.4, 26.6, 10), smooth('iron', 0.56))
-    for z in (-1, 1):                                               # the water goes past the motor in two square ducts
-        m.box('Bypass', (5, 3.9, 10.4 * z - 2.4), (37, 9, 10.4 * z + 2.4), smooth('iron', 0.54), key=f'Bypass{z}')
+        m.box('Shield', (x, 3.6, -11.4), (x + 3.6, 27.6, 11.4), smooth('char', 0.44), key=f'Shield{i}')
+    m.box('End', (35.4, 4.4, -10), (42.4, 26.6, 10), smooth('iron', 0.56))
     for f in 'NSU':
-        outlet(m, bid, f, at=(32, 16, 0), inner=11.6, colours=PHASES)
+        port(bid, f, 'cable', 9, (32, 16, 0), PHASES)
     models = {k: m for k in ('Off', 'Slow', 'Normal', 'Fast')}
-    device(bid, 'Generator', 'Small Water Turbine', 'Water flowing through it from left to right makes three-phase current, up to 5 kW. The faster the flow, the higher the voltage. Bursts above 40 m of pressure.',
+    device(bid, 'Generator', 'Small Water Turbine', 'Water flowing through it from left to right makes three-phase current, up to 5 kW. Cables join at its motor, on both sides and on top. The faster the flow, the higher the voltage. Bursts above 40 m of pressure.',
            models, [(IRON, 4), (COIL, 2), (MAGNET, 1), (PARTS, 1)], size=(2, 1, 1), heavy=True, icon='Normal', params=TIERS[bid],
-           looks=turbine_looks('Generator'), boxes=[((-16, 0, -15), (48, 30, 15))])
-
+           looks=turbine_looks('Generator'), boxes=[((-16, 0, -13), (48, 28.5, 13))])
 
 
 def generator_medium():
@@ -359,23 +354,68 @@ def generator_large():
 
 
 # ==================================================================== sources and drains
-def source(bid, key, top, unit, foot, body, head, posts=None, **kw):
-    """The common body of the three sources, as wide as a large pipe's flange: a foot, a square blue body with a blind plate on every side, where a pipe
-    can join, and a heavy head. Their one gauge sits in the upper right corner of the front: there a pipe hides only the beginning of its scale."""
+DROP, WHITE = (74, 156, 214), (238, 241, 236)
+
+
+def droplet(x, y, grow=0.0):
+    """A drop with its tip up, in a square from -1 to 1."""
+    r, cy = 0.56, -0.3                                              # the round part; above it two straight flanks to the tip
+    d, tip = np.hypot(x, y - cy), 0.88
+    a = math.acos(r / (tip - cy))                                   # where the flanks touch it
+    flank = (np.abs(x) * math.sin(a) + (y - cy) * math.cos(a) <= r + grow) & (y > cy + r * math.cos(a) - 0.02)
+    return (d <= r + grow) | flank
+
+
+def bars(*boxes):
+    """Upright rectangles (x0, y0, x1, y1)."""
+    return lambda x, y: np.any([(x >= a) & (x <= c) & (y >= b) & (y <= d) for a, b, c, d in boxes], 0)
+
+
+def heads(x, y):
+    """Two arrow heads to the right."""
+    return np.any([(np.abs(x - x0 + np.abs(y + 0.3)) <= 0.1) & (np.abs(y + 0.3) <= 0.3) for x0 in (0.06, 0.32)], 0)
+
+
+def rise(x, y):
+    """An arrow up."""
+    return bars((-0.09, -0.66, 0.09, -0.08))(x, y) | (y <= 0.16 - np.abs(x) * 1.0) & (y >= -0.16) & (np.abs(x) <= 0.32)
+
+
+SIGNS = {'plus': bars((-0.33, -0.39, 0.33, -0.21), (-0.09, -0.63, 0.09, 0.03)), 'minus': bars((-0.33, -0.39, 0.33, -0.21)), 'rise': rise, 'flow': heads}
+
+
+def signed(base, sign):
+    """A plate with a large drop on it, and in the drop what the block does with the water."""
+    def f(c):
+        base(c)
+        if min(c.w, c.h) >= 12:
+            c.sign(lambda x, y: droplet(x, y, 0.1), WHITE).sign(droplet, DROP).sign(SIGNS[sign], WHITE)
+    return f
+
+
+def source_body(m, bid, foot, body, sign):
+    """What the sources and the drain have in common, as wide as a large pipe's flange: a foot, a square blue body, and on every side a plate with
+    the block's sign, behind which a pipe can join."""
+    m.box('Foot', (-15.6, 0, -15.6), (15.6, foot[0], 15.6), foot[1])
+    m.box('Body', (-14, foot[0] - 0.2, -14), (14, 25, 14), {'top': None, 'bottom': None, 'all': body})
+    y0, y1 = foot[0] + 0.6, 24
+    for f in 'WENS':
+        lo, hi = out(f, 13.8, 15, 10.4, at=(0, 16, 0))
+        m.box('Plate', (lo[0], y0, lo[2]), (hi[0], y1, hi[2]), {FACE[OPP[f]]: None, FACE[f]: signed(smooth('iron', 0.5), sign), 'all': smooth('iron', 0.5)}, key='Plate' + f, dense=2)
+        port(bid, f, 'pipe', 12)
+
+
+def source(bid, sign, foot, body, head, posts=None):
+    """An endless source: the common body under a heavy head, whose top carries the sign in large."""
     m = Model(bid[7:], Sheet(bid[7:]))
-    m.box('Foot', (-15.4, 0, -15.4), (15.4, foot[0], 15.4), foot[1])
-    m.box('Body', (-13.2, foot[0] - 0.2, -13.2), (13.2, 25, 13.2), {'top': None, 'bottom': None, 'all': body})
-    m.box('Head', (-14.4, 24, -14.4), (14.4, 28.4, 14.4), head)
+    source_body(m, bid, foot, body, sign)
+    m.box('Head', (-15.2, 24, -15.2), (15.2, 28.6, 15.2), head)
     if posts:
         for x in (-1, 1):
             for z in (-1, 1):
-                m.box('Post', (x * 12.6 - 2.2, foot[0] - 0.3, z * 12.6 - 2.2), (x * 12.6 + 2.2, 24.2, z * 12.6 + 2.2), posts, key=f'Post{x}{z}')
-    for f in 'WENS':
-        m.box('Blind', *out(f, 13, 14.2, 8.7), {FACE[OPP[f]]: None, 'all': over(smooth('iron', 0.62), lambda c: c.inset(4, 0.14).bolts(2, 0.18))}, key='Blind' + f)
-    for f in 'WENSU':
-        port(bid, f, 'pipe', 12)
-    m.box('Hood', (3.2, 28.2, 9.4), (15.6, 31.8, 14.6), smooth('char', 0.4))       # holds the gauge, which stands a little above the head
-    Panel(m, bid, 'S', (0, 0, 13.4), 'Gauge').dial(9.6, 25.4, 6, key, top, unit, numbers=False, deep=1.9, **kw)
+                m.box('Post', (x * 13 - 2.2, foot[0] - 0.3, z * 13 - 2.2), (x * 13 + 2.2, 24.2, z * 13 + 2.2), posts, key=f'Post{x}{z}')
+    m.box('Sign', (-12, 28.4, -12), (12, 30, 12), {'bottom': None, 'top': signed(smooth('iron', 0.42), sign), 'all': smooth('iron', 0.5)}, dense=2)
+    port(bid, 'U', 'pipe', 12)
     return m
 
 
@@ -387,77 +427,53 @@ def cross_handle(m, at, r, t=1.5, h=2):
 
 
 def spring():
-    """A wellhead: a square steel casing on the stone ring of its well, on top the red cross that shuts it."""
+    """A wellhead: the steel casing on the stone ring of its well."""
     bid = 'HyTech_Spring'
 
     def well(c):
         masonry('stone', 0.46, 10, 5)(c)
         c.worn = None
-    m = source(bid, 'head', 10, 'm', (7.4, well), plate('iron', 0.55, False), bolted('iron', 0.47, 3), marks=[0, 2, 4, 6, 8, 10])
-    m.box('Neck', (-4, 28.2, -4), (4, 29.6, 4), smooth('char', 0.42))
-    cross_handle(m, (0, 29.5, 0), 8.4)
+    m = source(bid, 'plus', (6, well), plate('iron', 0.55, False), smooth('iron', 0.47))
     looks = ('H3', 'H6', 'H1')
-    device(bid, 'Spring', 'Wellhead', 'A drilled well that never runs dry. It pushes water into pipes on any side. Use it to set the pressure: 1, 3 or 6 m; the needle shows it.',
+    device(bid, 'Spring', 'Wellhead', 'A drilled well that never runs dry. It pushes water into pipes on any side. Use it to set the pressure: 1, 3 or 6 m.',
            {k: m for k in looks}, [(IRON, 5), (PARTS, 1)], heavy=True, icon='H6', looks={k: {'sound': IDS['SFX_WATER_LOW']} for k in looks})
 
 
 def pressure_source():
-    """A pressure vessel held by four corner posts between foot and head; on top its safety valve, a strong spring under a red cap."""
+    """The common body held by four corner posts, as something under pressure is."""
     bid = IDS['PRESSURE_SOURCE']
-    m = source(bid, 'head', 200, 'm', (5, bolted('char', 0.4, 3)), plate('iron', 0.56, False), bolted('char', 0.46, 3), smooth('char', 0.44),
-               zone=(0.88, 1), curve=0.5, marks=[0, 10, 50, 100, 200])
-    m.box('Seat', (-8.6, 28.2, -8.6), (8.6, 29.2, 8.6), bolted('iron', 0.56))
-    m.box('Spring', (-6.6, 29, -6.6), (6.6, 30.4, 6.6), smooth('steel', 0.6))
-    m.box('Cap', (-4.6, 30.2, -4.6), (4.6, 31.9, 4.6), over(smooth('valve', 0.52), lambda c: c.inset(2) if c.h > 8 else None))
-    device(bid, 'PressureSource', 'Pressure Source', 'Keeps the pressure of the water constant, however much flows. Use it to set any height of water from 0 to 1000 m (10 m are about 1 bar); the needle shows it.',
+    m = source(bid, 'rise', (5, smooth('char', 0.4)), plate('iron', 0.56, False), smooth('char', 0.46), smooth('char', 0.44))
+    device(bid, 'PressureSource', 'Pressure Source', 'Keeps the pressure of the water constant, however much flows. Use it to set any height of water from 0 to 1000 m (10 m are about 1 bar).',
            {k: m for k in ('H10', 'H50', 'H200', 'H2')}, [(IRON, 5), (COPPER, 1), (PARTS, 1)], heavy=True, icon='H50')
 
 
 def flow_source():
-    """A metering pump: the blue pump body under its motor in enamel, on top the bakelite knob that sets the flow; a green lamp burns while water flows."""
+    """A metering pump: the common body under a motor housing in enamel."""
     bid = IDS['FLOW_SOURCE']
-
-    def motor(c):
-        enamel('beige', 0.62)(c)
-        if c.h > 20:                                                # its top: slots on both sides of the knob
-            for y in (3, c.h - 7):
-                [c.fill('char', 0.08, (x, y, 2, 4)).add(0.07, (x + 2, y, 1, 4)) for x in range(5, c.w - 14 if y > 9 else c.w - 5, 4)]
-    m = source(bid, 'flow', 100, 'L/s', (5, bolted('char', 0.4, 3)), plate('iron', 0.55, False), motor, curve=0.5, marks=[0, 5, 20, 50, 100])
-
-    def knob(c):
-        smooth('bakelite', 0.46)(c)
-        if c.face == 'top':
-            c.worn = None
-            c.fill('white', 0.8, (c.w // 2 - 1, 1, 2, c.h // 2))
-    m.box('Skirt', (-7, 28.2, -7), (7, 29.4, 7), smooth('char', 0.4))
-    m.box('Knob', (-4.6, 29.2, -4.6), (4.6, 31.8, 4.6), knob, rot=('y', -30))
-    Panel(m, bid, 'S', (0, 0, 14.4), 'Lamp').lamp(-10.4, 26.2, 'green', 'flow', 0.01, r=1.5)
-    device(bid, 'FlowSource', 'Flow Source', 'Keeps the flow constant: it pushes the same amount of water into the pipes every second, up to a height of 30 m. Use it to set any flow from 0 to 1000 litres per second; the needle shows what really flows.',
+    m = source(bid, 'flow', (5, smooth('char', 0.4)), plate('iron', 0.55, False), enamel('beige', 0.62))
+    device(bid, 'FlowSource', 'Flow Source', 'Keeps the flow constant: it pushes the same amount of water into the pipes every second, up to a height of 30 m. Use it to set any flow from 0 to 1000 litres per second and to see what really flows.',
            {k: m for k in ('Q5', 'Q20', 'Q50', 'Q1')}, [(IRON, 4), (COPPER, 1), (PARTS, 1)], heavy=True, icon='Q50')
 
 
 def drain():
-    """A gully: a heavy square curb around a steel grid over dark water, and in its middle the square pipe through which the water falls."""
+    """The counterpart of the sources: the same wide body, open above. A heavy curb around a steel grid over dark water."""
     bid = 'HyTech_Drain'
     m = Model('Drain', Sheet('Drain'))
+    source_body(m, bid, (5, smooth('char', 0.4)), plate('iron', 0.55, False), 'minus')
 
     def grid(c):
-        c.fill('water', 0.13).blotch(0.1, 5)
+        c.fill('water', 0.2).brush(0.05, 9)
         c.worn = None
         yy, xx = np.mgrid[0:c.h, 0:c.w]
-        bar = (xx % 5 < 2) | (yy % 5 < 2)
+        bar = (xx % 6 < 2) | (yy % 6 < 2)
         c.r[bar], c.v[bar] = RAMP_IDS['char'], 0.42
-        c.v[(xx % 5 == 0) | (yy % 5 == 0)] += 0.07
-    m.box('Sump', (-13, 0, -13), (13, 6, 13), {'top': grid, 'bottom': smooth('char', 0.3), 'all': None})
+        c.v[(xx % 6 == 0) | (yy % 6 == 0)] += 0.06
+    m.box('Grid', (-11.5, 23, -11.5), (11.5, 26, 11.5), {'top': grid, 'all': None})
     for s in (-1, 1):
-        m.box('CurbX', (-15.4, 0, s * 13.4 - 2), (15.4, 8, s * 13.4 + 2), bolted('char', 0.44, 1), key=f'CurbX{s}')
-        m.box('CurbZ', (s * 13.4 - 1.9, 0.1, -11.6), (s * 13.4 + 1.9, 7.8, 11.6), {'front': None, 'back': None, 'all': smooth('char', 0.44)}, key=f'CurbZ{s}')
-    m.box('Pipe', (-6, 5.8, -6), (6, 22, 6), smooth('iron', 0.56))
-    m.box('Head', (-9, 21, -9), (9, 27, 9), bolted('iron', 0.5))
-    m.box('Lid', (-6.6, 26.8, -6.6), (6.6, 29, 6.6), over(smooth('iron', 0.6), lambda c: c.inset(2)))
-    for f in 'WENSU':
-        port(bid, f, 'pipe', 6 if f != 'U' else 10)
-    device(bid, 'Drain', 'Drain', 'Water that reaches it runs off into the ground. Takes pipes on every side and on top.', m, [(IRON, 3)])
+        m.box('CurbX', (-15.2, 24, s * 13.2 - 2), (15.2, 29.4, s * 13.2 + 2), smooth('char', 0.45), key=f'CurbX{s}')
+        m.box('CurbZ', (s * 13.2 - 1.9, 24.1, -11.4), (s * 13.2 + 1.9, 29.2, 11.4), {'front': None, 'back': None, 'all': smooth('char', 0.45)}, key=f'CurbZ{s}')
+    port(bid, 'U', 'pipe', 9)
+    device(bid, 'Drain', 'Drain', 'Water that reaches it runs off into the ground. Takes pipes of any size on every side and on top.', m, [(IRON, 3)])
 
 
 # ==================================================================== standing water
@@ -564,6 +580,24 @@ def hatch(m, side, at, r):
     p.box('Grip', (-r * 0.45, -1.2, 2.8), (r * 0.45, 1.2, 4.6), smooth('safety', 0.54))
 
 
+def vat_fittings(m, n, c, hi, cut, top, t):
+    """A cock at the foot to empty it; the larger ones also have a manhole in front and an overflow pipe from the lid down their front right corner."""
+    x, y = (16, 7) if n == 2 else (48, 8) if n == 3 else (90, 9)    # beside the places where pipes join
+    k = 1 + 0.3 * (n - 2)
+    m.box('Tap', (x - 1.8 * k, y, hi - 1), (x + 1.8 * k, y + 3.4 * k, hi + 3), smooth('brass', 0.46))
+    m.box('TapGrip', (x - 3.4 * k, y + 3.3 * k, hi + 0.4), (x + 3.4 * k, y + 5 * k, hi + 2.6), smooth('valve', 0.54))
+    if n == 2:
+        return
+    y, r = (48, 8.4) if n == 3 else (88, 12)
+    for name, a, z0, z1, paint in (('Frame', r, -0.5, 1, smooth('iron', 0.46)), ('Cover', r - 2.4, 0.8, 1.8, over(smooth('iron', 0.62), lambda q: q.inset(2)))):
+        m.box('Manhole' + name, (c - a, y - a, hi + z0), (c + a, y + a, hi + z1), {'back': None, 'all': paint})
+    m.box('ManholeGrip', (c - r * 0.45, y - 1.3, hi + 1.6), (c + r * 0.45, y + 1.3, hi + 3), smooth('safety', 0.54))
+    g = m.group('OverflowAt', (hi - cut / 2 - 0.1, 0, hi - cut / 2 - 0.1), rot=('y', 45))
+    w, up = 3 + n, top - 4 - 2 * n                                 # beside the post, up to the edge of the body
+    m.box('Overflow', (-t - 1.4 - w, 3.8, -0.6), (-t - 1.4, up + 1, w), smooth('iron', 0.6), parent=g)
+    m.box('OverflowBend', (-t - 2 - w, up - 1, -cut * 0.5), (-t - 0.8, up + w * 0.75, w + 0.6), smooth('iron', 0.5), parent=g)
+
+
 def vat(bid, name, n, cut, burst, recipe, dials_at=None):
     """A closed tank of n x n x n blocks: a body with chamfered corners, two hoops, a low lid. No glass: the two larger ones have a dial for
     how full they are and one for the pressure, low on their front. Pipes join wherever one is laid; the large one has a big flange per side."""
@@ -590,6 +624,7 @@ def vat(bid, name, n, cut, burst, recipe, dials_at=None):
     r = 4 + 2 * n + 6 * (n == 5)
     m.box('Hatch', (c - r, top - 3.1, c - r), (c + r, top - 1, c + r), {'bottom': None, 'all': over(smooth('char', 0.44), lambda q: q.bolts(2))})
     m.box('HatchGrip', (c - r * 0.6, top - 1.2, c - 1.4), (c + r * 0.6, top + 0.0, c + 1.4), smooth('safety', 0.54))
+    vat_fittings(m, n, c, hi, cut, top, t)
     if n == 5:
         steps(m, 'N', (c + 24, 4, lo + 0.8), top - 16, 13, 10)         # at the back, beside the pipe, up to the lid
         for f, at in (('W', (0, 16, c)), ('E', (32 * n - 32, 16, c)), ('N', (c, 16, 0)), ('S', (c, 16, 32 * n - 32))):
@@ -615,14 +650,14 @@ def vat(bid, name, n, cut, burst, recipe, dials_at=None):
 
 def vats():
     vat('HyTech_Vat_Small', 'Small Vat', 2, 12, 15, [(IRON, 8)])
-    vat('HyTech_Vat_Medium', 'Medium Vat', 3, 26, 25, [(IRON, 18), (PARTS, 1)], (8, 22, 7))
-    vat('HyTech_Vat_Large', 'Large Vat', 5, 46, 40, [(IRON, 60), (PARTS, 4)], (13.5, 50, 12))
+    vat('HyTech_Vat_Medium', 'Medium Vat', 3, 26, 25, [(IRON, 18), (PARTS, 1)], (6.8, 27.6, 6))
+    vat('HyTech_Vat_Large', 'Large Vat', 5, 46, 40, [(IRON, 60), (PARTS, 4)], (9.6, 44, 8.4))
 
 
 
 # ==================================================================== heat
 def boiler():
-    """An upright boiler: a square firebox with its glowing door and the ash pan, on it the round water vessel with a board of three dials, a square flue
+    """An upright boiler: a square firebox with its glowing door and the ash pan, on it the round water vessel with one large thermometer, a square flue
     at the back and the safety valve on top."""
     bid = 'HyTech_Boiler'
     s = Sheet('Boiler')
@@ -657,13 +692,10 @@ def boiler():
         m.box('ReliefCap', (-3.6, 57.2, -3.6), (3.6, 59.4, 3.6), smooth('valve', 0.52))
         m.box('Flue', (-4.4, 28.8, -15.4), (4.4, 60, -9), smooth('char', 0.42))
         m.box('FlueCap', (-5.8, 59.4, -15.9), (5.8, 62.6, -7.6), smooth('char', 0.5))
-        # the instruments on their board
-        p = Panel(m, bid, 'S', (0, 0, 12), 'Dials')
-        p.box('Board', (-12.2, 28.9, -3), (12.2, 47.8, 0.9), smooth('char', 0.42))
-        p.dial(0, 45.2, 6, 'temperature', 120, '°C', z=0.9, marks=[0, 20, 40, 60, 80, 100, 120], zone=(100 / 120, 1), numbers=False, deep=1.9)
-        p.dial(-6.2, 34.6, 5.4, 'fuel', 1, 'F', z=0.9, deep=1.8, marks=[0, 0.25, 0.5, 0.75, 1], zone=(0, 0.12), numbers=False)
-        p.dial(6.2, 34.6, 5.4, 'pressure', 400, 'bar', z=0.9, deep=1.8, shown=0.01, marks=[0, 1, 2, 3, 4], zone=(0.9, 1), numbers=False)
-    device(bid, 'Boiler', 'Boiler', 'Burns fuel to heat the water that flows through it from side to side. Use it to add fuel. Its dials show the temperature, the fuel that is left and the pressure. Bursts above 40 m of pressure.',
+        # its one instrument
+        m.box('Mount', (-6, 33.4, 6), (6, 45.4, 13), smooth('char', 0.42))
+        Panel(m, bid, 'S', (0, 0, 12.9), 'Dials').dial(0, 39.4, 8.4, 'temperature', 120, '°C', marks=[0, 20, 40, 60, 80, 100, 120], zone=(100 / 120, 1), deep=2)
+    device(bid, 'Boiler', 'Boiler', 'Burns fuel to heat the water that flows through it from side to side. Its dial shows the temperature. Use it to add fuel and to see how much is left. Bursts above 40 m of pressure.',
            models, [(IRON, 8), (COPPER, 2), (PARTS, 1)], size=(1, 2, 1), heavy=True, looks={'On': {'light': '#c62'}}, boxes=[((-16, 0, -16), (16, 63, 16))])
 
 

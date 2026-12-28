@@ -902,8 +902,8 @@ def wheel_valve(dirs):
         m.box('Seat', (-5, 11, 9), (5, 21, 11), STEEL, key='Seat')
         g = m.group('Turn', (0, 16, 0), rot=('z', angle + (90 if 'U' in dirs else 0)))
         m.box('Spindle', (-2.2, -2.2, 10.8), (2.2, 2.2, 12.9), DARK, parent=g)
-        square_rim(m, g, 8.5, 3, 12.6, 15.4)
-        pointer(m, g, 5.6, 2, 12.8, 15.6)
+        square_rim(m, m.group('Rim', (0, 0, 0), rot=('z', 45), parent=g), 8, 3, 12.6, 15.4)   # it stands on its corner: the bar is its diagonal
+        pointer(m, g, 8.5, 2, 12.8, 15.6)
         m.box('EndBack', (-5, -2, -11), (5, 2, -9), DARK, parent=g)
         m.box('LineBack', (-4.4, -0.8, -11.4), (4.4, 0.8, -10.8), line(), parent=g)
     return build

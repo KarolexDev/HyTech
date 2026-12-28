@@ -291,11 +291,12 @@ public enum ElementKind {
     // ------------------------------------------------------------------ redesign
     /**
      * Oscilloscope: plugged onto a cable with its back, it carries no current. Shows the voltage of every phase and the
-     * current of the cable it sits on ({@code grid.world.Instruments}).
+     * current of the cable it sits on ({@code grid.world.Instruments}). Its own screen shows a moving wave (look Wave) while
+     * there is an AC voltage, else a flat line.
      */
     OSCILLOSCOPE("Oscilloscope", Domain.ELECTRIC, Ids.OSCILLOSCOPE, Shape.DEVICE,
             "NORTH: cable \"inL1\", \"inL2\", \"inL3\", \"inN\"",
-            Map.of("phases", 3.0), List.of()),
+            Map.of("phases", 3.0), List.of("Line", "Wave")),
     /**
      * An instrument of a measuring wall, plugged onto a cable like the oscilloscope. "shows": what it measures, "full": the end
      * of its scale in the smallest range, "set": the chosen phase, the limit of a signal panel or the count of an energy meter.

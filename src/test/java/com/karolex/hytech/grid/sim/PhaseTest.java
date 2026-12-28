@@ -20,6 +20,8 @@ import com.karolex.hytech.grid.api.BlockPos;
 import com.karolex.hytech.grid.api.Conductor;
 import com.karolex.hytech.grid.api.ElementKind;
 import com.karolex.hytech.grid.api.Face;
+import com.karolex.hytech.grid.api.GridEdit;
+import com.karolex.hytech.grid.api.Link;
 import com.karolex.hytech.grid.api.PortSpec;
 import com.karolex.hytech.grid.api.Reading;
 import com.karolex.hytech.grid.api.WorldAction;
@@ -501,6 +503,59 @@ class PhaseTest {
         assertEquals(line, g.actions(WorldAction.BurnOut.class).get(0).element());
         assertEquals(0, g.value(r, "current", 2), 1e-5);
         assertEquals(230, Math.hypot(g.read(sc, 2).potential()[2] - g.read(sc, 2).potential()[3], g.read(sc, 2).potentialIm()[2] - g.read(sc, 2).potentialIm()[3]), 1e-3, "the near side goes on");
+    }
+
+    private long scope(Rig g, long cable, int from) {
+        BlockPos o = at();
+        long sc = g.add(ElementKind.OSCILLOSCOPE, params(), o, cable(x, Face.NORTH, "in"));
+        if (cable >= 0) link4(g, cable, from, sc, 0);
+        return sc;
+    }
+
+    @Test
+    void oscilloscopeShowsAWaveOnlyOnAc() {
+        Rig g = new Rig();
+        long s = source(g, 230, 0), h = hub(g, s, 0), sc = scope(g, h, 4), loose = scope(g, -1, 0);
+        g.commit(0);
+        assertEquals(List.of("Wave"), g.looks(sc));
+        assertEquals(List.of(), g.looks(loose), "nothing connected: the flat line it is placed with");
+        g.set(s, "drive", 0, 2);
+        assertEquals(List.of("Wave", "Line"), g.looks(sc), "no wind, no voltage");
+        g.set(s, "drive", 1, 4);
+        assertEquals(List.of("Wave", "Line", "Wave"), g.looks(sc));
+        List<Link> plug = new ArrayList<>();
+        for (int k = 0; k < 4; k++) plug.add(new Link(h, 4 + k, sc, k));
+        g.sim.apply(List.of(new GridEdit.Change(List.of(), List.of(), plug, List.of())), 6);
+        g.read(sc, 7);
+        assertEquals(List.of("Wave", "Line", "Wave", "Line"), g.looks(sc), "unplugged");
+    }
+
+    @Test
+    void oscilloscopeShowsAFlatLineOnDc() {
+        Rig g = new Rig();
+        BlockPos b = at(), o = at();
+        long s = g.add(ElementKind.BATTERY, params("volts", 12), b, port(C[1], b, Face.NORTH, "plus"), port(C[0], b, Face.NORTH, "minus"));
+        long sc = g.add(ElementKind.OSCILLOSCOPE, params(), o, cable(x, Face.NORTH, "in"));
+        g.link(s, 0, sc, 0);
+        g.link(s, 1, sc, 3);
+        g.commit(0);
+        assertEquals(12, g.read(sc, 1).potential()[0] - g.read(sc, 1).potential()[3], 1, "it is connected");
+        assertEquals(List.of(), g.looks(sc));
+    }
+
+    @Test
+    void oscilloscopeDoesNotFlickerAtItsThreshold() {
+        Rig g = new Rig();
+        long s = source(g, 100, 0), h = hub(g, s, 0), sc = scope(g, h, 4);
+        double t = 0;
+        g.commit(t);
+        g.set(s, "volts", 0.4, t += 1);
+        assertEquals(List.of("Wave", "Line"), g.looks(sc), "0.4 V are nothing");
+        g.set(s, "volts", 2, t += 1);
+        for (int i = 0; i < 20; i++) g.set(s, "volts", i % 2 == 0 ? 0.95 : 1.05, t += 1);
+        assertEquals(List.of("Wave", "Line", "Wave"), g.looks(sc), "around 1 V it stays");
+        g.set(s, "volts", 0.3, t += 1);
+        assertEquals(List.of("Wave", "Line", "Wave", "Line"), g.looks(sc));
     }
 
     @Test

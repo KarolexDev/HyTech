@@ -247,7 +247,7 @@ class Model:
                     up = float((R @ _frame(n.size, f)[3])[1])
                     c.sky = up
                     c.v += (DAY[0] if up > 0 else DAY[1]) * up * (c.r == RAMP_IDS['iron'])
-                    c.scuff().chip()
+                    c.scuff().rub()
                     regions[key] = Region(w, h, c, np.ones((h, w)))
                     if c.raw is None and n.ao and n.shade != 'fullbright':
                         todo.append((regions[key], n, R, T, f))

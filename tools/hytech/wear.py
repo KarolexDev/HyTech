@@ -1,7 +1,8 @@
-"""Measures the wear on painted faces beside the friend's pipe texture: python tools/hytech/wear.py OUT.png
+"""Measures the wear on painted faces beside the friend's pipe texture: python tools/hytech/wear.py [OUT.png]
 
 A face's detail is its brightness minus its 5 x 5 median: scratches, dents and rubbed edges remain, soft shading goes.
-Prints how much of a face stands out (in levels of 255) and writes both, enlarged, into one picture."""
+Prints how much of a face stands out (in levels of 255) and writes both, enlarged, into one picture. Fails if wear makes a pixel of a
+painted face differ from its surroundings by more than LIMIT: worn paint is soft, it must not catch the eye."""
 import os
 import sys
 
@@ -9,10 +10,13 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hytech.base import read_png, write_png  # noqa: E402
-from hytech.paint import Canvas, plate, shell  # noqa: E402
+from hytech.paint import Canvas, enamel, plate, shell, smooth  # noqa: E402
 
 PIPES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'source', 'pipes.png')
 FACES = [(19, 1, 24, 12), (52, 1, 24, 12), (5, 44, 24, 12), (38, 44, 24, 12), (19, 15, 24, 12), (38, 58, 24, 12)]  # his tubes, between the flanges
+
+
+LIMIT = 14
 
 
 def detail(img):
@@ -27,7 +31,26 @@ def line(name, faces):
     print(f'{name:14s} mean {d.mean():.2f}  above 5: {(d > 5).mean() * 100:.1f} %  above 10: {(d > 10).mean() * 100:.1f} %  strongest percent {np.percentile(d, 99):.1f}')
 
 
-def main(out):
+def paints():
+    """The strongest wear on each coat, over many faces of several sizes."""
+    bad = 0
+    for ramp, paint in (('beige', enamel('beige', 0.6)), ('safety', smooth('safety', 0.54)), ('char', plate('char', 0.44, False)), ('valve', smooth('valve', 0.52))):
+        worst = []
+        for i in range(60):
+            pair = []
+            for worn in (True, False):
+                c = Canvas(*((12, 8), (24, 24), (48, 40))[i % 3], 'front', 2000 + i)
+                paint(c)
+                c.low = 2.0
+                pair.append((c.scuff().rub() if worn else c).rgba(np.ones((c.h, c.w))))
+            worst.append(np.abs(detail(pair[0]) - detail(pair[1])).ravel())
+        worst = np.concatenate(worst)
+        bad += worst.max() > LIMIT
+        print(f'{ramp:14s} wear: strongest pixel {worst.max():.1f} (limit {LIMIT}), strongest percent {np.percentile(worst, 99):.1f}')
+    return bad
+
+
+def main(out=None):
     tex = read_png(PIPES)
     his = [tex[y:y + h, x:x + w] for x, y, w, h in FACES]
     ours, clean = [], []
@@ -41,8 +64,12 @@ def main(out):
     for i, f in enumerate(his + ours[:18]):
         x, y = i % 6 * 26, 0 if i < 6 else 14 + (i // 6 - 1) * 26
         sheet[y:y + f.shape[0], x:x + f.shape[1]] = f[..., :3]
-    write_png(out, np.kron(sheet, np.ones((6, 6, 1))))
+    if out:
+        write_png(out, np.kron(sheet, np.ones((6, 6, 1))))
+    bad = paints()
+    print(f'{bad} coats with wear that is too strong')
+    return int(bad > 0)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    sys.exit(main(*sys.argv[1:2]))

@@ -156,6 +156,9 @@ class ReadoutsTest {
         assertEquals(Dispatch.Use.WINDOW, Dispatch.use(ElementKind.INSTRUMENT, false));
         assertEquals(Dispatch.Use.READ, Dispatch.use(ElementKind.WATER_INSTRUMENT, true));
         assertEquals(Dispatch.Use.SCOPE, Dispatch.use(ElementKind.OSCILLOSCOPE));
+        for (boolean sneaking : new boolean[]{false, true}) assertEquals(Dispatch.Use.SCOPE, Dispatch.use(ElementKind.OSCILLOSCOPE, sneaking), "never its look");
+        assertEquals("Line", Dispatch.lookName(ElementKind.OSCILLOSCOPE, null), "one placed before it had looks");
+        assertEquals("default", Dispatch.stateName(ElementKind.OSCILLOSCOPE, "Line"));
 
         assertEquals("default", Dispatch.stateName(ElementKind.VALVE, "Open"));
         assertEquals("Half", Dispatch.stateName(ElementKind.VALVE, "Half"));
